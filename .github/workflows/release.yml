@@ -2,12 +2,13 @@
 # Licensed under the MIT license.
 #
 # Release (docs/CI.md): builds every package of the designer with one version and attaches them to a GitHub Release
-# v<version> (a prerelease when the version has a -preview.N or -rc.N suffix):
+# v<version>, made the latest release (also for a -preview.N or -rc.N version) so that
+# https://github.com/<this repository>/releases/latest/download/<name> serves the IDE extensions under fixed names:
 #   mauint-designer-server-<version>-net10.0.zip, -net11.0.zip   the designer server (framework-dependent, every OS)
 #                                                                with its surface host and web client
-#   mauint-designer-<version>.vsix                               VS Code (package.json 0.1.0, --pre-release)
-#   mauint-designer-rider-<version>.zip                          Rider
-#   MauiNT.Designer.VisualStudio-<version>.vsix                  Visual Studio (manifest 0.1.0.N; built on Windows)
+#   maui-nt-designer-vscode.vsix                                 VS Code (package.json 0.1.0, --pre-release)
+#   maui-nt-designer-rider.zip                                   Rider
+#   maui-nt-designer-visualstudio.vsix                           Visual Studio (manifest 0.1.0.N; built on Windows)
 #   MAUI-NT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg        the extensibility API (its own 1.x version)
 # Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
 # only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
@@ -33,6 +34,10 @@ on:
         description: MAUI-NT package version (empty for the pinned one, "latest" for the newest on the feed)
         required: false
         default: ''
+      publish:
+        description: Also publish (the Extensibility package to GitHub Packages, the VS Code extension to the Marketplace)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -285,12 +290,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
-          PRERELEASE: ${{ needs.version.outputs.prerelease }}
           MAUINT_VERSION: ${{ needs.server.outputs.maui-nt-version }}
         run: |
+          # The IDE extensions under fixed names, for the releases/latest/download links.
+          mv "release/mauint-designer-$VERSION.vsix" release/maui-nt-designer-vscode.vsix
+          mv "release/mauint-designer-rider-$VERSION.zip" release/maui-nt-designer-rider.zip
+          mv "release/MauiNT.Designer.VisualStudio-$VERSION.vsix" release/maui-nt-designer-visualstudio.vsix
           ls -l release
-          flags=(--title "MAUI NT Designer $VERSION" --notes "Built against MAUI NT $MAUINT_VERSION (the MAUI-NT package)." --generate-notes)
-          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          flags=(--title "MAUI NT Designer $VERSION" --notes "Built against MAUI NT $MAUINT_VERSION (the MAUI-NT package)." --generate-notes --latest)
           # A pushed tag is released as it is; otherwise gh creates the tag v<version> at this run's commit.
           if [ "$GITHUB_REF_TYPE" = tag ]; then flags+=(--verify-tag); else flags+=(--target "$GITHUB_SHA"); fi
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" "${flags[@]}"
@@ -300,7 +307,7 @@ jobs:
     # Marketplace only when its secret exists. nuget.org: publish.yml (trusted publishing).
     name: Publish
     needs: [version, release]
-    if: needs.version.outputs.release == 'true'
+    if: needs.version.outputs.release == 'true' && inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -21,10 +21,10 @@
     <MauiNtSource Condition="'$(MauiNtSource)' == ''">package</MauiNtSource>
     <!--
       The MAUI-NT package version of package mode, pinned here only: one MAUI-NT's publish workflow published
-      (<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>). CI may override it (the MAUINT_VERSION repository variable or
+      (a release, 1.0.0-preview.N, or <MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>). CI may override it (the MAUINT_VERSION repository variable or
       the workflows' maui-nt-version input; "latest" there is the newest on the feed).
     -->
     <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">$(MAUINT_VERSION)</MauiNtVersion>
-    <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">0.1.0-ci.1</MauiNtVersion>
+    <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">1.0.0-preview.1</MauiNtVersion>
   </PropertyGroup>
 </Project>

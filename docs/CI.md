@@ -21,8 +21,8 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
 MAUI-NT's workflow `publish-package.yml` publishes the package, when run by hand, to iceteagroup's GitHub
-Packages feed, `https://nuget.pkg.github.com/iceteagroup/index.json`, as `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run
-number>`: `0.1.0-ci.1`, `0.1.0-ci.2`, and so on. `nuget.config` has the feed as the source `maui-nt`, with package
+Packages feed, `https://nuget.pkg.github.com/iceteagroup/index.json`, as the run's version input for a release
+(`1.0.0-preview.1`, `1.0.0-preview.2`, ...), else `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>` (`1.0.0-ci.1`, ...). `nuget.config` has the feed as the source `maui-nt`, with package
 source mapping: only `MAUI-NT` comes from it, everything else from nuget.org, so a source-mode build never asks it for
 anything. No credentials are committed; the feed needs them even for reading.
 
@@ -60,8 +60,7 @@ with a new version, or delete that folder, to restore a changed package.
 
 ### The MAUI NT version: pinned, with an override
 
-`MauiNtVersion` is pinned in one place, `eng/MauiNt.props` (`0.1.0-ci.1`, the first version MAUI-NT's workflow
-publishes). `Directory.Packages.props` and the samples use it. The setup action resolves the version a job builds
+`MauiNtVersion` is pinned in one place, `eng/MauiNt.props` (`1.0.0-preview.1`, MAUI-NT's first release). `Directory.Packages.props` and the samples use it. The setup action resolves the version a job builds
 with, and the run's summary shows it:
 
 1. the workflow's `maui-nt-version` input (manual runs), else the repository variable **`MAUINT_VERSION`**
@@ -121,7 +120,8 @@ change the repository's version, edit `VERSION` and run `eng/version.sh --stamp`
 A manual run (`workflow_dispatch`, Actions > Release > Run workflow) uses its `version` input, else the `VERSION`
 file's. Its first job checks whether the GitHub Release `v<version>` exists (`gh release view`): if it does, every
 other job is skipped and the run takes seconds; if not, the run builds every package and creates the release with
-`gh release create v<version> --target <commit>` (a prerelease when the version has a suffix). That creates the tag on
+`gh release create v<version> --target <commit> --latest`: the latest release also for a suffixed version, so
+`releases/latest/download/maui-nt-designer-{visualstudio.vsix,vscode.vsix,rider.zip}` serve the newest extensions. That creates the tag on
 GitHub with the workflow's `GITHUB_TOKEN` (`contents: write`): nobody has to push a tag. To release the next version,
 edit `VERSION` (and run `eng/version.sh --stamp`), commit, push to `main` and run the workflow; a push alone releases
 nothing.
@@ -137,8 +137,8 @@ own, so the release's tag does not run the workflow again.
 | `vscode` | ubuntu-24.04 | `eng/package-hosts.sh … vscode` with the published server bundled |
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |
-| `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, its notes naming the MAUI-NT package version; a prerelease when the version has a suffix (`contents: write`) |
-| `publish` | ubuntu-24.04 | `MAUI-NT.Designer.Extensibility` to the same GitHub Packages feed as MAUI-NT (`packages: write`, `--skip-duplicate`); optional: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
+| `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, the IDE extensions as `maui-nt-designer-visualstudio.vsix`, `-vscode.vsix`, `-rider.zip`, its notes naming the MAUI-NT package version; made the latest release (`contents: write`) |
+| `publish` | ubuntu-24.04 | only with the `publish` input: `MAUI-NT.Designer.Extensibility` to the same GitHub Packages feed as MAUI-NT (`packages: write`, `--skip-duplicate`); optional: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
 
 The same steps run locally (Linux builds everything but the Visual Studio VSIX; MAUI NT in the mode of
 `eng/MauiNt.props`):
