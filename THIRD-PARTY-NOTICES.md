@@ -9,13 +9,13 @@ Code copied from another project must be listed here before it is merged.
 | Component | Origin | License | Used in |
 | --- | --- | --- | --- |
 | Designer sources, tests and web client (shared/) | iceteagroup/WPF-NT-Designer (see `docs/UPSTREAM.md`), same copyright owner | MIT | `src/`, `tests/`, `tools/`, `shared/` |
-| 18 XAML files (test corpus) | lucapivato/wpf-nt (`samples/`, `tests/WpfNt/`), same copyright owner | MIT | `tests/MauiNT.Designer.Serialization.Tests/Corpus/wpf-nt/` (unchanged copies) |
+| 18 XAML files (test corpus) | iceteagroup/WPF-NT (`samples/`, `tests/WpfNt/`), same copyright owner | MIT | `tests/MauiNT.Designer.Serialization.Tests/Corpus/wpf-nt/` (unchanged copies) |
 
 ## Referenced packages (not copied)
 
 | Package | Origin | License | Used in |
 | --- | --- | --- | --- |
-| MAUI-NT (built from source, or the MAUI-NT package) | lucapivato/MAUI-NT: dotnet/maui without native platform code, drawn with System.Drawing.Managed | MIT | `src/` projects with `UsesMauiNt`, tests |
+| MAUI-NT (built from source, or the MAUI-NT package) | iceteagroup/MAUI-NT: dotnet/maui without native platform code, drawn with System.Drawing.Managed | MIT | `src/` projects with `UsesMauiNt`, tests |
 | xunit, xunit.runner.visualstudio | xunit/xunit | Apache-2.0 | tests |
 | Microsoft.NET.Test.Sdk | microsoft/vstest | MIT | tests |
 | Microsoft.AspNetCore.App (shared framework) | dotnet/aspnetcore | MIT | `MauiNT.Designer.Server` (Kestrel) |

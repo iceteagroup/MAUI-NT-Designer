@@ -20,8 +20,8 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 `samples/MauiNt.Source.targets` swaps that for MAUI-NT's in-tree references. The designer's own projects
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
-MAUI-NT's workflow `publish-package.yml` publishes the package, when run by hand, to lucapivato's GitHub
-Packages feed, `https://nuget.pkg.github.com/lucapivato/index.json`, as `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run
+MAUI-NT's workflow `publish-package.yml` publishes the package, when run by hand, to iceteagroup's GitHub
+Packages feed, `https://nuget.pkg.github.com/iceteagroup/index.json`, as `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run
 number>`: `0.1.0-ci.1`, `0.1.0-ci.2`, and so on. `nuget.config` has the feed as the source `maui-nt`, with package
 source mapping: only `MAUI-NT` comes from it, everything else from nuget.org, so a source-mode build never asks it for
 anything. No credentials are committed; the feed needs them even for reading.
@@ -31,9 +31,9 @@ anything. No credentials are committed; the feed needs them even for reading.
 GitHub Packages gives a workflow's `GITHUB_TOKEN` access to a package only when the package allows its repository.
 Once MAUI-NT's workflow has published `MAUI-NT` the first time:
 
-1. Open the package's settings: <https://github.com/users/lucapivato/packages/nuget/MAUI-NT/settings>
+1. Open the package's settings: <https://github.com/orgs/iceteagroup/packages/nuget/MAUI-NT/settings>
    (Your profile > Packages > MAUI-NT > Package settings).
-2. **Manage Actions access** > **Add repository** > `lucapivato/MAUI-NT-Designer`, role **Read**.
+2. **Manage Actions access** > **Add repository** > `iceteagroup/MAUI-NT-Designer`, role **Read**.
 
 That is all: no secret, no token to renew. The jobs that build the designer have `permissions: packages: read`, and
 `.github/actions/setup-designer` gives NuGet the job's token as the `maui-nt` source's credentials in the runner's
@@ -47,7 +47,7 @@ To build in package mode locally against the feed, give NuGet a personal access 
 for the source `maui-nt` in your user-level NuGet.Config, as CI does (not in the repository's `nuget.config`):
 
 ```bash
-dotnet nuget add source https://nuget.pkg.github.com/lucapivato/index.json --name maui-nt \
+dotnet nuget add source https://nuget.pkg.github.com/iceteagroup/index.json --name maui-nt \
   --username <you> --password <token> --store-password-in-clear-text
 MAUINT_SOURCE=package dotnet build MauiNT.Designer.slnx -c Release
 ```

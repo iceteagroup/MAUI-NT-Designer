@@ -3,7 +3,7 @@
 #
 # What every job that builds the designer needs (docs/CI.md): the .NET SDK of global.json with the .NET 10 runtime for
 # the net10.0 tests, the NuGet cache, and MAUI NT as the MAUI-NT package (package mode, eng/MauiNt.props) from
-# lucapivato's GitHub Packages feed, read with the job's GITHUB_TOKEN (the job needs `packages: read`, and the package
+# iceteagroup's GitHub Packages feed, read with the job's GITHUB_TOKEN (the job needs `packages: read`, and the package
 # must grant this repository read access: docs/CI.md). The token goes into the runner's user-level NuGet.Config only.
 # The version is the one pinned in eng/MauiNt.props unless the maui-nt-version input names another ("latest": the
 # newest on the feed). The designer must be checked out as designer/.

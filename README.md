@@ -1,14 +1,16 @@
 # MAUI-NT Designer
 
-Visual XAML designer for **MAUI NT** (lucapivato/MAUI-NT), built from the WPF-NT Designer: one .NET designer
+**Website, samples and docs of MAUI-NT: [maui-nt.org](https://maui-nt.org)**
+
+Visual XAML designer for [MAUI-NT](https://github.com/iceteagroup/MAUI-NT), built from the [WPF-NT Designer](https://github.com/iceteagroup/WPF-NT-Designer): one .NET designer
 server, a web client (shared/) and hosts for Visual Studio, VS Code and Rider. The server owns the document and
 every decision; the client draws the surface.
 
-Status: M0 (scaffold), M0b (MAUI-NT for net10.0) and M1 (render read-only, standalone and VS Code) are done. M2 is
-done as far as read-only work goes: selection (Alt+click under, the Select submenu, Ctrl+click), panning, the outline,
-Grid column, row and cell edges from MAUI NT's layout, and a project's own custom controls (XAML and code) rendering with
-its App.xaml resources. Editing comes in M3. The plan and milestones: [docs/PLAN.md](docs/PLAN.md). What came from the WPF-NT
-Designer and how to keep it in step: [docs/UPSTREAM.md](docs/UPSTREAM.md).
+Status: in development. The designer renders MAUI XAML read-only, standalone and in VS Code: selection (Alt+click
+under, the Select submenu, Ctrl+click), panning, the outline, Grid column, row and cell edges from MAUI NT's layout,
+and a project's own custom controls (XAML and code) rendered with its App.xaml resources. Editing is next. The plan
+and milestones: [docs/PLAN.md](docs/PLAN.md). What came from the WPF-NT Designer and how to keep it in step:
+[docs/UPSTREAM.md](docs/UPSTREAM.md).
 
 ## Screenshots
 
@@ -28,9 +30,20 @@ Show XAML Source opens the XAML in an editor beside the designer:
 
 ![XAML source beside the designer](docs/images/vscode/04-vscode-side-by-side.png)
 
+## Extending the designer: the MAUI-NT.Designer.Extensibility package
+
+Control vendors give their controls metadata, adorners, context menus, initializers, smart tag actions and property
+editors with the NuGet package `MAUI-NT.Designer.Extensibility`, built from
+[src/MauiNT.Designer.Extensibility](src/MauiNT.Designer.Extensibility). The designers go in a separate design assembly (`<Name>.Design.dll`) that
+applications never ship.
+
+- The package's own page: [src/MauiNT.Designer.Extensibility/README.md](src/MauiNT.Designer.Extensibility/README.md).
+- The guide: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md); a complete vendor sample: [samples/ThirdPartyControl](samples/ThirdPartyControl).
+- The package goes to nuget.org with the Publish workflow (`.github/workflows/publish.yml`, run by hand).
+
 ## Build and test
 
-Needs the .NET 11 SDK (global.json) and the .NET 10 runtime: everything builds for net10.0 and net11.0.
+Needs the .NET SDK named in global.json, and the runtime of each target framework the projects build for.
 
 ```bash
 dotnet build MauiNT.Designer.slnx -c Release
@@ -40,7 +53,9 @@ dotnet test  MauiNT.Designer.slnx -c Release
 MAUI NT is built from source when there is a MAUI-NT checkout in `MauiNtRoot` (or `MAUINT_ROOT`), by default
 `../MAUI-NT`: projects that set `UsesMauiNt=true` reference its projects. Without one (or with `MAUINT_SOURCE=package`)
 they reference the `MAUI-NT` package from GitHub Packages at the version pinned in `eng/MauiNt.props`, as CI does
-(docs/CI.md). At design time the surface host loads the MAUI NT the user's project references. global.json repeats MAUI-NT's `msbuild-sdks` (Arcade): MSBuild resolves those SDKs from the solution's
+(docs/CI.md). At design time the surface host loads the MAUI NT the user's project references.
+
+global.json repeats MAUI-NT's `msbuild-sdks` (Arcade): MSBuild resolves those SDKs from the solution's
 global.json, so keep the versions in step with MAUI-NT's.
 
 CI and releases (GitHub Actions, MAUI NT from GitHub Packages, the version in `VERSION`, a release per new
@@ -58,7 +73,7 @@ dotnet src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll
 Documents are designed with their project's App.xaml resources (from the manifest, else the App.xaml next to the
 nearest project file), loaded into the designer's own application without running the project's App class.
 
-The server and the surface host are two processes: the server (net10.0 or net11.0) starts the host built for its own
+The server and the surface host are two processes: the server starts the host built for its own
 framework from `surface-host/` next to it, or from `MAUINT_DESIGNER_SURFACE_HOST`. Only the host loads MAUI NT.
 
 ```bash
@@ -90,3 +105,31 @@ MAUINT_UPDATE_GOLDEN=1 dotnet test tests/MauiNT.Designer.Protocol.Tests   # rewr
 ```
 
 The designer uses no P/Invoke or Win32 (enforced by tests/MauiNT.Designer.Architecture.Tests).
+
+## The NT family
+
+| Project | What it is | Website | Source |
+|---|---|---|---|
+| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [system-drawing.org](https://system-drawing.org) | [iceteagrouplab/System.Drawing.Managed](https://github.com/iceteagrouplab/System.Drawing.Managed) |
+| WinForms-NT | Windows Forms on every platform | [winforms-nt.org](https://winforms-nt.org) | [iceteagroup/WinForms-NT](https://github.com/iceteagroup/WinForms-NT) |
+| WPF-NT | WPF on every platform | [wpf-nt.org](https://wpf-nt.org) | [iceteagroup/WPF-NT](https://github.com/iceteagroup/WPF-NT) |
+| MAUI-NT | .NET MAUI on every platform, every control drawn | [maui-nt.org](https://maui-nt.org) | [iceteagroup/MAUI-NT](https://github.com/iceteagroup/MAUI-NT) |
+
+Tools for each framework:
+
+| | WinForms-NT | WPF-NT | MAUI-NT |
+|---|---|---|---|
+| Visual designer | [WinForms-NT-Designer](https://github.com/iceteagroup/WinForms-NT-Designer) | [WPF-NT-Designer](https://github.com/iceteagroup/WPF-NT-Designer) | **MAUI-NT-Designer** (this repository) |
+| PDF viewer | [WinForms-NT.PdfViewer](https://github.com/iceteagroup/WinForms-NT.PdfViewer) | [WPF-NT.PdfViewer](https://github.com/iceteagroup/WPF-NT.PdfViewer) | [MAUI-NT.PdfViewer](https://github.com/iceteagroup/MAUI-NT.PdfViewer) |
+
+Benchmarks of the drawing engine: [SDM-Benchmarks](https://github.com/iceteagroup/SDM-Benchmarks).
+
+## Authors
+
+Created by **Gianluca Pivato** ([Ice Tea Group](https://iceteagroup.com)), developed together with **Claude**
+(Anthropic's AI model). See [AUTHORS.md](AUTHORS.md).
+
+## License
+
+MIT, Copyright (c) Ice Tea Group LLC: see [LICENSE](LICENSE). Third-party code and assets: see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
