@@ -106,7 +106,7 @@ optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 | --- | --- | --- |
 | .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `1.0.0-preview.1`, AssemblyVersion and FileVersion `1.0.0.0` | |
 | Server zips | `mauint-designer-server-1.0.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
-| NuGet `MAUI-NT.Designer.Extensibility` | `1.1.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.1.0.0` |
+| NuGet `MAUI-NT.Designer.Extensibility` | `1.0.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.0.0.0` |
 | VS Code | package.json `1.0.0`, packaged with `vsce --pre-release`, file `mauint-designer-1.0.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
 | Visual Studio | manifest `1.0.0.1`, file `MauiNT.Designer.VisualStudio-1.0.0-preview.1.vsix`; Help > About shows `1.0.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`1.0.0` is `1.0.0.1000`), so every later build has a higher version |
 | Rider | plugin.xml and Gradle `1.0.0-preview.1`, file `mauint-designer-rider-1.0.0-preview.1.zip` | the IntelliJ Platform Gradle plugin and the JetBrains Marketplace take any version text; `-PPluginVersion` still overrides it |

@@ -274,3 +274,5 @@ virtual MauiNT.Designer.Extensibility.Model.ModelService.MauiQualifier.get -> st
 virtual MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.DialogSize.get -> Microsoft.Maui.Graphics.Size
 virtual MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.Title.get -> string!
 ~override MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Equals(object obj) -> bool
+virtual MauiNT.Designer.Extensibility.Model.ModelProperty.PropertyType.get -> System.Type?
+virtual MauiNT.Designer.Extensibility.Model.ModelProperty.Value.get -> object?

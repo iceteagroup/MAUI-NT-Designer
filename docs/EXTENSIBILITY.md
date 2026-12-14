@@ -19,10 +19,10 @@ public API analyzers fail the build on any public change that is not listed, and
 additions that design assemblies built against 1.0 survive: no abstract member and no member of a 1.0 interface
 (`tests/MauiNT.Designer.Architecture.Tests`, `ThePublicApiIsFrozenAtVersionOne`).
 
-**1.1** adds `ModelProperty.PropertyType` (the property's value type) and `ModelProperty.Value` (the value set in the
+**1.0** includes `ModelProperty.PropertyType` (the property's value type) and `ModelProperty.Value` (the value set in the
 source: a property element's `ModelItem`, null for the items of a collection property, or attribute text or the
 content property's element text converted to the property type). `ModelProperty.SetValue`
-writes a new `ModelItem` as a property element and refuses a value that has no text form, where 1.0 wrote its type
+writes a new `ModelItem` as a property element and refuses a value that has no text form, rather than writing its type
 name.
 
 - The assembly version is `1.0.0.0` for every 1.x release, so a design assembly built against any 1.x loads in every
@@ -32,7 +32,7 @@ name.
 
 Reference the API without copying it: the designer loads its own copy, and a design assembly's copy is never used.
 Each release attaches it as the NuGet package `MAUI-NT.Designer.Extensibility` (its 1.x version, with the designer's
-prerelease suffix, e.g. `1.1.0-preview.1`; docs/CI.md), and `publish.yml` pushes it to nuget.org. The package has no
+prerelease suffix, e.g. `1.0.0-preview.1`; docs/CI.md), and `publish.yml` pushes it to nuget.org. The package has no
 dependencies: the design assembly gets MAUI NT from its control's MAUI-NT reference.
 
 ```xml

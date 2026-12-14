@@ -6,7 +6,7 @@ the control metadata, adorners, context menus, initializers, smart tag actions a
 `MauiNT.Designer.Extensibility`). The built-in designers use the same API.
 
 ```xml
-<PackageReference Include="MAUI-NT.Designer.Extensibility" Version="1.1.*" PrivateAssets="all" ExcludeAssets="runtime" />
+<PackageReference Include="MAUI-NT.Designer.Extensibility" Version="1.0.*" PrivateAssets="all" ExcludeAssets="runtime" />
 ```
 
 The package has no dependencies: the design assembly gets MAUI-NT from its control's MAUI-NT reference, and the designer
