@@ -20,6 +20,9 @@
     <Authors>Ice Tea Group</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>maui-nt;designer;xaml;extensibility</PackageTags>
+    <RepositoryUrl>https://github.com/iceteagroup/MAUI-NT-Designer</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/iceteagroup/MAUI-NT-Designer</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>1.1.0</Version>
     <!-- A prerelease of the designer is a prerelease of the package (1.1.0-preview.1); the assembly version stays. -->
     <Version Condition="'$(MauiNtDesignerVersionSuffix)' != ''">$(Version)-$(MauiNtDesignerVersionSuffix)</Version>
@@ -43,5 +46,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package page on nuget.org. -->
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

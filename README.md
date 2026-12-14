@@ -1,5 +1,7 @@
 # MAUI-NT Designer
 
+**Website, samples and docs of MAUI-NT: [maui-nt.org](https://maui-nt.org)**
+
 Visual XAML designer for [MAUI-NT](https://github.com/iceteagroup/MAUI-NT), built from the [WPF-NT Designer](https://github.com/iceteagroup/WPF-NT-Designer): one .NET designer
 server, a web client (shared/) and hosts for Visual Studio, VS Code and Rider. The server owns the document and
 every decision; the client draws the surface.
@@ -27,6 +29,17 @@ The built-in split XAML view, vertical and horizontal:
 Show XAML Source opens the XAML in an editor beside the designer:
 
 ![XAML source beside the designer](docs/images/vscode/04-vscode-side-by-side.png)
+
+## Extending the designer: the MAUI-NT.Designer.Extensibility package
+
+Control vendors give their controls metadata, adorners, context menus, initializers, smart tag actions and property
+editors with the NuGet package `MAUI-NT.Designer.Extensibility`, built from
+[src/MauiNT.Designer.Extensibility](src/MauiNT.Designer.Extensibility). The designers go in a separate design assembly (`<Name>.Design.dll`) that
+applications never ship.
+
+- The package's own page: [src/MauiNT.Designer.Extensibility/README.md](src/MauiNT.Designer.Extensibility/README.md).
+- The guide: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md); a complete vendor sample: [samples/ThirdPartyControl](samples/ThirdPartyControl).
+- The package goes to nuget.org with the Publish workflow (`.github/workflows/publish.yml`, run by hand).
 
 ## Build and test
 
