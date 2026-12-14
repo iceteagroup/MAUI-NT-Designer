@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Uses the gauge from a package-shaped folder (VendorPackage: <package>/lib/net10.0 and <package>/design), the way a
+    NuGet package lands on disk. ThirdPartyTests lays the folder out next to the project (../package).
+  -->
+  <PropertyGroup>
+    <RootNamespace>Consumer</RootNamespace>
+    <OutputType>Library</OutputType>
+    <VendorPackage Condition="'$(VendorPackage)' == ''">$(MSBuildThisFileDirectory)../package</VendorPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Vendor.Gauge">
+      <HintPath>$(VendorPackage)/lib/net10.0/Vendor.Gauge.dll</HintPath>
+    </Reference>
+    <!-- The page is designed, not compiled: it has no x:Class. -->
+    <MauiXaml Remove="*.xaml" />
+    <None Include="*.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+  </ItemGroup>
+</Project>

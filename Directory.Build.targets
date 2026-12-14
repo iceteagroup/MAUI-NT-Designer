@@ -1,0 +1,51 @@
+<Project>
+  <!--
+    MAUI NT reference for projects that set UsesMauiNt=true (eng/MauiNt.props). The designer always renders with MAUI
+    NT's headless platform.
+
+    Source mode: the MAUI NT projects of the MAUI-NT checkout in MauiNtRoot, built from source (the same set a MAUI NT
+    application references).
+  -->
+  <ItemGroup Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' == 'source'">
+    <ProjectReference Include="$(MauiNtRoot)/src/NT/MauiNt/MauiNt.csproj" />
+    <ProjectReference Include="$(MauiNtRoot)/src/Controls/src/Core/Controls.Core.csproj" />
+    <ProjectReference Include="$(MauiNtRoot)/src/Controls/src/Xaml/Controls.Xaml.csproj" />
+    <ProjectReference Include="$(MauiNtRoot)/src/Core/src/Core.csproj" />
+    <ProjectReference Include="$(MauiNtRoot)/src/Essentials/src/Essentials.csproj" />
+    <ProjectReference Include="$(MauiNtRoot)/src/Graphics/src/Graphics/Graphics.csproj" />
+  </ItemGroup>
+  <!--
+    The solution's configuration all the way down MAUI-NT's own references (see Directory.Build.props): on every MAUI-NT
+    reference, including the transitive ones the SDK adds during the build (IncludeTransitiveProjectReferences).
+  -->
+  <Target Name="_MauiNtReferenceConfiguration" BeforeTargets="AssignProjectConfiguration" DependsOnTargets="IncludeTransitiveProjectReferences" Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' == 'source'">
+    <ItemGroup>
+      <ProjectReference Condition="$([System.String]::Copy('%(ProjectReference.FullPath)').StartsWith('$(MauiNtRoot)'))">
+        <AdditionalProperties>%(ProjectReference.AdditionalProperties);ShouldUnsetParentConfigurationAndPlatform=false</AdditionalProperties>
+      </ProjectReference>
+    </ItemGroup>
+  </Target>
+  <!--
+    Package mode: the MAUI-NT package (Directory.Packages.props: MauiNtVersion), its assemblies only, as source mode's
+    project references give them. Its build files are for MAUI NT applications (XAML build tasks, MAUI's implicit
+    usings, the generated entry point); the designer's projects are not.
+  -->
+  <ItemGroup Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' == 'package'">
+    <PackageReference Include="MAUI-NT" ExcludeAssets="build;buildTransitive" />
+  </ItemGroup>
+  <Target Name="_MauiNtCheckSource" BeforeTargets="CollectPackageReferences;ResolveProjectReferences" Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' != 'source' and '$(MauiNtSource)' != 'package'">
+    <Error Text="MauiNtSource is '$(MauiNtSource)': it is 'source' (the MAUI-NT checkout in MauiNtRoot) or 'package' (the MAUI-NT package at MauiNtVersion); see eng/MauiNt.props." />
+  </Target>
+
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <Using Include="Xunit" />
+    <!-- Tests find repository files (golden files, shared/) through this attribute. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepoRoot</_Parameter1>
+      <_Parameter2>$(RepoRoot)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

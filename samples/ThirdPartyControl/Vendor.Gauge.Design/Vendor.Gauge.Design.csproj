@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The gauge's design assembly. It references the runtime control and the designer's public API only, as a vendor's
+    would; the designer loads it from <package>/design/ next to <package>/lib/ (see ../README.md). The public API is the
+    designer's built MauiNT.Designer.Extensibility.dll (MauiNtDesignerExtensibility; the designer's Release build by
+    default), as a vendor would reference its package: it is not copied, the designer has its own.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Vendor.Design</RootNamespace>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vendor.Gauge/Vendor.Gauge.csproj" Private="false" />
+    <Reference Include="MauiNT.Designer.Extensibility">
+      <HintPath>$(MauiNtDesignerExtensibility)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- The gauge's toolbox icon, Visual Studio's convention: Namespace.Type.Icon.svg in a design assembly. -->
+    <EmbeddedResource Include="Gauge.Icon.svg" LogicalName="Vendor.Gauge.Icon.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            x:Class="Corpus.MainTabs"
+            BarBackgroundColor="#512BD4"
+            BarTextColor="White"
+            SelectedTabColor="Gold"
+            UnselectedTabColor="LightGray">
+    <ContentPage Title="Home" IconImageSource="home.png">
+        <Label Text="Home" HorizontalOptions="Center" VerticalOptions="Center" />
+    </ContentPage>
+    <NavigationPage Title="Browse" IconImageSource="browse.png" BarBackgroundColor="Black">
+        <x:Arguments>
+            <ContentPage Title="Catalog">
+                <ContentPage.ToolbarItems>
+                    <ToolbarItem Text="Add" Order="Primary" Priority="0" />
+                    <ToolbarItem Text="Sort" Order="Secondary" Priority="1" />
+                </ContentPage.ToolbarItems>
+                <Label Text="Catalog" />
+            </ContentPage>
+        </x:Arguments>
+    </NavigationPage>
+    <ContentPage Title="Settings" IconImageSource="settings.png">
+        <TableView Intent="Settings">
+            <TableRoot>
+                <TableSection Title="General">
+                    <SwitchCell Text="Notifications" On="True" />
+                    <EntryCell Label="Name" Placeholder="Your name" />
+                    <TextCell Text="About" Detail="Version 1.0" />
+                </TableSection>
+            </TableRoot>
+        </TableView>
+    </ContentPage>
+</TabbedPage>

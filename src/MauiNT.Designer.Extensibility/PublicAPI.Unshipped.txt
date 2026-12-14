@@ -1,0 +1,3 @@
+#nullable enable
+virtual MauiNT.Designer.Extensibility.Model.ModelProperty.PropertyType.get -> System.Type?
+virtual MauiNT.Designer.Extensibility.Model.ModelProperty.Value.get -> object?

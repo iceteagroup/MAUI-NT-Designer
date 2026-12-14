@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="$(MauiNtRoot)/samples/Directory.Build.targets" Condition="'$(MauiNtSource)' == 'source'" />
+</Project>

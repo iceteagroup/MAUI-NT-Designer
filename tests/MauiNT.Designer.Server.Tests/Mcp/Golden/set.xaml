@@ -1,0 +1,25 @@
+<ContentView x:Class="Sample.Views.OrderView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             WidthRequest="400" HeightRequest="300">
+    <Grid x:Name="layout">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="160"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Label x:Name="title" Text="Order" Grid.Column="1"/>
+        <AbsoluteLayout x:Name="board" Grid.Row="1">
+            <BoxView x:Name="badge" AbsoluteLayout.LayoutBounds="10,10,40,20" Color="Gold"/>
+            <BoxView x:Name="bar" AbsoluteLayout.LayoutBounds="0.5,1,0.8,AutoSize" AbsoluteLayout.LayoutFlags="PositionProportional,WidthProportional" HeightRequest="4" Color="Gray"/>
+        </AbsoluteLayout>
+        <VerticalStackLayout x:Name="panel" Grid.Row="1" Grid.Column="1">
+            <HorizontalStackLayout x:Name="stack" HorizontalOptions="End">
+                <Button x:Name="ok" Text="{Binding SaveText}" IsEnabled="False" Margin="4" WidthRequest="80"/>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

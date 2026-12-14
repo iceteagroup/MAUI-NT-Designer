@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A user library with a custom control, for the project system: the designer loads it from the project's build
+    output, renders it and reloads it after a rebuild. Tests copy this folder and edit the copy.
+  -->
+  <PropertyGroup>
+    <RootNamespace>CustomControls</RootNamespace>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Toolbox icons (Phase 9e): Badge names its own with [ToolboxBitmap], Ribbon follows the Type.Icon.png convention. -->
+    <EmbeddedResource Include="Badge.png;Ribbon.Icon.png" />
+  </ItemGroup>
+  <!--
+    The design assembly (Design/): built after this project, then copied into its output folder, where the designer
+    finds CustomControls.Design.dll next to CustomControls.dll. It references this project's assembly, so it cannot be a
+    project reference; it is one only while restoring, so `dotnet build` restores it too. A copy of this project without
+    Design/ (most tests copy only the top-level files) builds without it.
+  -->
+  <ItemGroup>
+    <Compile Remove="Design/**" />
+    <None Remove="Design/**" />
+    <EmbeddedResource Remove="Design/**" />
+    <MauiXaml Remove="Design/**" />
+    <ProjectReference Include="Design/CustomControls.Design.csproj" Condition="'$(MSBuildIsRestoring)' == 'true' And Exists('Design/CustomControls.Design.csproj')" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="BuildDesignAssembly" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true' And '$(TargetFramework)' != '' And Exists('Design/CustomControls.Design.csproj')">
+    <MSBuild Projects="Design/CustomControls.Design.csproj" Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework);ControlAssembly=$(TargetPath)">
+      <Output TaskParameter="TargetOutputs" ItemName="_CustomControlsDesign" />
+    </MSBuild>
+    <Copy SourceFiles="@(_CustomControlsDesign)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The designer server executable: WebSocket, JSON-RPC, MCP, text editing. MAUI NT runs only in the surface host. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MauiNT.Designer.Server</RootNamespace>
+    <AssemblyName>MauiNT.Designer.Server</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Kestrel for the localhost WebSocket and static files. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- LZ4 block compression of frame payloads. -->
+    <PackageReference Include="K4os.Compression.LZ4" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.Core/MauiNT.Designer.Core.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.Serialization/MauiNT.Designer.Serialization.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.ProjectSystem/MauiNT.Designer.ProjectSystem.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The built web client (npm run build in shared/), served in standalone mode from wwwroot/. -->
+    <None Include="$(RepoRoot)shared/web-client/dist/**" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <!--
+    The surface host (the only process that loads MAUI NT) is built with the server and copied to surface-host/ next
+    to it, where SurfaceHostProcess starts it: the host built for the server's own framework.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=$(TargetFramework)" Private="false" />
+  </ItemGroup>
+  <Target Name="CopySurfaceHost" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+    <ItemGroup>
+      <_SurfaceHostFiles Include="$(MSBuildThisFileDirectory)../MauiNT.Designer.SurfaceHost/bin/$(Configuration)/$(TargetFramework)/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SurfaceHostFiles)" DestinationFiles="@(_SurfaceHostFiles->'$(OutDir)surface-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- A published server starts the host from its publish folder too. -->
+  <Target Name="PublishSurfaceHost" AfterTargets="Publish" Condition="'$(TargetFramework)' != ''">
+    <ItemGroup>
+      <_PublishedSurfaceHostFiles Include="$(MSBuildThisFileDirectory)../MauiNT.Designer.SurfaceHost/bin/$(Configuration)/$(TargetFramework)/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PublishedSurfaceHostFiles)" DestinationFiles="@(_PublishedSurfaceHostFiles->'$(PublishDir)surface-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MauiNT.Designer.Server.Tests" />
+  </ItemGroup>
+</Project>

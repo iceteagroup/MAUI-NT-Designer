@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtGallery.Pages.ControlsPage">
+  <VerticalStackLayout Spacing="20">
+    <Label Text="Buttons" Style="{DynamicResource SubtitleTextStyle}" />
+    <HorizontalStackLayout Spacing="10">
+      <Button Text="Accent" Style="{DynamicResource AccentButtonStyle}" />
+      <Button Text="Standard" />
+      <Button Text="Outline" Style="{DynamicResource OutlineButtonStyle}" />
+      <Button Text="Subtle" Style="{DynamicResource SubtleButtonStyle}" />
+      <Button Text="Danger" Style="{DynamicResource DangerButtonStyle}" />
+      <Button Text="Disabled" IsEnabled="False" />
+    </HorizontalStackLayout>
+    <Label Text="Text input" Style="{DynamicResource SubtitleTextStyle}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+      <Entry Placeholder="Name" />
+      <Entry Grid.Column="1" Placeholder="Password" IsPassword="True" />
+      <SearchBar Grid.Row="1" Placeholder="Search" />
+      <Picker Grid.Row="1" Grid.Column="1" Title="Country" ItemsSource="{Binding Countries}" />
+      <DatePicker Grid.Row="2" />
+      <TimePicker Grid.Row="2" Grid.Column="1" />
+    </Grid>
+    <Editor Placeholder="Notes" HeightRequest="90" />
+    <Label Text="Selection" Style="{DynamicResource SubtitleTextStyle}" />
+    <HorizontalStackLayout Spacing="24">
+      <HorizontalStackLayout Spacing="6"><CheckBox IsChecked="True" /><Label Text="Checked" VerticalOptions="Center" /></HorizontalStackLayout>
+      <HorizontalStackLayout Spacing="6"><CheckBox /><Label Text="Unchecked" VerticalOptions="Center" /></HorizontalStackLayout>
+      <Switch IsToggled="True" />
+      <Switch />
+      <RadioButton Content="One" GroupName="g" IsChecked="True" />
+      <RadioButton Content="Two" GroupName="g" />
+    </HorizontalStackLayout>
+    <Label Text="Ranges" Style="{DynamicResource SubtitleTextStyle}" />
+    <Slider Value="0.4" />
+    <ProgressBar Progress="0.65" />
+    <HorizontalStackLayout Spacing="16">
+      <ActivityIndicator IsRunning="True" />
+      <Stepper Value="3" />
+    </HorizontalStackLayout>
+    <Label Text="Dialogs" Style="{DynamicResource SubtitleTextStyle}" />
+    <HorizontalStackLayout Spacing="8">
+      <Button x:Name="AlertButton" Text="Delete file..." Clicked="OnAlert" />
+      <Button x:Name="ExportButton" Text="Export as..." Clicked="OnExport" />
+      <Button x:Name="RenameButton" Text="Rename..." Clicked="OnRename" />
+      <Label x:Name="DialogResult" Text="No dialog yet" VerticalOptions="Center" Style="{DynamicResource MutedTextStyle}" />
+    </HorizontalStackLayout>
+    <Label Text="Typography" Style="{DynamicResource SubtitleTextStyle}" />
+    <Label Text="Title large" Style="{DynamicResource TitleLargeTextStyle}" />
+    <Label Text="Title" Style="{DynamicResource TitleTextStyle}" />
+    <Label Text="Body text with a sentence of normal length." Style="{DynamicResource BodyTextStyle}" />
+    <Label Text="Caption text" Style="{DynamicResource CaptionTextStyle}" />
+    <Label Text="A link" Style="{DynamicResource LinkTextStyle}" />
+  </VerticalStackLayout>
+</ContentView>

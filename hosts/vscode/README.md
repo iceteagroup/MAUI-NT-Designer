@@ -1,0 +1,111 @@
+# MAUI NT Designer for VS Code
+
+The VS Code host of the designer. It opens MAUI NT `*.xaml` files in the designer
+("Open With…" → MAUI NT Designer, the explorer context menu, or the editor title button) and shows the property
+grid, document outline and toolbox as views in the "MAUI NT Designer" view container of the Activity Bar.
+
+## Which files (M7)
+
+Both the WPF NT Designer and this one, and Microsoft's MAUI tooling, know `*.xaml`. The designer is registered with
+priority `option` (never the default editor), and its "Open in MAUI NT Designer" menu items and Explorer badges are
+offered only on MAUI XAML (the root element in MAUI's namespace) of a MAUI NT project or of no project
+(`src/projects.ts`, the rules of `hosts/common/MauiNtProjects.cs`): a project is MAUI NT's when it uses the `MAUI-NT`
+SDK or package (or a `MauiNt` one), MAUI NT's props, `UseMauiNt`, or its restore names one, and does not set `UseWPF`.
+The paths of those files are the context key `mauintDesigner.designableFiles` (`src/designable.ts`, kept up to date
+by file watchers). The command run on other XAML asks first ("Open Anyway").
+
+## How it works
+
+- `DesignerEditorProvider` (`src/designer.ts`) is a `CustomTextEditorProvider`: the file stays a VS Code
+  `TextDocument`, so undo, redo, dirty state, save and git are VS Code's.
+- `ServerManager` (`src/server.ts`) starts one designer server per project (the nearest `*.csproj` above the file),
+  of the project's framework (the package bundles `server/net10.0/` and `server/net11.0/`: a net10.0-only project gets
+  the .NET 10 server, others the .NET 11 one, as long as its runtime and ASP.NET Core's are installed, else the newest
+  installed one's; with no project or no framework named, the newest installed),
+  with `dotnet MauiNT.Designer.Server.dll --host vscode --port 0 --parent-pid <VS Code's extension host>` and a random
+  token in `MAUINT_DESIGNER_TOKEN`. Its log goes to the "MAUI NT Designer" output channel: its stderr until it is
+  up, then the entries of a `log/subscribe` connection of the extension's own at `mauiNT.designer.logLevel`
+  (`[warning] Category: message`; a document's load errors name the file, line and kind, never its text; Phase 16r).
+- The webview loads the shared web client from `media/client` (copied from `shared/web-client/dist` at build) with a
+  strict content security policy and the host configuration as JSON (`shared/web-client/src/host.ts`). It connects
+  to the server through `vscode.env.asExternalUri`, so the server can run remotely next to the extension.
+- `SourceSync` (`src/sync.ts`) is the extension's own connection to the document: designer edits
+  (`document/sourceChanged`) become `WorkspaceEdit`s; buffer changes go back as `document/update`. If the buffer
+  moved on since both last agreed, the buffer wins.
+- `PanelViewProvider` (`src/panels.ts`): the Properties, Document Outline and Toolbox webview views (in the Activity
+  Bar's "MAUI NT Designer" container) are panel clients (Phase 9a) of the active designer's document.
+- Theme (Phase 16j): the client follows the body classes VS Code sets (light, dark, high contrast) and lays the colour
+  theme's own colours over its tokens, from the `--vscode-*` variables of the webview (`editor.background` and
+  `editor.foreground`, `focusBorder` as the accent, the list selection, `panel.border`). A text colour below 4.5:1
+  against its background keeps the client's own; high contrast keeps the system colours.
+- Ctrl+Z, Ctrl+Y and Ctrl+S pressed on the design surface are left to VS Code's keybindings (the webview passes them
+  on), so they run VS Code's undo, redo and save on the buffer (tested with the key pressed in the webview, Phase 16j).
+
+## Settings
+
+| Setting | Default | |
+| --- | --- | --- |
+| `mauiNT.designer.serverPath` | (bundled) | `MauiNT.Designer.Server.dll` or the server executable (user settings only: a workspace cannot set what runs). Empty: `MAUINT_DESIGNER_SERVER`, else the server in the package for the project's framework (`server/net11.0/`, `server/net10.0/`). |
+| `mauiNT.designer.dotnetPath` | `dotnet` | The `dotnet` used to run the server (user settings only). |
+| `mauiNT.designer.logLevel` | `Information` | The server's log level. |
+| `mauiNT.designer.mcp` | `false` | Serve the designer's MCP endpoint (below). |
+| `mauiNT.designer.viewBadge` | `true` | The ◈ badge on MAUI NT views in the Explorer and on tabs. |
+| `mauiNT.designer.snapToGrid` | `false` | Moves and resizes snap to the grid (the designer toolbar's Snap to gridlines). |
+| `mauiNT.designer.snapToSnapLines` | `true` | Moves and resizes snap to nearby controls' edges, margins and baselines (Snap to snaplines). |
+| `mauiNT.designer.showGrid` | `false` | The artboard shows the snapping grid (Show snapping grid). |
+| `mauiNT.designer.gridSize` | `8` | The grid's spacing in design units, 2 to 100. |
+
+The four snapping settings and the designer toolbar's buttons follow each other: a server starts with the settings, a
+change of a setting reaches the running servers, and a button writes its new value back to the user settings.
+
+## Build and test
+
+```bash
+cd shared && npm ci && npm run build && cd ..          # the web client
+dotnet build MauiNT.Designer.slnx -c Release             # the server
+cd hosts/vscode && npm ci && npm run typecheck && npm run pretest
+MAUINT_DESIGNER_SERVER=$PWD/../../src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll xvfb-run -a npm test
+```
+
+Package (`.vsix` with the servers for .NET 10 and .NET 11 bundled, each with its surface host and the web client;
+needs the .NET 10 or .NET 11 runtime on the user's machine):
+
+```bash
+eng/publish-server.sh /tmp/designer-server                       # from the repository root: net10.0/ and net11.0/
+cd hosts/vscode && MAUINT_SERVER_PUBLISH=/tmp/designer-server npm run package   # mauint-designer.vsix
+xvfb-run -a node out/test/runTest.js                             # the tests again, against the bundled servers
+```
+
+`npm test` downloads VS Code (1.101.2 by default, `VSCODE_TEST_VERSION` to change it) into `.vscode-test/` and runs
+the mocha suite in `test/suite` against a copy of `test/fixture`. Without a display on Linux run it under `xvfb-run`.
+
+To try it by hand, open `hosts/vscode` in VS Code, set `MAUINT_DESIGNER_SERVER` (or the `serverPath` setting) and
+press F5 ("Run Extension" with `--extensionDevelopmentPath`).
+
+## MCP (Copilot)
+
+With `mauiNT.designer.mcp` on (VS Code 1.101 or later), each designer server starts with its MCP endpoint and the
+extension offers it to Copilot as "MAUI NT Designer" (`mcpServerDefinitionProviders`), with the session token as a
+bearer header. Copilot can then read and edit the open designers through the designer's tools. The setting reaches servers started after the change.
+
+## Manual test: Remote SSH and WSL
+
+The extension is a workspace extension (`extensionKind: workspace`): over Remote SSH and WSL it runs on the remote
+side with the server, and only the webviews run locally. Check after changes to `src/webview.ts` or `src/server.ts`:
+
+1. Build as above on the remote machine (Linux over SSH, or inside the WSL distribution), with the .NET 10 and 11 SDKs.
+2. Connect VS Code to it (Remote-SSH: Connect to Host…, or WSL: Connect to WSL) and open the repository folder.
+3. Open `hosts/vscode` in that remote window and press F5 ("Run Extension", `.vscode/launch.json`): the development
+   extension runs on the remote side. Set `mauiNT.designer.serverPath` in the **Remote** settings of the extension
+   development window to the built `MauiNT.Designer.Server.dll` (or install the packaged `.vsix` on the remote side).
+4. Open `samples/…/*.xaml` with "Open With…" → MAUI NT Designer. Expect: the surface renders (frames arrive through the
+   forwarded port: the Ports view lists it), selection and drags work, the Properties/Outline/Toolbox views follow
+   the selection, an edit in the designer appears in the text editor ("Show XAML Source") and marks the file dirty,
+   Ctrl+Z in either undoes it, and Ctrl+S saves the file on the remote machine.
+5. Close the window: the server process on the remote machine exits (`--parent-pid`).
+
+Known: the webview connects to `asExternalUri`'s forwarded address; if a corporate proxy blocks local forwarded
+ports, the designer shows "Could not connect to the designer server".
+
+A run needs: a WSL distribution (or any SSH host) with the .NET SDKs and a MAUI-NT checkout, `sshd` on it for
+Remote SSH, VS Code with the Remote-SSH and WSL extensions, then the steps above.

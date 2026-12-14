@@ -1,0 +1,317 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# The designer's CI (docs/CI.md). Every job that builds the designer does so in package mode (eng/MauiNt.props): MAUI NT
+# is the MAUI-NT package from lucapivato's GitHub Packages feed, read with the job's GITHUB_TOKEN (packages: read), at
+# the version pinned in eng/MauiNt.props, else the maui-nt-version input or the MAUINT_VERSION repository variable
+# ("latest": the newest on the feed); .github/actions/setup-designer resolves it.
+#   dotnet         Linux: the solution (Release) and its tests for net10.0 and net11.0
+#   web            the web client: typecheck, build, vitest; shared.sha256 and the packages' versions are current
+#   e2e            Linux: the Playwright tests against the built server (Chromium); the report is uploaded on failure
+#   vscode         Linux: the VS Code extension's tests (@vscode/test-electron, under xvfb) against the built server
+#   rider          Linux: the Rider plugin's Gradle tests (rd model, ReSharper backend, Kotlin frontend; Java 25)
+#   windows        the solution, the Visual Studio extension's VSIX (MSBuild with the VSSDK) and the .NET tests: the
+#                  named-pipe channel between the server and the surface host, Windows paths
+#   macos          the solution and the surface host's and server's tests: the Unix socket channel on macOS
+name: CI
+
+on:
+  # Manual runs only (Actions > Run workflow): nothing starts on a push or a pull request.
+  workflow_dispatch:
+    inputs:
+      maui-nt-version:
+        description: MAUI-NT package version (empty for the pinned one, "latest" for the newest on the feed)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 1
+  NODE_VERSION: 22
+
+defaults:
+  run:
+    shell: bash
+    working-directory: designer
+
+jobs:
+  dotnet:
+    name: .NET build and tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+
+      - name: Build the web client (the server serves it)
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Build
+        run: |
+          dotnet build MauiNT.Designer.slnx -c Release -nologo -v:q
+          # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
+          dotnet build samples/MauiNtApp -c Release -nologo -v:q
+
+      - name: Test (net10.0 and net11.0)
+        run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: dotnet-test-results-linux
+          path: ${{ runner.temp }}/test-results
+          retention-days: 14
+
+  web:
+    name: Web client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+
+      - name: Typecheck, build, unit tests
+        working-directory: designer/shared
+        run: |
+          npm ci
+          npm run -s typecheck
+          npm run -s build
+          npx vitest run
+
+      - name: shared/ matches shared.sha256
+        run: eng/shared-manifest.sh --check
+
+      - name: The packages' versions match VERSION
+        run: eng/version.sh --check
+
+  e2e:
+    name: End-to-end tests (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+
+      - name: Build the web client
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Build
+        # The whole solution: the tests also use the Extensibility assembly the sample design assemblies reference.
+        run: dotnet build MauiNT.Designer.slnx -c Release -nologo -v:q
+
+      - name: Install Chromium
+        working-directory: designer/shared
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        working-directory: designer/shared
+        env:
+          DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npx playwright test -c web-client/playwright.config.ts --workers=1 --reporter=line,html --trace retain-on-failure
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            designer/shared/playwright-report
+            designer/shared/test-results
+            designer/shared/web-client/playwright-report
+            designer/shared/web-client/test-results
+          retention-days: 14
+
+  vscode:
+    name: VS Code extension tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            designer/shared/package-lock.json
+            designer/hosts/vscode/package-lock.json
+
+      - name: Build the web client
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Build the server
+        run: dotnet build src/MauiNT.Designer.Server/MauiNT.Designer.Server.csproj -c Release -nologo -v:q
+
+      - name: Cache VS Code
+        uses: actions/cache@v4
+        with:
+          path: designer/hosts/vscode/.vscode-test
+          key: vscode-test-${{ runner.os }}-${{ hashFiles('designer/hosts/vscode/test/runTest.ts', 'designer/hosts/vscode/package-lock.json') }}
+
+      - name: Typecheck and build the extension
+        working-directory: designer/hosts/vscode
+        run: npm ci && npm run -s typecheck && npm run -s pretest
+
+      - name: Test (xvfb)
+        working-directory: designer/hosts/vscode
+        env:
+          MAUINT_DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll
+        run: xvfb-run -a node out/test/runTest.js
+
+  rider:
+    name: Rider plugin tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space
+        working-directory: ${{ runner.temp }}
+        run: |
+          # The Rider platform Gradle downloads needs about 20 GB: drop toolchains this job never uses.
+          sudo rm -rf /usr/share/swift /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL \
+            /usr/local/lib/android /usr/share/miniconda /usr/local/share/powershell
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      # The ReSharper backend (net472 reference assemblies) builds with the SDK of global.json; it needs no MAUI NT.
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: designer/global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      # Caches Gradle's dependencies and the downloaded Rider platform. Maven Central is reached directly: the mirror
+      # init script (eng/gradle-central-mirror.gradle) is only for proxies that answer it with 429.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Gradle tests
+        working-directory: designer/hosts/rider
+        run: ./gradlew test --no-daemon --console=plain
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rider-test-reports
+          path: designer/hosts/rider/build/reports/tests
+          retention-days: 14
+
+  windows:
+    name: Windows build, VSIX and tests
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build the web client
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Build
+        run: |
+          dotnet build MauiNT.Designer.slnx -c Release -nologo -v:q
+          # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
+          dotnet build samples/MauiNtApp -c Release -nologo -v:q
+
+      - name: Build the Visual Studio extension (VSIX)
+        shell: pwsh
+        run: |
+          msbuild hosts/visualstudio/MauiNT.Designer.VisualStudio/MauiNT.Designer.VisualStudio.csproj -restore `
+            -p:Configuration=Release -p:DeployExtension=false -v:minimal -nologo
+          $vsix = Get-ChildItem hosts/visualstudio/MauiNT.Designer.VisualStudio/bin/Release -Recurse -Filter *.vsix | Select-Object -First 1
+          if (-not $vsix) { throw "No .vsix was built." }
+          Write-Host "Built $($vsix.FullName) ($($vsix.Length) bytes)"
+
+      - name: Test (net10.0 and net11.0)
+        run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: dotnet-test-results-windows
+          path: ${{ runner.temp }}/test-results
+          retention-days: 14
+
+  macos:
+    name: macOS build and host tests
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+
+      - name: Build the web client
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Build
+        run: |
+          dotnet build MauiNT.Designer.slnx -c Release -nologo -v:q
+          # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
+          dotnet build samples/MauiNtApp -c Release -nologo -v:q
+
+      - name: Test the surface host and the server (net11.0)
+        run: |
+          dotnet test tests/MauiNT.Designer.SurfaceHost.Tests -c Release --no-build -f net11.0
+          dotnet test tests/MauiNT.Designer.Server.Tests -c Release --no-build -f net11.0

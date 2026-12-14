@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtGallery.Pages.DashboardPage">
+  <VerticalStackLayout Spacing="20">
+    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16" HeightRequest="150">
+      <KpiPanel x:Name="Revenue" Title="Revenue" Value="$284k" Trend="12.8" Caption="Year to date" />
+      <KpiPanel Grid.Column="1" x:Name="Uptime" Title="Service uptime" Value="99.9%" Trend="0.3" Caption="Last 30 days" Tone="Success" Indicator="Area" />
+      <KpiPanel Grid.Column="2" Title="Open incidents" Value="7" Trend="-3" TrendText="-3" InvertTrend="True" Caption="2 critical" Tone="Danger" Indicator="Progress" Progress="0.35" />
+      <KpiPanel Grid.Column="3" Title="Capacity" Value="72%" Trend="0" TrendText="0" Tone="Warning" Indicator="Gauge" Progress="0.72" />
+    </Grid>
+    <Grid ColumnDefinitions="2*,*" ColumnSpacing="20" HeightRequest="320">
+      <Border Style="{DynamicResource CardStyle}">
+        <ChartView Title="Orders by month" Categories="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec">
+          <ChartSeries Name="2026" ChartType="Column" Values="42,48,51,47,58,62,66,61,70,74,79,88" />
+          <ChartSeries Name="2025" ChartType="Line" Values="38,41,45,44,49,52,55,57,60,62,66,71" />
+        </ChartView>
+      </Border>
+      <Border Grid.Column="1" Style="{DynamicResource CardStyle}">
+        <ChartView Title="Sales by channel" Legend="Bottom" Categories="Online,Retail,Partners">
+          <ChartSeries ChartType="Pie" Values="54,28,18" />
+        </ChartView>
+      </Border>
+    </Grid>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+      <Border Style="{DynamicResource CardStyle}">
+        <VerticalStackLayout Spacing="14">
+          <Label Text="Recent activity" Style="{DynamicResource BodyStrongTextStyle}" />
+          <ActivityTimeline x:Name="Activity" />
+        </VerticalStackLayout>
+      </Border>
+      <Border Grid.Column="1" Style="{DynamicResource CardStyle}">
+        <VerticalStackLayout Spacing="16">
+          <Label Text="Resources" Style="{DynamicResource BodyStrongTextStyle}" />
+          <MeterBar Label="CPU" Value="35" ValueText="35 / 100" />
+          <MeterBar Label="Memory" Value="81" ValueText="312 / 384 GB" Tone="Warning" />
+          <MeterBar Label="Disk" Value="96" ValueText="1.9 / 2 TB" Tone="Danger" />
+          <MeterBar Label="Network" Value="22" ValueText="220 Mb/s" Tone="Success" />
+        </VerticalStackLayout>
+      </Border>
+    </Grid>
+  </VerticalStackLayout>
+</ContentView>

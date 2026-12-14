@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.Protocol.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MauiNT.Designer.Protocol/MauiNT.Designer.Protocol.csproj" />
+    <ProjectReference Include="../../tools/MauiNT.Designer.ProtocolTsGen/MauiNT.Designer.ProtocolTsGen.csproj" />
+  </ItemGroup>
+</Project>

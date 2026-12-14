@@ -1,0 +1,11 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             WidthRequest="300" HeightRequest="200">
+    <ContentView.Resources>
+        <SolidColorBrush x:Key="Accent" Color="#FF00B000"/>
+        <Style x:Key="OkStyle" TargetType="Button"/>
+    </ContentView.Resources>
+    <AbsoluteLayout Background="{StaticResource Accent}">
+        <Button x:Name="ok" AbsoluteLayout.LayoutBounds="20,20,80,24" Text="OK"/>
+    </AbsoluteLayout>
+</ContentView>

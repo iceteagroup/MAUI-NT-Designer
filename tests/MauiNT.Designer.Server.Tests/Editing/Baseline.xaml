@@ -1,0 +1,7 @@
+<AbsoluteLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                WidthRequest="500" HeightRequest="300" BackgroundColor="White">
+    <Label x:Name="caption" AbsoluteLayout.LayoutBounds="20,150,AutoSize,AutoSize" Padding="5" Text="Name:"/>
+    <Entry x:Name="input" AbsoluteLayout.LayoutBounds="120,40,160,AutoSize" Text="Hello"/>
+    <Border x:Name="frame" AbsoluteLayout.LayoutBounds="300,150,80,40" Stroke="Black" StrokeThickness="1"/>
+</AbsoluteLayout>

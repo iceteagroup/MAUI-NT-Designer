@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Corpus.StylesPage"
+             Title="Styles">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Accent">#512BD4</Color>
+            <Style x:Key="BaseLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="{StaticResource Accent}" />
+            </Style>
+            <Style x:Key="TitleLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+                <Setter Property="FontSize" Value="24" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+            <Style TargetType="Entry" ApplyToDerivedTypes="True">
+                <Setter Property="Margin" Value="0,4" />
+                <Style.Triggers>
+                    <Trigger TargetType="Entry" Property="IsFocused" Value="True">
+                        <Setter Property="BackgroundColor" Value="LightYellow" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="StateButton" TargetType="Button">
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal">
+                                <VisualState.Setters>
+                                    <Setter Property="Scale" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Pressed">
+                                <VisualState.Setters>
+                                    <Setter Property="Scale" Value="0.95" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <VerticalStackLayout Padding="24" Spacing="12">
+        <Label Text="Styles, triggers and states" Style="{StaticResource TitleLabel}" />
+        <Entry x:Name="name" Placeholder="Name" />
+        <Label Text="The button turns on when the name is long enough." Style="{StaticResource BaseLabel}" />
+        <Button Text="Save" Style="{StaticResource StateButton}" IsEnabled="False">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding Source={x:Reference name}, Path=Text.Length}" Value="0">
+                    <Setter Property="IsEnabled" Value="False" />
+                </DataTrigger>
+                <MultiTrigger TargetType="Button">
+                    <MultiTrigger.Conditions>
+                        <PropertyCondition Property="IsEnabled" Value="True" />
+                        <BindingCondition Binding="{Binding Source={x:Reference name}, Path=IsFocused}" Value="True" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="BackgroundColor" Value="Green" />
+                </MultiTrigger>
+                <EventTrigger Event="Clicked">
+                </EventTrigger>
+            </Button.Triggers>
+        </Button>
+        <Border x:Name="card" Padding="12" Stroke="Gray">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup Name="AdaptiveStates">
+                    <VisualState Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="cardText" Property="Label.FontSize" Value="12" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState Name="Wide">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="800" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="cardText" Property="Label.FontSize" Value="18" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Label x:Name="cardText" Text="Adaptive text" />
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The surface host: the only designer process that loads MAUI NT (and the project's code). The server starts it and
+    talks to it over stdin/stdout (Core/Hosting/HostChannel). It renders the documents headless and measures them.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MauiNT.Designer.SurfaceHost</RootNamespace>
+    <UsesMauiNt>true</UsesMauiNt>
+    <!-- MAUI's runtime XAML loader is reflection based; the host is never trimmed. -->
+    <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.Core/MauiNT.Designer.Core.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.Serialization/MauiNT.Designer.Serialization.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.Model/MauiNT.Designer.Model.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.Design/MauiNT.Designer.Design.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MauiNT.Designer.SurfaceHost.Tests" />
+    <InternalsVisibleTo Include="MauiNT.Designer.Model.Tests" />
+  </ItemGroup>
+</Project>

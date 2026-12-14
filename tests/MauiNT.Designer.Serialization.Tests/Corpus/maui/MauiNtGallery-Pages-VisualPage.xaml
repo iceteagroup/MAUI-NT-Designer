@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtGallery.Pages.VisualPage">
+  <VerticalStackLayout Spacing="20">
+    <Label Text="Chips" Style="{DynamicResource SubtitleTextStyle}" />
+    <Border Style="{DynamicResource CardStyle}">
+      <VerticalStackLayout Spacing="12">
+        <HorizontalStackLayout Spacing="8">
+          <ChipLabel Text="Ready" Tone="Success" ShowDot="True" />
+          <ChipLabel Text="In review" Tone="Warning" ShowDot="True" />
+          <ChipLabel Text="Blocked" Tone="Danger" ShowDot="True" />
+          <ChipLabel Text="Scheduled" Tone="Primary" ShowDot="True" />
+        </HorizontalStackLayout>
+        <HorizontalStackLayout Spacing="8">
+          <ChipLabel Text="Neutral" Variant="Filled" />
+          <ChipLabel Text="Primary" Tone="Primary" Variant="Filled" />
+          <ChipLabel Text="Success" Tone="Success" Variant="Filled" />
+          <ChipLabel Text="Warning" Tone="Warning" Variant="Filled" />
+          <ChipLabel Text="Danger" Tone="Danger" Variant="Filled" />
+          <ChipLabel Text="Outline" Tone="Primary" Variant="Outline" />
+          <ChipLabel Text="Large closable" Tone="Primary" Size="Large" Closable="True" />
+        </HorizontalStackLayout>
+        <ChipGroup x:Name="Filters" Closable="True" />
+      </VerticalStackLayout>
+    </Border>
+
+    <Label Text="Avatars" Style="{DynamicResource SubtitleTextStyle}" />
+    <Border Style="{DynamicResource CardStyle}">
+      <Grid ColumnDefinitions="*,*,*" RowSpacing="14" ColumnSpacing="16">
+        <VerticalStackLayout Spacing="14">
+          <Avatar Name="Freya Lindqvist" Label="Freya Lindqvist" SubLabel="Shift lead" Presence="Online" />
+          <Avatar Name="Teodor Costa" Label="Teodor Costa" SubLabel="Quality control" Presence="Busy" />
+        </VerticalStackLayout>
+        <VerticalStackLayout Grid.Column="1" Spacing="14">
+          <Avatar Name="Casimir Al-Rashid" Label="Casimir Al-Rashid" SubLabel="Production" Presence="Online" />
+          <Avatar Name="Jonas Berg" Label="Jonas Berg" SubLabel="Maintenance" Presence="Away" Shape="Rounded" />
+        </VerticalStackLayout>
+        <VerticalStackLayout Grid.Column="2" Spacing="14">
+          <AvatarGroup x:Name="Team" Size="44" MaxVisible="5" />
+          <HorizontalStackLayout Spacing="10">
+            <Avatar Name="Sam King" Size="24" Presence="Online" />
+            <Avatar Name="Nora Diaz" Size="32" Presence="Away" />
+            <Avatar Name="Kai Wong" Size="48" Presence="Offline" />
+            <Avatar Name="Olu Hassan" Size="48" Shape="Square" />
+          </HorizontalStackLayout>
+        </VerticalStackLayout>
+      </Grid>
+    </Border>
+
+    <Label Text="Segmented buttons" Style="{DynamicResource SubtitleTextStyle}" />
+    <Border Style="{DynamicResource CardStyle}">
+      <VerticalStackLayout Spacing="12">
+        <HorizontalStackLayout Spacing="16">
+          <SegmentedButton Items="Day,Week,Month" SelectedIndex="1" Appearance="Pill" />
+          <SegmentedButton Items="1H,24H,7D,30D" SelectedIndex="1" />
+          <SegmentedButton Items="1H,24H,7D,30D" SelectedIndex="1" Appearance="Primary" />
+        </HorizontalStackLayout>
+        <SegmentedButton Items="Small,Stretched,Options" Stretch="True" />
+      </VerticalStackLayout>
+    </Border>
+
+    <Label Text="Meters and gauges" Style="{DynamicResource SubtitleTextStyle}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+      <Border Style="{DynamicResource CardStyle}">
+        <VerticalStackLayout Spacing="14">
+          <MeterBar Label="Quarterly target" Value="72" Tone="Success" />
+          <MeterBar Label="Storage capacity" Value="88" ValueText="88 of 100 GB" x:Name="Storage" />
+          <MeterBar Label="Team allocation" ValueText="84% allocated" x:Name="Allocation" />
+          <MeterBar Label="Memory" Value="81" ValueText="312.3 / 384 GB" Tone="Danger" />
+        </VerticalStackLayout>
+      </Border>
+      <Border Grid.Column="1" Style="{DynamicResource CardStyle}">
+        <HorizontalStackLayout Spacing="20" HorizontalOptions="Center">
+          <RadialGauge Value="72" Label="Completion" WidthRequest="130" HeightRequest="130" />
+          <RadialGauge Value="96" Label="Quality" Tone="Success" SweepAngle="240" ShowKnob="True" WidthRequest="130" HeightRequest="130" />
+          <RadialGauge Value="48" Label="Capacity" Tone="Warning" SweepAngle="180" WidthRequest="140" HeightRequest="90" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+      </Border>
+    </Grid>
+
+    <Label Text="Sparklines and heatmap" Style="{DynamicResource SubtitleTextStyle}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+      <Border Style="{DynamicResource CardStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="Revenue trend" Style="{DynamicResource CaptionTextStyle}" />
+          <Sparkline x:Name="Spark1" HeightRequest="40" />
+          <Label Text="Active sessions" Style="{DynamicResource CaptionTextStyle}" />
+          <Sparkline x:Name="Spark2" ChartType="Area" Tone="Success" HeightRequest="40" />
+          <Label Text="Weekly output" Style="{DynamicResource CaptionTextStyle}" />
+          <Sparkline x:Name="Spark3" ChartType="Bar" HighlightMax="True" HeightRequest="40" />
+          <Label Text="Wins and losses" Style="{DynamicResource CaptionTextStyle}" />
+          <Sparkline x:Name="Spark4" ChartType="WinLoss" HeightRequest="28" />
+        </VerticalStackLayout>
+      </Border>
+      <Border Grid.Column="1" Style="{DynamicResource CardStyle}">
+        <HeatmapCalendar x:Name="Heatmap" CellSize="13" />
+      </Border>
+    </Grid>
+
+    <Label Text="Empty states" Style="{DynamicResource SubtitleTextStyle}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20" RowDefinitions="Auto,Auto" RowSpacing="12">
+      <EmptyState Title="Nothing here yet" Description="Your projects will appear here when they are ready." ActionText="New project" HeightRequest="210" />
+      <EmptyState Grid.Column="1" Kind="NoResults" Title="No results found" Description="Try changing your search or filters." ActionText="Clear filters" SecondaryActionText="Search help" HeightRequest="210" />
+      <EmptyState Grid.Row="1" Kind="Error" Compact="True" Title="Something went wrong" Description="The content could not be loaded." ActionText="Retry" />
+      <EmptyState Grid.Row="1" Grid.Column="1" Kind="Offline" Compact="True" ShowBorder="False" Title="You are offline" Description="Check your connection and try again." />
+    </Grid>
+  </VerticalStackLayout>
+</ContentView>

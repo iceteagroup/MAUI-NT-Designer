@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtGallery.Pages.ChartsPage">
+  <Grid ColumnDefinitions="*,*" RowDefinitions="300,300,300" ColumnSpacing="20" RowSpacing="20">
+    <Border Style="{DynamicResource CardStyle}">
+      <ChartView Title="Line chart" Categories="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug">
+        <ChartSeries Name="Current" ChartType="Line" Values="52,60,58,71,69,78,84,92" />
+        <ChartSeries Name="Target" ChartType="Line" IsDashed="True" ShowMarkers="False" Values="55,58,62,65,68,72,75,80" />
+      </ChartView>
+    </Border>
+    <Border Grid.Column="1" Style="{DynamicResource CardStyle}">
+      <ChartView Title="Column chart" Categories="Apr,May,Jun,Jul,Aug">
+        <ChartSeries Name="Current" ChartType="Column" Values="58,74,70,82,94" />
+        <ChartSeries Name="Target" ChartType="Column" Values="62,68,75,80,88" />
+      </ChartView>
+    </Border>
+    <Border Grid.Row="1" Style="{DynamicResource CardStyle}">
+      <ChartView Title="Area chart" Categories="Mon,Tue,Wed,Thu,Fri,Sat,Sun">
+        <ChartSeries Name="Sessions" ChartType="Area" Values="320,410,380,520,610,480,560" />
+        <ChartSeries Name="Forecast" ChartType="Spline" IsDashed="True" Values="300,380,420,500,560,520,590" />
+      </ChartView>
+    </Border>
+    <Border Grid.Row="1" Grid.Column="1" Style="{DynamicResource CardStyle}">
+      <ChartView Title="Donut chart" Legend="Right" Categories="Hardware,Software,Services,Support,Training" CenterText="357">
+        <ChartSeries ChartType="Donut" Values="120,86,64,52,35" />
+      </ChartView>
+    </Border>
+    <Border Grid.Row="2" Style="{DynamicResource CardStyle}">
+      <ChartView Title="Stacked columns" Categories="Q1,Q2,Q3,Q4">
+        <ChartSeries Name="North" ChartType="StackedColumn" Values="30,42,38,51" />
+        <ChartSeries Name="South" ChartType="StackedColumn" Values="22,25,31,29" />
+        <ChartSeries Name="West" ChartType="StackedColumn" Values="12,18,15,24" />
+      </ChartView>
+    </Border>
+    <Border Grid.Row="2" Grid.Column="1" Style="{DynamicResource CardStyle}">
+      <ChartView Title="Bar chart" Categories="Chrome,Safari,Edge,Firefox,Other" ValueFormat="0'%'">
+        <ChartSeries Name="Share" ChartType="Bar" Values="64,19,5,3,9" />
+      </ChartView>
+    </Border>
+  </Grid>
+</ContentView>

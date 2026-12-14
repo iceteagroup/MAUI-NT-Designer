@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Source mode (Directory.Build.props): imported right after the sample's project file (BeforeMicrosoftNETSdkTargets),
+    where a sample built in MAUI-NT's tree imports MAUI-NT's samples/MauiNt.Sample.props. The sample's MAUI-NT package
+    reference gives way to that file's references to the MAUI-NT checkout's projects.
+  -->
+  <ItemGroup>
+    <PackageReference Remove="MAUI-NT" />
+  </ItemGroup>
+  <Import Project="$(MauiNtRoot)/samples/MauiNt.Sample.props" />
+</Project>

@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    The release version of the designer, for every .NET project of the repository (the designer's, the Rider backend's,
+    the Visual Studio extension's): MAUINT_DESIGNER_VERSION when a release sets it (the tag, docs/CI.md), else the
+    repository's VERSION file. eng/version.sh gives the same version to the other packages (VS Code, the VSIX manifest,
+    Rider's Gradle build) in the forms they accept. The Extensibility API keeps its own 1.x version (docs/EXTENSIBILITY.md).
+  -->
+  <PropertyGroup>
+    <MauiNtDesignerVersion Condition="'$(MauiNtDesignerVersion)' == ''">$(MAUINT_DESIGNER_VERSION)</MauiNtDesignerVersion>
+    <MauiNtDesignerVersion Condition="'$(MauiNtDesignerVersion)' == ''">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</MauiNtDesignerVersion>
+    <MauiNtDesignerVersionSuffix Condition="$(MauiNtDesignerVersion.Contains('-'))">$(MauiNtDesignerVersion.Substring($([MSBuild]::Add($(MauiNtDesignerVersion.IndexOf('-')), 1))))</MauiNtDesignerVersionSuffix>
+    <Version>$(MauiNtDesignerVersion)</Version>
+  </PropertyGroup>
+</Project>

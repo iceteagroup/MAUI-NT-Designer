@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.Server.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/MauiNT.Designer.Server/MauiNT.Designer.Server.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The built server, started as a real process by ServerProcessTests. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ServerDll</_Parameter1>
+      <_Parameter2>$(RepoRoot)src/MauiNT.Designer.Server/bin/$(Configuration)/$(TargetFramework)/MauiNT.Designer.Server.dll</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The IDE hosts' launcher and text sync have no SDK dependencies: tested here against the real server. -->
+    <Compile Include="../../hosts/common/*.cs" Link="Hosts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- The in-process server starts the surface host from surface-host/ next to it, as the server's own build lays it out. -->
+  <Target Name="CopySurfaceHost" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+    <ItemGroup>
+      <_SurfaceHostFiles Include="$(RepoRoot)src/MauiNT.Designer.SurfaceHost/bin/$(Configuration)/$(TargetFramework)/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SurfaceHostFiles)" DestinationFiles="@(_SurfaceHostFiles->'$(OutDir)surface-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

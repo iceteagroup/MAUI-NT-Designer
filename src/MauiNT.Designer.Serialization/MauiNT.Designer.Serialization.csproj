@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lossless XAML document model and source <-> object tree round-trip. -->
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.Serialization</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.Core/MauiNT.Designer.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Corpus.ShapesPage">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Center" AlignContent="Start">
+                <Label Text="One" FlexLayout.Basis="50%" FlexLayout.Grow="1" />
+                <Label Text="Two" FlexLayout.Order="-1" FlexLayout.Shrink="0" />
+                <Label Text="Three" FlexLayout.AlignSelf="End" FlexLayout.Basis="120" />
+                <Button Text="Four" FlexLayout.Grow="2" />
+            </FlexLayout>
+
+            <AbsoluteLayout HeightRequest="200" BackgroundColor="WhiteSmoke">
+                <BoxView Color="Red" AbsoluteLayout.LayoutBounds="0,0,40,40" />
+                <BoxView Color="Green" AbsoluteLayout.LayoutBounds="0.5,0.5,0.25,0.25" AbsoluteLayout.LayoutFlags="All" />
+                <BoxView Color="Blue" AbsoluteLayout.LayoutBounds="1,1,60,AutoSize" AbsoluteLayout.LayoutFlags="PositionProportional" />
+                <Label Text="Centered" AbsoluteLayout.LayoutBounds="0.5,0,AutoSize,AutoSize" AbsoluteLayout.LayoutFlags="XProportional,YProportional" />
+            </AbsoluteLayout>
+
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="100,100" ColumnSpacing="10" RowSpacing="10">
+                <Rectangle Fill="SteelBlue" Stroke="Black" StrokeThickness="2" RadiusX="8" RadiusY="8" />
+                <Ellipse Grid.Column="1" Fill="Gold" StrokeDashArray="2,1" Stroke="Black" StrokeDashOffset="1" />
+                <Line Grid.Column="2" X1="0" Y1="0" X2="100" Y2="100" Stroke="Red" StrokeLineCap="Round" />
+                <Polygon Grid.Row="1" Points="0,48 0,144 96,150 100,0 192,0 192,96 50,96 48,192 150,200 144,48" Fill="Blue" FillRule="Nonzero" />
+                <Polyline Grid.Row="1" Grid.Column="1" Points="0 48, 0 144, 96 150, 100 0" Stroke="DarkGreen" StrokeLineJoin="Bevel" />
+                <Path Grid.Row="1" Grid.Column="2" Stroke="Black" Aspect="Uniform"
+                      Data="M 10,100 L 100,100 100,50Z M 10 10 C 20,40 60,40 80,10 Q 90,0 95,20 A 10,10 0 1 1 50,50 H 30 V 20 S 5,5 10,10 z" />
+            </Grid>
+
+            <Path Stroke="Purple" StrokeThickness="2" HeightRequest="80">
+                <Path.Data>
+                    <PathGeometry>
+                        <PathFigure StartPoint="10,50" IsClosed="False">
+                            <BezierSegment Point1="100,0" Point2="200,200" Point3="300,10" />
+                            <ArcSegment Size="50,50" RotationAngle="45" IsLargeArc="True" SweepDirection="CounterClockwise" Point="200,100" />
+                            <LineSegment Point="10,50" />
+                        </PathFigure>
+                    </PathGeometry>
+                </Path.Data>
+            </Path>
+
+            <Path Fill="Orange" HeightRequest="60">
+                <Path.Data>
+                    <GeometryGroup FillRule="EvenOdd">
+                        <EllipseGeometry Center="30,30" RadiusX="25" RadiusY="25" />
+                        <RectangleGeometry Rect="10,10,40,40" />
+                    </GeometryGroup>
+                </Path.Data>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="15" CenterX="30" CenterY="30" />
+                </Path.RenderTransform>
+            </Path>
+
+            <Border StrokeThickness="3" Padding="12" Background="{LinearGradientBrush}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="40,0,0,40" />
+                </Border.StrokeShape>
+                <Border.Stroke>
+                    <LinearGradientBrush EndPoint="0,1">
+                        <GradientStop Color="Orange" Offset="0.1" />
+                        <GradientStop Color="Brown" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="4,4" Radius="8" Opacity="0.5" />
+                </Border.Shadow>
+                <Label Text="A gradient border" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

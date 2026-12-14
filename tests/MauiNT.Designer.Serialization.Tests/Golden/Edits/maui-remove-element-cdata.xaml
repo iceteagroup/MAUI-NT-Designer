@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Odd layouts: tabs, attributes on their own lines and after the name, single quotes, entities, CDATA. -->
+<ContentPage
+	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+	x:Class="Corpus.OddPage"   Title='Odd &amp; "formatted"'
+	>
+	<VerticalStackLayout	Spacing="4"
+		Padding = "8"  >
+		<!-- A comment with <angle brackets> & ampersands -->
+		<Label Text="Fish &amp; chips &lt;tasty&gt;" /><Label Text="&#9786; smile &#169; 2026"/>
+		<Label
+			Text="Quote: &quot;yes&quot;"
+			FontSize="12"
+			TextColor="#FF336699"/>
+		<Label>Inline &amp; text content</Label>
+		<Label>
+			<Label.FormattedText>
+				<FormattedString>
+					<Span Text="Bold " FontAttributes="Bold" /><Span Text="and " /><Span Text="underlined" TextDecorations="Underline" />
+				</FormattedString>
+			</Label.FormattedText>
+		</Label>
+    <!-- Spaces here, tabs above. -->
+    <Editor Text="Line one&#10;Line two" AutoSize="TextChanges" />
+		<Button Text = 'Single = quoted'
+		        Clicked = "OnClicked"/>
+		<BoxView
+			HeightRequest="1"
+
+			Color="Gray" />
+	</VerticalStackLayout>
+	<!-- After the content. -->
+</ContentPage>
+<!-- After the root. -->

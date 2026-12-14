@@ -1,0 +1,341 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# Release (docs/CI.md): builds every package of the designer with one version and attaches them to a GitHub Release
+# v<version> (a prerelease when the version has a -preview.N or -rc.N suffix):
+#   mauint-designer-server-<version>-net10.0.zip, -net11.0.zip   the designer server (framework-dependent, every OS)
+#                                                                with its surface host and web client
+#   mauint-designer-<version>.vsix                               VS Code (package.json 0.1.0, --pre-release)
+#   mauint-designer-rider-<version>.zip                          Rider
+#   MauiNT.Designer.VisualStudio-<version>.vsix                  Visual Studio (manifest 0.1.0.N; built on Windows)
+#   MauiNT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg         the extensibility API (its own 1.x version)
+# Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
+# only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
+# `gh release create` makes the tag at the run's commit, so a manual run needs no pushed tag.
+# The Extensibility package also goes to this owner's GitHub Packages feed; nuget.org and the VS Code Marketplace only
+# when their secrets exist (the publish job).
+# MAUI NT is the MAUI-NT package from GitHub Packages (package mode; .github/actions/setup-designer): the version pinned
+# in eng/MauiNt.props, else the maui-nt-version input or the MAUINT_VERSION repository variable.
+name: Release
+
+on:
+  # A pushed v* tag or a manual run (Actions > Run workflow); pushes to branches start nothing.
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release (e.g. 0.1.0-preview.1); the tag v<version> is created if it does not exist. Empty for the VERSION file's.
+        required: false
+        default: ''
+      maui-nt-version:
+        description: MAUI-NT package version (empty for the pinned one, "latest" for the newest on the feed)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: read
+
+# One release run at a time: a run that waited sees the release the one before it created, and skips.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 1
+  NODE_VERSION: 22
+
+defaults:
+  run:
+    shell: bash
+    working-directory: designer
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      release: ${{ steps.exists.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - name: The version, from the tag, the input or VERSION
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="${INPUT_VERSION#v}"; fi
+          if [ -n "$v" ]; then export MAUINT_DESIGNER_VERSION="$v"; fi
+          version="$(eng/version.sh full)"
+          {
+            echo "version=$version"
+            echo "prerelease=$(eng/version.sh prerelease)"
+          } >> "$GITHUB_OUTPUT"
+          echo "### Release $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "NuGet and .NET $version, VS Code $(eng/version.sh base) (pre-release: $(eng/version.sh prerelease)), VSIX manifest $(eng/version.sh vsix), Rider $version" >> "$GITHUB_STEP_SUMMARY"
+      - name: Released already?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "The release v$VERSION exists: nothing to build (raise VERSION for the next one)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "No release v$VERSION yet: building and releasing it." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  server:
+    name: Server and NuGet packages
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+    outputs:
+      maui-nt-version: ${{ steps.setup.outputs.maui-nt-version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: ./designer/.github/actions/setup-designer
+        id: setup
+        with:
+          maui-nt-version: ${{ inputs.maui-nt-version || vars.MAUINT_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: designer/shared/package-lock.json
+
+      - name: Build the web client
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+
+      - name: Publish the server (net10.0, net11.0)
+        run: |
+          eng/publish-server.sh "$RUNNER_TEMP/designer-server"
+          mkdir -p "$RUNNER_TEMP/release"
+          for tfm in net10.0 net11.0; do
+            (cd "$RUNNER_TEMP/designer-server/$tfm" && zip -qr "$RUNNER_TEMP/release/mauint-designer-server-$MAUINT_DESIGNER_VERSION-$tfm.zip" .)
+          done
+          # The host jobs bundle the folder; a tarball keeps its file modes.
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/designer-server.tgz" designer-server
+
+      - name: NuGet packages
+        run: dotnet pack src/MauiNT.Designer.Extensibility/MauiNT.Designer.Extensibility.csproj -c Release -nologo -v:q -o "$RUNNER_TEMP/release"
+
+      - run: ls -l "$RUNNER_TEMP/release"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: designer-server
+          path: ${{ runner.temp }}/designer-server.tgz
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-server
+          path: ${{ runner.temp }}/release/*
+          retention-days: 14
+
+  vscode:
+    name: VS Code extension
+    needs: [version, server]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            designer/shared/package-lock.json
+            designer/hosts/vscode/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: designer-server
+          path: ${{ runner.temp }}
+      - name: Build the web client (the webviews load it)
+        working-directory: designer/shared
+        run: npm ci && npm run -s build
+      - name: Package
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/designer-server.tgz"
+          eng/version.sh --stamp
+          MAUINT_SERVER_PUBLISH="$RUNNER_TEMP/designer-server" eng/package-hosts.sh "$RUNNER_TEMP/release" vscode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-vscode
+          path: ${{ runner.temp }}/release/*
+          retention-days: 14
+
+  rider:
+    name: Rider plugin
+    needs: [version, server]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Free disk space
+        working-directory: ${{ runner.temp }}
+        run: |
+          # The Rider platform Gradle downloads needs about 20 GB: drop toolchains this job never uses.
+          sudo rm -rf /usr/share/swift /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL \
+            /usr/local/lib/android /usr/share/miniconda /usr/local/share/powershell
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: designer/global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: designer-server
+          path: ${{ runner.temp }}
+      - name: Package
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/designer-server.tgz"
+          eng/version.sh --stamp
+          MAUINT_SERVER_PUBLISH="$RUNNER_TEMP/designer-server" eng/package-hosts.sh "$RUNNER_TEMP/release" rider
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-rider
+          path: ${{ runner.temp }}/release/*
+          retention-days: 14
+
+  visualstudio:
+    name: Visual Studio extension
+    needs: [version, server]
+    if: needs.version.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: designer
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: designer/global.json
+      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: designer-server
+          path: ${{ runner.temp }}
+      - name: Package
+        run: |
+          # Git Bash: tar and the script take Unix paths; MSBuild takes the server's folder as a Windows path.
+          temp="$(cygpath -u "$RUNNER_TEMP")"
+          tar -C "$temp" -xzf "$temp/designer-server.tgz"
+          eng/version.sh --stamp
+          MAUINT_SERVER_PUBLISH="$(cygpath -w "$temp/designer-server")" MSBUILD="$(command -v msbuild.exe)" \
+            eng/package-hosts.sh "$temp/release" visualstudio
+          test -f "$temp/release/MauiNT.Designer.VisualStudio-$MAUINT_DESIGNER_VERSION.vsix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-visualstudio
+          path: ${{ runner.temp }}/release/*
+          retention-days: 14
+
+  release:
+    name: GitHub Release
+    needs: [version, server, vscode, rider, visualstudio]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          MAUINT_VERSION: ${{ needs.server.outputs.maui-nt-version }}
+        run: |
+          ls -l release
+          flags=(--title "MAUI NT Designer $VERSION" --notes "Built against MAUI NT $MAUINT_VERSION (the MAUI-NT package)." --generate-notes)
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          # A pushed tag is released as it is; otherwise gh creates the tag v<version> at this run's commit.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then flags+=(--verify-tag); else flags+=(--target "$GITHUB_SHA"); fi
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" "${flags[@]}"
+
+  publish:
+    # The Extensibility package to this owner's GitHub Packages feed (the workflow's token, packages: write); nuget.org
+    # and the VS Code Marketplace only when their secrets exist (none does yet; the packages are on the GitHub Release).
+    name: Publish
+    needs: [version, release]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      # GitHub Packages: MauiNT.Designer.Extensibility, on the feed MAUI-NT is on.
+      - name: GitHub Packages
+        env:
+          FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+          TOKEN: ${{ github.token }}
+        run: dotnet nuget push "release/*.nupkg" --source "$FEED" --api-key "$TOKEN" --skip-duplicate
+      # nuget.org: MauiNT.Designer.Extensibility.
+      - name: NuGet
+        if: env.NUGET_API_KEY != ''
+        run: dotnet nuget push "release/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      # The VS Code Marketplace takes one upload per MAJOR.MINOR.PATCH: a second preview of the same base version needs
+      # a new patch number there.
+      - name: VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          pre=(); if [ "$PRERELEASE" = true ]; then pre=(--pre-release); fi
+          npx --yes @vscode/vsce publish --packagePath "release/mauint-designer-$VERSION.vsix" "${pre[@]}"
+      # JetBrains Marketplace (Rider) and the Visual Studio Marketplace are not automated: upload
+      # mauint-designer-rider-<version>.zip and MauiNT.Designer.VisualStudio-<version>.vsix from the release by hand.

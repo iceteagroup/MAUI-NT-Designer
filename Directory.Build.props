@@ -1,0 +1,40 @@
+<Project>
+  <PropertyGroup>
+    <!-- MAUI NT builds for .NET 10 and .NET 11, and so does the designer (docs/PLAN.md). -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <Company>Ice Tea Group LLC</Company>
+    <Product>MAUI NT Designer</Product>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <!-- Only the Extensibility API is a NuGet package; the other assemblies ship inside the server and the IDE packages. -->
+    <IsPackable>false</IsPackable>
+    <!--
+      Source mode (eng/MauiNt.props): the MAUI-NT projects are not in MauiNT.Designer.slnx; MSBuild would build them
+      in their default configuration (Debug) while restore runs in the solution's, and MAUI-NT's PublicAPI setup
+      differs between the two. Here for the designer's projects; Directory.Build.targets passes it on to MAUI-NT's own
+      references.
+    -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+  </PropertyGroup>
+
+  <!--
+    MAUI NT for the designer's own build and tests (eng/MauiNt.props): built from source in the MAUI-NT checkout in
+    MauiNtRoot (../MAUI-NT by default) when there is one, else the MAUI-NT package at MauiNtVersion.
+  -->
+  <Import Project="eng/MauiNt.props" />
+
+  <!-- The version (VERSION, or MAUINT_DESIGNER_VERSION in a release). -->
+  <Import Project="eng/Version.props" />
+
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+</Project>

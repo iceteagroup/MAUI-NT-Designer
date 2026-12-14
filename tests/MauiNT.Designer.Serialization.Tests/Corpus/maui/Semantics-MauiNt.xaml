@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mg="clr-namespace:Microsoft.Maui.Platform.MauiGraphics;assembly=MauiNt.Drawn"
+             xmlns:d="http://schemas.microsoft.com/dotnet/2021/maui/design"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="480" d:DesignHeight="320"
+             x:Class="Corpus.SemanticsPage">
+    <VerticalStackLayout Padding="20" Spacing="8">
+        <Label Text="Sign in" SemanticProperties.HeadingLevel="Level1" d:Text="Sign in (design)" />
+        <Entry x:Name="user" Placeholder="User" mg:MgSemanticProperties.TabIndex="1"
+               SemanticProperties.Description="User name" SemanticProperties.Hint="Your e-mail address" />
+        <Entry x:Name="password" IsPassword="True" mg:MgSemanticProperties.TabIndex="2" />
+        <Label Text="Forgot?" mg:MgSemanticProperties.IsTabStop="False" d:IsVisible="False" />
+        <Button Text="Sign in" mg:MgSemanticProperties.TabIndex="3" AutomationProperties.IsInAccessibleTree="True" />
+    </VerticalStackLayout>
+</ContentPage>

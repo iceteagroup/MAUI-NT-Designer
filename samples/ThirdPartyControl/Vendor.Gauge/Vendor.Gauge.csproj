@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A third-party control library: runtime only, no designer code (see ../README.md). -->
+  <PropertyGroup>
+    <RootNamespace>Vendor</RootNamespace>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+  </ItemGroup>
+</Project>

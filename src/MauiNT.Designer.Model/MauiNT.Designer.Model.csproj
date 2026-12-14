@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The XAML-backed implementation of the public model API (ModelItem over the lossless XAML document). -->
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.Model</RootNamespace>
+    <UsesMauiNt>true</UsesMauiNt>
+    <!-- Element types are found by reflection over MAUI's and the project's assemblies; the designer is never trimmed. -->
+    <NoWarn>$(NoWarn);IL2026;IL2057;IL2070;IL2072;IL2075;IL3050</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.Extensibility/MauiNT.Designer.Extensibility.csproj" />
+    <ProjectReference Include="../MauiNT.Designer.Serialization/MauiNT.Designer.Serialization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MauiNT.Designer.Model.Tests" />
+  </ItemGroup>
+</Project>

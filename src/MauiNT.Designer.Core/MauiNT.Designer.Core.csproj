@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Designer host, designers, selection, undo, drag sessions, snapline data. -->
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MauiNT.Designer.Protocol/MauiNT.Designer.Protocol.csproj" />
+    <!-- LZ4 block compression of frame payloads (Streaming/, shared by the server and the surface host). -->
+    <PackageReference Include="K4os.Compression.LZ4" />
+  </ItemGroup>
+</Project>

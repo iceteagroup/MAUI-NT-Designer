@@ -1,0 +1,54 @@
+<Project>
+  <!--
+    Sample MAUI NT applications the designer is tested with. Each references MAUI NT as an application does, with the
+    MAUI-NT package (<PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />, MAUI-NT's docs/PACKAGING.md),
+    and is built in the mode of eng/MauiNt.props:
+      package  that package, from the maui-nt source (nuget.config), with its XAML build tasks and entry point;
+      source   MAUI-NT's own samples' build instead, against the MAUI-NT checkout in MauiNtRoot (or MAUINT_ROOT;
+               ../MAUI-NT by default) and its XAML build tasks: MauiNt.Source.targets swaps the package reference for
+               MAUI-NT's in-tree references (its samples/MauiNt.Sample.props).
+    Either way this file does not import the repository's Directory.Build.props: the samples are not built with the
+    designer's build settings.
+  -->
+  <Import Project="../eng/MauiNt.props" />
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!--
+      Each project builds into its own folder (artifacts/ next to it). MAUI-NT's build (Arcade) would put every project
+      under the repository's artifacts/bin/<name>/, so copies of a sample (the tests build several, with different code,
+      at the same time) wrote over each other's assembly and intermediate files.
+    -->
+    <ArtifactsDir Condition="'$(ArtifactsDir)' == ''">$(MSBuildProjectDirectory)/artifacts/</ArtifactsDir>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+    <!--
+      Design assemblies (CustomControls/Design, ThirdPartyControl/Vendor.Gauge.Design) reference the designer's public
+      API as a vendor references its package: the designer's built MauiNT.Designer.Extensibility.dll (Release).
+    -->
+    <MauiNtDesignerRoot Condition="'$(MauiNtDesignerRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</MauiNtDesignerRoot>
+    <MauiNtDesignerExtensibility Condition="'$(MauiNtDesignerExtensibility)' == ''">$(MauiNtDesignerRoot)src/MauiNT.Designer.Extensibility/bin/Release/$(TargetFramework)/MauiNT.Designer.Extensibility.dll</MauiNtDesignerExtensibility>
+  </PropertyGroup>
+
+  <!-- Source mode: MAUI-NT's samples' build (Arcade), and MauiNt.Source.targets right after the project file. -->
+  <Import Project="$(MauiNtRoot)/samples/Directory.Build.props" Condition="'$(MauiNtSource)' == 'source'" />
+  <PropertyGroup Condition="'$(MauiNtSource)' == 'source'">
+    <BeforeMicrosoftNETSdkTargets>$(BeforeMicrosoftNETSdkTargets);$(MSBuildThisFileDirectory)MauiNt.Source.targets</BeforeMicrosoftNETSdkTargets>
+  </PropertyGroup>
+
+  <!--
+    Package mode: what MAUI-NT's samples/Directory.Build.props sets for its samples, and its build's (Arcade's) output
+    folders, artifacts/bin/<project>/<configuration>/<framework>/ and artifacts/obj/<project>/, which the tests and the
+    design assemblies' ControlAssembly expect.
+  -->
+  <PropertyGroup Condition="'$(MauiNtSource)' == 'package'">
+    <BaseOutputPath>$(ArtifactsDir)bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(ArtifactsDir)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+    <NoWarn>$(NoWarn);CS1591;XC0022;XC0023;XC0025;MAUIG2045;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

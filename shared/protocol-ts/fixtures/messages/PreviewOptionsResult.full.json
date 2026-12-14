@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "device": "device-2",
+    "platform": "platform-3",
+    "idiom": "idiom-4",
+    "appTheme": "appTheme-5",
+    "ntTheme": "ntTheme-6"
+  },
+  "devices": [
+    {
+      "id": "id-9",
+      "displayName": "displayName-10",
+      "width": 11.5,
+      "height": 12.5,
+      "platform": "platform-13",
+      "idiom": "idiom-14"
+    }
+  ],
+  "platforms": [
+    "platforms-16"
+  ],
+  "idioms": [
+    "idioms-18"
+  ],
+  "appThemes": [
+    "appThemes-20"
+  ],
+  "ntThemes": [
+    "ntThemes-22"
+  ]
+}

@@ -1,0 +1,9 @@
+<AbsoluteLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:v="clr-namespace:Vendor;assembly=Vendor.Gauge"
+                WidthRequest="400" HeightRequest="300" BackgroundColor="White">
+    <v:Gauge x:Name="gauge" AbsoluteLayout.LayoutBounds="20,20,200,16" Value="30"/>
+    <v:BrokenPanel x:Name="broken" AbsoluteLayout.LayoutBounds="20,100,200,120" BackgroundColor="AliceBlue">
+        <Button x:Name="inside" AbsoluteLayout.LayoutBounds="10,10,80,24" Text="Inside"/>
+    </v:BrokenPanel>
+</AbsoluteLayout>

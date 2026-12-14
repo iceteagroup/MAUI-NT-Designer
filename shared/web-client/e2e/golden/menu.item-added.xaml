@@ -1,0 +1,10 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="400" Title="Menus">
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File"/>
+    </ContentPage.MenuBarItems>
+    <Label x:Name="label" Text="A page with a menu bar"/>
+</ContentPage>

@@ -1,0 +1,276 @@
+#nullable enable
+MauiNT.Designer.Extensibility.ContextItem
+MauiNT.Designer.Extensibility.ContextItem.ContextItem() -> void
+MauiNT.Designer.Extensibility.ContextItemManager
+MauiNT.Designer.Extensibility.ContextItemManager.CallbackFailed.get -> System.Func<System.Type!, System.Exception!, bool>?
+MauiNT.Designer.Extensibility.ContextItemManager.CallbackFailed.set -> void
+MauiNT.Designer.Extensibility.ContextItemManager.ContextItemManager() -> void
+MauiNT.Designer.Extensibility.ContextItemManager.GetValue<TItem>() -> TItem!
+MauiNT.Designer.Extensibility.ContextItemManager.SetValue(MauiNT.Designer.Extensibility.ContextItem! value) -> void
+MauiNT.Designer.Extensibility.ContextItemManager.Subscribe<TItem>(System.Action<TItem!>! callback) -> void
+MauiNT.Designer.Extensibility.ContextItemManager.Unsubscribe<TItem>(System.Action<TItem!>! callback) -> void
+MauiNT.Designer.Extensibility.DesignView
+MauiNT.Designer.Extensibility.DesignView.DesignView() -> void
+MauiNT.Designer.Extensibility.DesignView.TemplateProperty.get -> string?
+MauiNT.Designer.Extensibility.DesignView.TemplateProperty.init -> void
+MauiNT.Designer.Extensibility.DesignView.TemplateScope.get -> MauiNT.Designer.Extensibility.Model.ModelItem?
+MauiNT.Designer.Extensibility.DesignView.TemplateScope.init -> void
+MauiNT.Designer.Extensibility.DesignView.VisibleArea.get -> Microsoft.Maui.Graphics.Rect
+MauiNT.Designer.Extensibility.DesignView.VisibleArea.init -> void
+MauiNT.Designer.Extensibility.DesignView.Zoom.get -> double
+MauiNT.Designer.Extensibility.DesignView.Zoom.init -> void
+MauiNT.Designer.Extensibility.EditingContext
+MauiNT.Designer.Extensibility.EditingContext.EditingContext() -> void
+MauiNT.Designer.Extensibility.EditingContext.Items.get -> MauiNT.Designer.Extensibility.ContextItemManager!
+MauiNT.Designer.Extensibility.EditingContext.Services.get -> MauiNT.Designer.Extensibility.ServiceManager!
+MauiNT.Designer.Extensibility.Interaction.ActionProvider
+MauiNT.Designer.Extensibility.Interaction.ActionProvider.ActionProvider() -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.After = 3 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.Before = 2 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.Center = 4 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.End = 1 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.Start = 0 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerAnchor.Stretch = 5 -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerPanel
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.<Clone>$() -> MauiNT.Designer.Extensibility.Interaction.AdornerPlacement!
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.AdornerPlacement(MauiNT.Designer.Extensibility.Interaction.AdornerAnchor Horizontal, MauiNT.Designer.Extensibility.Interaction.AdornerAnchor Vertical, Microsoft.Maui.Graphics.Point Offset, Microsoft.Maui.Graphics.Size? Size = null) -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Deconstruct(out MauiNT.Designer.Extensibility.Interaction.AdornerAnchor Horizontal, out MauiNT.Designer.Extensibility.Interaction.AdornerAnchor Vertical, out Microsoft.Maui.Graphics.Point Offset, out Microsoft.Maui.Graphics.Size? Size) -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Equals(MauiNT.Designer.Extensibility.Interaction.AdornerPlacement? other) -> bool
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Horizontal.get -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Horizontal.init -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Offset.get -> Microsoft.Maui.Graphics.Point
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Offset.init -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Size.get -> Microsoft.Maui.Graphics.Size?
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Size.init -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Vertical.get -> MauiNT.Designer.Extensibility.Interaction.AdornerAnchor
+MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Vertical.init -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider.Activate(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider.AdornedElement.get -> MauiNT.Designer.Extensibility.Model.ModelItem?
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider.AdornerProvider() -> void
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider.Adorners.get -> System.Collections.ObjectModel.Collection<Microsoft.Maui.Controls.VisualElement!>!
+MauiNT.Designer.Extensibility.Interaction.AdornerProvider.Deactivate() -> void
+MauiNT.Designer.Extensibility.Interaction.ContextMenuProvider
+MauiNT.Designer.Extensibility.Interaction.ContextMenuProvider.ContextMenuProvider() -> void
+MauiNT.Designer.Extensibility.Interaction.DefaultInitializer
+MauiNT.Designer.Extensibility.Interaction.DefaultInitializer.DefaultInitializer() -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerAction
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.Category.get -> string?
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.Category.init -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.Description.get -> string?
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.Description.init -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.DesignerAction(string! displayName) -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerAction.DisplayName.get -> string!
+MauiNT.Designer.Extensibility.Interaction.DesignerActionHeader
+MauiNT.Designer.Extensibility.Interaction.DesignerActionHeader.DesignerActionHeader(string! displayName) -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerActionMethod
+MauiNT.Designer.Extensibility.Interaction.DesignerActionMethod.DesignerActionMethod(string! displayName, System.Action<MauiNT.Designer.Extensibility.Model.ModelItem!>! invoke) -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerActionMethod.Invoke.get -> System.Action<MauiNT.Designer.Extensibility.Model.ModelItem!>!
+MauiNT.Designer.Extensibility.Interaction.DesignerActionProperty
+MauiNT.Designer.Extensibility.Interaction.DesignerActionProperty.DesignerActionProperty(string! displayName, MauiNT.Designer.Extensibility.Model.PropertyIdentifier property) -> void
+MauiNT.Designer.Extensibility.Interaction.DesignerActionProperty.Property.get -> MauiNT.Designer.Extensibility.Model.PropertyIdentifier
+MauiNT.Designer.Extensibility.Interaction.DesignerActionText
+MauiNT.Designer.Extensibility.Interaction.DesignerActionText.DesignerActionText(string! displayName) -> void
+MauiNT.Designer.Extensibility.Interaction.FeatureProvider
+MauiNT.Designer.Extensibility.Interaction.FeatureProvider.FeatureProvider() -> void
+MauiNT.Designer.Extensibility.Interaction.MenuAction
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Checked.get -> bool?
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Checked.init -> void
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Children.get -> System.Collections.Generic.IList<MauiNT.Designer.Extensibility.Interaction.MenuAction!>!
+MauiNT.Designer.Extensibility.Interaction.MenuAction.DesignerCommand.get -> string?
+MauiNT.Designer.Extensibility.Interaction.MenuAction.DesignerCommand.init -> void
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Enabled.get -> bool
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Enabled.init -> void
+MauiNT.Designer.Extensibility.Interaction.MenuAction.MenuAction(string! title, System.Action<MauiNT.Designer.Extensibility.Model.ModelItem![]!>? execute = null) -> void
+MauiNT.Designer.Extensibility.Interaction.MenuAction.Title.get -> string!
+MauiNT.Designer.Extensibility.Interaction.ParentAdapter
+MauiNT.Designer.Extensibility.Interaction.ParentAdapter.ParentAdapter() -> void
+MauiNT.Designer.Extensibility.Interaction.PlacementAdapter
+MauiNT.Designer.Extensibility.Interaction.PlacementAdapter.PlacementAdapter() -> void
+MauiNT.Designer.Extensibility.Interaction.PlacementRequest
+MauiNT.Designer.Extensibility.Interaction.PlacementRequest.Bounds.get -> Microsoft.Maui.Graphics.Rect
+MauiNT.Designer.Extensibility.Interaction.PlacementRequest.IsResize.get -> bool
+MauiNT.Designer.Extensibility.Interaction.PlacementRequest.Item.get -> MauiNT.Designer.Extensibility.Model.ModelItem!
+MauiNT.Designer.Extensibility.Interaction.PlacementRequest.PlacementRequest(MauiNT.Designer.Extensibility.Model.ModelItem! item, Microsoft.Maui.Graphics.Rect bounds, bool isResize) -> void
+MauiNT.Designer.Extensibility.Interaction.SelectionBehavior
+MauiNT.Designer.Extensibility.Interaction.SelectionBehavior.SelectionBehavior() -> void
+MauiNT.Designer.Extensibility.Metadata.AttributeTable
+MauiNT.Designer.Extensibility.Metadata.AttributeTable.AttributedTypes.get -> System.Collections.Generic.IEnumerable<System.Type!>!
+MauiNT.Designer.Extensibility.Metadata.AttributeTable.GetCustomAttributes(System.Type! type) -> System.Collections.Generic.IEnumerable<System.Attribute!>!
+MauiNT.Designer.Extensibility.Metadata.AttributeTable.GetCustomAttributes(System.Type! type, string? memberName) -> System.Collections.Generic.IEnumerable<System.Attribute!>!
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder.AddCustomAttributes(System.Type! type, params System.Attribute![]! attributes) -> void
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder.AddCustomAttributes(System.Type! type, string! memberName, params System.Attribute![]! attributes) -> void
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder.AddTable(MauiNT.Designer.Extensibility.Metadata.AttributeTable! table) -> void
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder.AttributeTableBuilder() -> void
+MauiNT.Designer.Extensibility.Metadata.AttributeTableBuilder.CreateTable() -> MauiNT.Designer.Extensibility.Metadata.AttributeTable!
+MauiNT.Designer.Extensibility.Metadata.CategoryEditorAttribute
+MauiNT.Designer.Extensibility.Metadata.CategoryEditorAttribute.CategoryEditorAttribute(System.Type! editorType) -> void
+MauiNT.Designer.Extensibility.Metadata.CategoryEditorAttribute.EditorType.get -> System.Type!
+MauiNT.Designer.Extensibility.Metadata.FeatureAttribute
+MauiNT.Designer.Extensibility.Metadata.FeatureAttribute.FeatureAttribute(System.Type! featureProviderType) -> void
+MauiNT.Designer.Extensibility.Metadata.FeatureAttribute.FeatureProviderType.get -> System.Type!
+MauiNT.Designer.Extensibility.Metadata.IProvideAttributeTable
+MauiNT.Designer.Extensibility.Metadata.IProvideAttributeTable.AttributeTable.get -> MauiNT.Designer.Extensibility.Metadata.AttributeTable!
+MauiNT.Designer.Extensibility.Metadata.PropertyValueEditorAttribute
+MauiNT.Designer.Extensibility.Metadata.PropertyValueEditorAttribute.EditorType.get -> System.Type!
+MauiNT.Designer.Extensibility.Metadata.PropertyValueEditorAttribute.PropertyValueEditorAttribute(System.Type! editorType) -> void
+MauiNT.Designer.Extensibility.Metadata.ProvideMetadataAttribute
+MauiNT.Designer.Extensibility.Metadata.ProvideMetadataAttribute.MetadataProviderType.get -> System.Type!
+MauiNT.Designer.Extensibility.Metadata.ProvideMetadataAttribute.ProvideMetadataAttribute(System.Type! metadataProviderType) -> void
+MauiNT.Designer.Extensibility.Model.CreateOptions
+MauiNT.Designer.Extensibility.Model.CreateOptions.InitializeDefaults = 1 -> MauiNT.Designer.Extensibility.Model.CreateOptions
+MauiNT.Designer.Extensibility.Model.CreateOptions.None = 0 -> MauiNT.Designer.Extensibility.Model.CreateOptions
+MauiNT.Designer.Extensibility.Model.ModelEditingScope
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.Complete() -> void
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.Description.get -> string!
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.Description.set -> void
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.Dispose() -> void
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.IsClosed.get -> bool
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.ModelEditingScope() -> void
+MauiNT.Designer.Extensibility.Model.ModelEditingScope.Revert() -> void
+MauiNT.Designer.Extensibility.Model.ModelFactory
+MauiNT.Designer.Extensibility.Model.ModelItem
+MauiNT.Designer.Extensibility.Model.ModelItem.GetCurrentValue() -> object?
+MauiNT.Designer.Extensibility.Model.ModelItem.ModelItem() -> void
+MauiNT.Designer.Extensibility.Model.ModelItemCollection
+MauiNT.Designer.Extensibility.Model.ModelItemCollection.Add(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> void
+MauiNT.Designer.Extensibility.Model.ModelItemCollection.ModelItemCollection() -> void
+MauiNT.Designer.Extensibility.Model.ModelProperty
+MauiNT.Designer.Extensibility.Model.ModelProperty.ModelProperty() -> void
+MauiNT.Designer.Extensibility.Model.ModelProperty.Name.get -> string!
+MauiNT.Designer.Extensibility.Model.ModelPropertyCollection
+MauiNT.Designer.Extensibility.Model.ModelPropertyCollection.ModelPropertyCollection() -> void
+MauiNT.Designer.Extensibility.Model.ModelPropertyCollection.this[System.Type! owner, string! name].get -> MauiNT.Designer.Extensibility.Model.ModelProperty!
+MauiNT.Designer.Extensibility.Model.ModelPropertyCollection.this[string! name].get -> MauiNT.Designer.Extensibility.Model.ModelProperty!
+MauiNT.Designer.Extensibility.Model.ModelService
+MauiNT.Designer.Extensibility.Model.ModelService.ModelService() -> void
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.DeclaringType.get -> System.Type?
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.DeclaringType.init -> void
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Deconstruct(out System.Type? DeclaringType, out string! Name) -> void
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Equals(MauiNT.Designer.Extensibility.Model.PropertyIdentifier other) -> bool
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.IsAttached.get -> bool
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Name.get -> string!
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Name.init -> void
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.PropertyIdentifier() -> void
+MauiNT.Designer.Extensibility.Model.PropertyIdentifier.PropertyIdentifier(System.Type? DeclaringType, string! Name) -> void
+MauiNT.Designer.Extensibility.Model.ViewItem
+MauiNT.Designer.Extensibility.Model.ViewItem.ViewItem() -> void
+MauiNT.Designer.Extensibility.PropertyEditing.CategoryEditor
+MauiNT.Designer.Extensibility.PropertyEditing.CategoryEditor.CategoryEditor() -> void
+MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor
+MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.DialogPropertyValueEditor() -> void
+MauiNT.Designer.Extensibility.PropertyEditing.ExtendedPropertyValueEditor
+MauiNT.Designer.Extensibility.PropertyEditing.ExtendedPropertyValueEditor.ExtendedPropertyValueEditor() -> void
+MauiNT.Designer.Extensibility.PropertyEditing.ItemTypeCatalog
+MauiNT.Designer.Extensibility.PropertyEditing.ItemTypeCatalog.ItemTypeCatalog(System.Collections.Generic.IEnumerable<System.Type!>! projectTypes, System.Collections.Generic.IEnumerable<System.Type!>! toolboxTypes) -> void
+MauiNT.Designer.Extensibility.PropertyEditing.ItemTypeCatalog.ProjectTypes.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+MauiNT.Designer.Extensibility.PropertyEditing.ItemTypeCatalog.ToolboxTypes.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue.Property.get -> MauiNT.Designer.Extensibility.Model.ModelProperty!
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue.PropertyValue(MauiNT.Designer.Extensibility.Model.ModelProperty! property) -> void
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue.StringValue.get -> string?
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue.Value.get -> object?
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue.Value.set -> void
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValueEditor
+MauiNT.Designer.Extensibility.PropertyEditing.PropertyValueEditor.PropertyValueEditor() -> void
+MauiNT.Designer.Extensibility.Selection
+MauiNT.Designer.Extensibility.Selection.PrimarySelection.get -> MauiNT.Designer.Extensibility.Model.ModelItem?
+MauiNT.Designer.Extensibility.Selection.SelectedObjects.get -> System.Collections.Generic.IReadOnlyList<MauiNT.Designer.Extensibility.Model.ModelItem!>!
+MauiNT.Designer.Extensibility.Selection.Selection() -> void
+MauiNT.Designer.Extensibility.Selection.Selection(System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Model.ModelItem!>! selectedObjects) -> void
+MauiNT.Designer.Extensibility.ServiceManager
+MauiNT.Designer.Extensibility.ServiceManager.Contains(System.Type! serviceType) -> bool
+MauiNT.Designer.Extensibility.ServiceManager.GetRequiredService<TService>() -> TService!
+MauiNT.Designer.Extensibility.ServiceManager.GetService<TService>() -> TService?
+MauiNT.Designer.Extensibility.ServiceManager.Publish<TService>(TService! instance) -> void
+MauiNT.Designer.Extensibility.ServiceManager.ServiceManager() -> void
+MauiNT.Designer.Extensibility.Tool
+MauiNT.Designer.Extensibility.Tool.CreationToolboxItemId.get -> string?
+MauiNT.Designer.Extensibility.Tool.CreationToolboxItemId.init -> void
+MauiNT.Designer.Extensibility.Tool.Tool() -> void
+abstract MauiNT.Designer.Extensibility.ContextItem.ItemType.get -> System.Type!
+abstract MauiNT.Designer.Extensibility.Interaction.ActionProvider.GetActions(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Interaction.DesignerAction!>!
+abstract MauiNT.Designer.Extensibility.Interaction.ContextMenuProvider.GetItems(System.Collections.Generic.IReadOnlyList<MauiNT.Designer.Extensibility.Model.ModelItem!>! selection) -> System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Interaction.MenuAction!>!
+abstract MauiNT.Designer.Extensibility.Interaction.DefaultInitializer.InitializeDefaults(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> void
+abstract MauiNT.Designer.Extensibility.Interaction.ParentAdapter.CanParent(MauiNT.Designer.Extensibility.Model.ModelItem! parent, System.Type! childType) -> bool
+abstract MauiNT.Designer.Extensibility.Interaction.PlacementAdapter.IsFreeForm.get -> bool
+abstract MauiNT.Designer.Extensibility.Interaction.PlacementAdapter.SetPosition(MauiNT.Designer.Extensibility.Model.ModelItem! panel, MauiNT.Designer.Extensibility.Interaction.PlacementRequest! request) -> void
+abstract MauiNT.Designer.Extensibility.Interaction.SelectionBehavior.OnSelectionWithin(MauiNT.Designer.Extensibility.Model.ModelItem! item, MauiNT.Designer.Extensibility.Model.ModelItem! selected) -> bool
+abstract MauiNT.Designer.Extensibility.Model.ModelEditingScope.OnComplete() -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelEditingScope.OnRevert() -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.BeginEdit(string! description) -> MauiNT.Designer.Extensibility.Model.ModelEditingScope!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.ChangeType(System.Type! itemType) -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Content.get -> MauiNT.Designer.Extensibility.Model.ModelItemCollection!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Context.get -> MauiNT.Designer.Extensibility.EditingContext!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.IsValid.get -> bool
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.ItemType.get -> System.Type!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Name.get -> string?
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Parent.get -> MauiNT.Designer.Extensibility.Model.ModelItem?
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Properties.get -> MauiNT.Designer.Extensibility.Model.ModelPropertyCollection!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.Root.get -> MauiNT.Designer.Extensibility.Model.ModelItem!
+abstract MauiNT.Designer.Extensibility.Model.ModelItem.View.get -> MauiNT.Designer.Extensibility.Model.ViewItem?
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.Count.get -> int
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<MauiNT.Designer.Extensibility.Model.ModelItem!>!
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.IndexOf(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> int
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.Insert(int index, MauiNT.Designer.Extensibility.Model.ModelItem! item) -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.Remove(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> bool
+abstract MauiNT.Designer.Extensibility.Model.ModelItemCollection.this[int index].get -> MauiNT.Designer.Extensibility.Model.ModelItem!
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.ClearValue() -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.Collection.get -> MauiNT.Designer.Extensibility.Model.ModelItemCollection!
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.ComputedValue.get -> object?
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.Identifier.get -> MauiNT.Designer.Extensibility.Model.PropertyIdentifier
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.IsSet.get -> bool
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.Parent.get -> MauiNT.Designer.Extensibility.Model.ModelItem!
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.SetValue(object? value) -> void
+abstract MauiNT.Designer.Extensibility.Model.ModelProperty.SourceText.get -> string?
+abstract MauiNT.Designer.Extensibility.Model.ModelPropertyCollection.Find(MauiNT.Designer.Extensibility.Model.PropertyIdentifier identifier) -> MauiNT.Designer.Extensibility.Model.ModelProperty!
+abstract MauiNT.Designer.Extensibility.Model.ModelPropertyCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<MauiNT.Designer.Extensibility.Model.ModelProperty!>!
+abstract MauiNT.Designer.Extensibility.Model.ModelService.CreateItem(System.Type! itemType, MauiNT.Designer.Extensibility.Model.CreateOptions options) -> MauiNT.Designer.Extensibility.Model.ModelItem!
+abstract MauiNT.Designer.Extensibility.Model.ModelService.FromName(string! name) -> MauiNT.Designer.Extensibility.Model.ModelItem?
+abstract MauiNT.Designer.Extensibility.Model.ModelService.Root.get -> MauiNT.Designer.Extensibility.Model.ModelItem!
+abstract MauiNT.Designer.Extensibility.Model.ViewItem.Baseline.get -> double?
+abstract MauiNT.Designer.Extensibility.Model.ViewItem.Bounds.get -> Microsoft.Maui.Graphics.Rect
+abstract MauiNT.Designer.Extensibility.Model.ViewItem.ContentBounds.get -> Microsoft.Maui.Graphics.Rect
+abstract MauiNT.Designer.Extensibility.Model.ViewItem.Margin.get -> Microsoft.Maui.Thickness
+abstract MauiNT.Designer.Extensibility.Model.ViewItem.PlatformObject.get -> object!
+abstract MauiNT.Designer.Extensibility.PropertyEditing.CategoryEditor.ConsumesProperty(MauiNT.Designer.Extensibility.Model.PropertyIdentifier property) -> bool
+abstract MauiNT.Designer.Extensibility.PropertyEditing.CategoryEditor.CreateEditor(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> Microsoft.Maui.Controls.View!
+abstract MauiNT.Designer.Extensibility.PropertyEditing.CategoryEditor.TargetCategory.get -> string!
+abstract MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.CreateDialogContent(MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue! value) -> Microsoft.Maui.Controls.View!
+abstract MauiNT.Designer.Extensibility.PropertyEditing.ExtendedPropertyValueEditor.CreateExtendedEditor(MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue! value) -> Microsoft.Maui.Controls.View!
+abstract MauiNT.Designer.Extensibility.PropertyEditing.PropertyValueEditor.CreateInlineEditor(MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue! value) -> Microsoft.Maui.Controls.View!
+override MauiNT.Designer.Extensibility.DesignView.ItemType.get -> System.Type!
+override MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Equals(object? obj) -> bool
+override MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.GetHashCode() -> int
+override MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.ToString() -> string!
+override MauiNT.Designer.Extensibility.Model.ModelItem.ToString() -> string!
+override MauiNT.Designer.Extensibility.Model.PropertyIdentifier.GetHashCode() -> int
+override MauiNT.Designer.Extensibility.Model.PropertyIdentifier.ToString() -> string!
+override MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.CreateInlineEditor(MauiNT.Designer.Extensibility.PropertyEditing.PropertyValue! value) -> Microsoft.Maui.Controls.View!
+override MauiNT.Designer.Extensibility.Selection.ItemType.get -> System.Type!
+override MauiNT.Designer.Extensibility.Tool.ItemType.get -> System.Type!
+static MauiNT.Designer.Extensibility.Interaction.AdornerPanel.GetPlacement(Microsoft.Maui.Controls.VisualElement! adorner) -> MauiNT.Designer.Extensibility.Interaction.AdornerPlacement!
+static MauiNT.Designer.Extensibility.Interaction.AdornerPanel.SetPlacement(Microsoft.Maui.Controls.VisualElement! adorner, MauiNT.Designer.Extensibility.Interaction.AdornerPlacement! placement) -> void
+static MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.Fill.get -> MauiNT.Designer.Extensibility.Interaction.AdornerPlacement!
+static MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.operator !=(MauiNT.Designer.Extensibility.Interaction.AdornerPlacement? left, MauiNT.Designer.Extensibility.Interaction.AdornerPlacement? right) -> bool
+static MauiNT.Designer.Extensibility.Interaction.AdornerPlacement.operator ==(MauiNT.Designer.Extensibility.Interaction.AdornerPlacement? left, MauiNT.Designer.Extensibility.Interaction.AdornerPlacement? right) -> bool
+static MauiNT.Designer.Extensibility.Model.ModelFactory.CreateItem(MauiNT.Designer.Extensibility.EditingContext! context, System.Type! itemType, MauiNT.Designer.Extensibility.Model.CreateOptions options = MauiNT.Designer.Extensibility.Model.CreateOptions.None) -> MauiNT.Designer.Extensibility.Model.ModelItem!
+static MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Attached(System.Type! owner, string! name) -> MauiNT.Designer.Extensibility.Model.PropertyIdentifier
+static MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Of(string! name) -> MauiNT.Designer.Extensibility.Model.PropertyIdentifier
+static MauiNT.Designer.Extensibility.Model.PropertyIdentifier.operator !=(MauiNT.Designer.Extensibility.Model.PropertyIdentifier left, MauiNT.Designer.Extensibility.Model.PropertyIdentifier right) -> bool
+static MauiNT.Designer.Extensibility.Model.PropertyIdentifier.operator ==(MauiNT.Designer.Extensibility.Model.PropertyIdentifier left, MauiNT.Designer.Extensibility.Model.PropertyIdentifier right) -> bool
+virtual MauiNT.Designer.Extensibility.Interaction.AdornerProvider.OnActivated(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> void
+virtual MauiNT.Designer.Extensibility.Interaction.AdornerProvider.OnDeactivated() -> void
+virtual MauiNT.Designer.Extensibility.Interaction.MenuAction.Execute(MauiNT.Designer.Extensibility.Model.ModelItem![]! items) -> void
+virtual MauiNT.Designer.Extensibility.Interaction.ParentAdapter.GetInsertionIndex(MauiNT.Designer.Extensibility.Model.ModelItem! parent, MauiNT.Designer.Extensibility.Model.ModelItem? child, Microsoft.Maui.Graphics.Point position) -> int
+virtual MauiNT.Designer.Extensibility.Interaction.ParentAdapter.Parent(MauiNT.Designer.Extensibility.Model.ModelItem! parent, MauiNT.Designer.Extensibility.Model.ModelItem! child, int index) -> void
+virtual MauiNT.Designer.Extensibility.Interaction.ParentAdapter.RemoveParent(MauiNT.Designer.Extensibility.Model.ModelItem! currentParent, MauiNT.Designer.Extensibility.Model.ModelItem! newParent, MauiNT.Designer.Extensibility.Model.ModelItem! child) -> void
+virtual MauiNT.Designer.Extensibility.Interaction.PlacementAdapter.GetAttachedProperties(MauiNT.Designer.Extensibility.Model.ModelItem! panel) -> System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Model.PropertyIdentifier>!
+virtual MauiNT.Designer.Extensibility.Model.ModelService.MauiQualifier.get -> string!
+virtual MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.DialogSize.get -> Microsoft.Maui.Graphics.Size
+virtual MauiNT.Designer.Extensibility.PropertyEditing.DialogPropertyValueEditor.Title.get -> string!
+~override MauiNT.Designer.Extensibility.Model.PropertyIdentifier.Equals(object obj) -> bool

@@ -1,0 +1,9 @@
+{
+  "settings": {
+    "device": "device-2",
+    "platform": "platform-3",
+    "idiom": "idiom-4",
+    "appTheme": "appTheme-5",
+    "ntTheme": "ntTheme-6"
+  }
+}

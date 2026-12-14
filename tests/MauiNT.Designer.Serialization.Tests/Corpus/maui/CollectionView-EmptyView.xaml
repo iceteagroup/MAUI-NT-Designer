@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Corpus.ListsView">
+    <Grid RowDefinitions="*,*,*">
+        <CollectionView EmptyView="No items to show." ItemsLayout="VerticalList" />
+
+        <CollectionView Grid.Row="1" SelectionMode="Multiple" Header="Fruits" Footer="End of list">
+            <CollectionView.ItemsSource>
+                <x:Array Type="{x:Type x:String}">
+                    <x:String>Apple</x:String>
+                    <x:String>Banana</x:String>
+                    <x:String>Cherry</x:String>
+                </x:Array>
+            </CollectionView.ItemsSource>
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2" VerticalItemSpacing="4" HorizontalItemSpacing="4" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Padding="8" StrokeShape="RoundRectangle 6">
+                        <Label Text="{Binding .}" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Results}">
+            <CollectionView.EmptyView>
+                <ContentView>
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="Nothing found" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="Try another search." FontAttributes="Italic" />
+                    </VerticalStackLayout>
+                </ContentView>
+            </CollectionView.EmptyView>
+            <CollectionView.EmptyViewTemplate>
+                <DataTemplate>
+                    <Label Text="{Binding Filter, StringFormat='No results for {0}'}" />
+                </DataTemplate>
+            </CollectionView.EmptyViewTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

@@ -1,0 +1,7 @@
+<AbsoluteLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                WidthRequest="500" HeightRequest="400" BackgroundColor="White">
+    <Grid x:Name="grid" AbsoluteLayout.LayoutBounds="20,40,300,150" BackgroundColor="AliceBlue">
+        <BoxView x:Name="ok" Color="SteelBlue" HeightRequest="24" HorizontalOptions="Fill" VerticalOptions="Start" Margin="0,0,220,0"/>
+    </Grid>
+</AbsoluteLayout>

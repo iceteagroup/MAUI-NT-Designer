@@ -1,0 +1,15 @@
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400">
+    <ContentPage x:Name="first" Title="First">
+        <Label x:Name="one" Text="First page" FontSize="20"/>
+    </ContentPage>
+    <ContentPage x:Name="second" Title="Second">
+        <VerticalStackLayout x:Name="stack">
+            <Label x:Name="title" Text="Second page" FontSize="20"/>
+            <Button x:Name="go" Text="Go" HorizontalOptions="Start" WidthRequest="120"/>
+        </VerticalStackLayout>
+    </ContentPage>
+</TabbedPage>

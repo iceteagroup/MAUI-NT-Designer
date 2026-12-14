@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtApp.Pages.InboxPage"
+             Title="Inbox"
+             BackgroundColor="{StaticResource PageBackground}">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Mark all read" Order="Primary" />
+    </ContentPage.ToolbarItems>
+    <VerticalStackLayout Padding="32" Spacing="12">
+        <Label Text="Inbox" Style="{StaticResource Headline}" />
+        <Label Text="Order 1002 is late." />
+        <Label Text="Order 1001 has shipped." />
+    </VerticalStackLayout>
+</ContentPage>

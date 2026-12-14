@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.ProjectSystem.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MauiNT.Designer.ProjectSystem/MauiNT.Designer.ProjectSystem.csproj" />
+  </ItemGroup>
+</Project>

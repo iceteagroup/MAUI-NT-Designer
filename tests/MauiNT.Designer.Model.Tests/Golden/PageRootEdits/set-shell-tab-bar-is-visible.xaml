@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:Corpus.Pages"
+       x:Class="Corpus.AppShell"
+       Title="Corpus"
+       FlyoutBehavior="Flyout"
+       Shell.TabBarBackgroundColor="White"
+       Shell.NavBarHasShadow="False">
+
+    <Shell.FlyoutHeader>
+        <Grid HeightRequest="120" BackgroundColor="#512BD4">
+            <Label Text="Corpus" TextColor="White" FontSize="24" VerticalOptions="Center" Margin="16,0" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <Shell.TitleView>
+        <HorizontalStackLayout Spacing="8">
+            <Image Source="logo.png" HeightRequest="24" />
+            <Label Text="Corpus" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+
+    <Shell.SearchHandler>
+        <SearchHandler Placeholder="Search" ShowsResults="True" />
+    </Shell.SearchHandler>
+
+    <FlyoutItem Title="Home" Icon="home.png" Route="home" FlyoutDisplayOptions="AsMultipleItems">
+        <Tab Title="Overview" Route="overview">
+            <ShellContent Title="Today" Route="today" ContentTemplate="{DataTemplate pages:TodayPage}" />
+            <ShellContent Title="Week" Route="week" ContentTemplate="{DataTemplate pages:WeekPage}" />
+        </Tab>
+        <ShellContent Title="Inbox" Icon="inbox.png" Route="inbox" ContentTemplate="{DataTemplate pages:InboxPage}" />
+    </FlyoutItem>
+
+    <TabBar Route="settings" Shell.TabBarIsVisible="False">
+        <ShellContent Title="Settings" ContentTemplate="{DataTemplate pages:SettingsPage}" />
+        <ShellContent Title="About">
+            <ContentPage Title="About">
+                <Label Text="About this app" Margin="16" />
+            </ContentPage>
+        </ShellContent>
+    </TabBar>
+
+    <MenuItem Text="Help" IconImageSource="help.png" Command="{Binding HelpCommand}" />
+
+    <Shell.FlyoutFooter>
+        <Label Text="v1.0" Margin="16" />
+    </Shell.FlyoutFooter>
+</Shell>

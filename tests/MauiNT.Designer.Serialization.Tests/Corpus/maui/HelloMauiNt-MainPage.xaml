@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HelloMauiNt.MainPage"
+             >
+  <ScrollView>
+    <VerticalStackLayout Padding="32" Spacing="16">
+      <Label Text="Hello, MAUI NT" Style="{DynamicResource TitleLargeTextStyle}" />
+      <Label Text="Every control on this page is drawn by MAUI itself with System.Drawing.Managed, in a window of the NT platform layer." Style="{DynamicResource MutedTextStyle}" />
+      <Border Style="{DynamicResource CardStyle}">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="14">
+          <Label Text="Name" VerticalOptions="Center" />
+          <Entry Grid.Column="1" x:Name="NameEntry" Placeholder="Type your name" Text="Luca" />
+          <Label Grid.Row="1" Text="Volume" VerticalOptions="Center" />
+          <Slider Grid.Row="1" Grid.Column="1" x:Name="Volume" Minimum="0" Maximum="100" Value="65" />
+          <Label Grid.Row="2" Text="Notifications" VerticalOptions="Center" />
+          <Switch Grid.Row="2" Grid.Column="1" IsToggled="True" HorizontalOptions="Start" />
+          <Label Grid.Row="3" Text="Accept terms" VerticalOptions="Center" />
+          <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="True" HorizontalOptions="Start" />
+          <Label Grid.Row="4" Text="Progress" VerticalOptions="Center" />
+          <ProgressBar Grid.Row="4" Grid.Column="1" Progress="{Binding Source={x:Reference Volume}, Path=Value, Converter={StaticResource Percent}}" />
+          <Label Grid.Row="5" Text="Plan" VerticalOptions="Center" />
+          <HorizontalStackLayout Grid.Row="5" Grid.Column="1" Spacing="16">
+            <RadioButton Content="Free" GroupName="plan" />
+            <RadioButton Content="Pro" GroupName="plan" IsChecked="True" />
+            <RadioButton Content="Team" GroupName="plan" />
+          </HorizontalStackLayout>
+        </Grid>
+      </Border>
+      <HorizontalStackLayout Spacing="12">
+        <Button x:Name="GreetButton" Text="Greet" Clicked="OnGreet" Style="{DynamicResource AccentButtonStyle}" />
+        <Button Text="Reset" Clicked="OnReset" />
+        <ActivityIndicator IsRunning="True" />
+      </HorizontalStackLayout>
+      <Label x:Name="Greeting" Style="{DynamicResource LeadTextStyle}" TextColor="{DynamicResource Nt.Link}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

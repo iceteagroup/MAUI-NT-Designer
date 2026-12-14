@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Corpus.ViewModels"
+             xmlns:conv="clr-namespace:Corpus.Converters"
+             x:Class="Corpus.BindingsPage"
+             x:DataType="vm:OrdersViewModel"
+             Title="{Binding Title}">
+    <ContentPage.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColor" TrueColor="Green" FalseColor="Gray" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="8">
+        <Entry x:Name="filter" Text="{Binding Filter, Mode=TwoWay}" Placeholder="Filter" />
+        <Label Grid.Row="1"
+               Text="{Binding Source={x:Reference filter}, Path=Text, StringFormat='Filtering by {0}', x:DataType=Entry}"
+               TextColor="{Binding IsFiltering, Converter={StaticResource BoolToColor}}" />
+        <CollectionView Grid.Row="2" x:Name="orders" ItemsSource="{Binding Orders}" SelectionMode="Single"
+                        SelectedItem="{Binding Selected}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:OrderItem">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Delete" BackgroundColor="Red"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:OrdersViewModel}}, Path=DeleteCommand}"
+                                           CommandParameter="{Binding .}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Grid ColumnDefinitions="*,Auto" Padding="8">
+                            <Label Text="{Binding Number}" />
+                            <Label Grid.Column="1" Text="{Binding Total, StringFormat='{0:C}'}"
+                                   FontSize="{Binding Source={RelativeSource Self}, Path=Height, x:DataType=Label}" />
+                            <Label Grid.ColumnSpan="2" IsVisible="{Binding Path=BindingContext.ShowDetails, Source={x:Reference orders}, x:DataType=CollectionView}" />
+                        </Grid>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

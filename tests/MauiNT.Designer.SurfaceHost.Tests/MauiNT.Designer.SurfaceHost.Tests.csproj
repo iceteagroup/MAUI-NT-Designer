@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The surface host on MAUI NT: loading, rendering and measuring documents (headless). -->
+  <PropertyGroup>
+    <RootNamespace>MauiNT.Designer.SurfaceHost.Tests</RootNamespace>
+    <UsesMauiNt>true</UsesMauiNt>
+    <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" />
+  </ItemGroup>
+</Project>

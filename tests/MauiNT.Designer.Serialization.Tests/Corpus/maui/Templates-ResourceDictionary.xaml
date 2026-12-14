@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Corpus.Templates"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <x:Double x:Key="RowHeight">44</x:Double>
+    <sys:String x:Key="AppName">Corpus</sys:String>
+    <Thickness x:Key="CardPadding">16,12</Thickness>
+    <SolidColorBrush x:Key="CardBrush" Color="#FFF4F4F8" />
+    <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#512BD4" Offset="0.0" />
+        <GradientStop Color="#2B0B98" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <DataTemplate x:Key="PersonTemplate" x:DataType="local:Person">
+        <Grid ColumnDefinitions="48,*" Padding="8" HeightRequest="{StaticResource RowHeight}">
+            <Image Source="{Binding Photo}" Aspect="AspectFill" />
+            <VerticalStackLayout Grid.Column="1">
+                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                <Label Text="{Binding Email}" FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ManagerTemplate" x:DataType="local:Person">
+        <Label Text="{Binding Name, StringFormat='Manager: {0}'}" TextColor="DarkRed" />
+    </DataTemplate>
+
+    <local:PersonTemplateSelector x:Key="PersonSelector"
+                                  PersonTemplate="{StaticResource PersonTemplate}"
+                                  ManagerTemplate="{StaticResource ManagerTemplate}" />
+
+    <ControlTemplate x:Key="CardTemplate">
+        <Border Padding="{StaticResource CardPadding}" Background="{StaticResource CardBrush}"
+                StrokeShape="RoundRectangle 10,10,10,10" StrokeThickness="0">
+            <VerticalStackLayout>
+                <Label Text="{TemplateBinding Title}" FontSize="18" />
+                <ContentPresenter />
+            </VerticalStackLayout>
+        </Border>
+    </ControlTemplate>
+
+    <Style x:Key="CardStyle" TargetType="ContentView">
+        <Setter Property="ControlTemplate" Value="{StaticResource CardTemplate}" />
+    </Style>
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:MauiNtApp"
+       xmlns:pages="clr-namespace:MauiNtApp.Pages"
+       xmlns:d="http://schemas.microsoft.com/dotnet/2021/maui/design"
+       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+       mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+       x:Class="MauiNtApp.AppShell"
+       Title="MAUI NT App"
+       FlyoutBehavior="Flyout"
+       Shell.TabBarBackgroundColor="{StaticResource PageBackground}">
+
+    <Shell.FlyoutHeader>
+        <Grid HeightRequest="96" BackgroundColor="{StaticResource Primary}" Padding="16">
+            <Label Text="MAUI NT App" TextColor="White" FontSize="22" VerticalOptions="End" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="Orders" Route="orders" FlyoutDisplayOptions="AsMultipleItems">
+        <Tab Title="Orders" Route="list">
+            <ShellContent Title="All" Route="all" ContentTemplate="{DataTemplate local:MainPage}" />
+            <ShellContent Title="Inbox" Route="inbox" ContentTemplate="{DataTemplate pages:InboxPage}" />
+        </Tab>
+        <ShellContent Title="Settings" Route="settings" ContentTemplate="{DataTemplate pages:SettingsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="About" Route="about">
+        <ShellContent Title="About">
+            <ContentPage Title="About">
+                <VerticalStackLayout Padding="32" Spacing="8">
+                    <Label Text="MAUI NT App" Style="{StaticResource Headline}" />
+                    <Label Text="A Shell with a flyout, tabs and routes, designed in the MAUI-NT Designer." />
+                </VerticalStackLayout>
+            </ContentPage>
+        </ShellContent>
+    </FlyoutItem>
+
+    <MenuItem Text="Refresh" Clicked="OnRefresh" />
+</Shell>

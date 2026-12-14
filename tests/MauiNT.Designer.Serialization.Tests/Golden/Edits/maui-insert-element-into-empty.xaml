@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiNtGallery.MainPage">
+  <!--
+    Wide (desktop, tablet): the header, a navigation pane on the left and the page. Compact (under 720 units: phones):
+    the header on two lines, the navigation as a strip of buttons that scrolls sideways, the page below (MainPage.xaml.cs).
+  -->
+  <Grid x:Name="Root" ColumnDefinitions="220,*" RowDefinitions="56,0,*">
+    <!-- Header: the app's name, the theme family and the variant. -->
+    <Grid x:Name="Header" Grid.ColumnSpan="2" ColumnDefinitions="220,*,Auto,Auto" Padding="20,0" ColumnSpacing="12" RowSpacing="8"
+          BackgroundColor="{DynamicResource Nt.HeaderBackground}">
+      <Label x:Name="AppTitle" Text="MAUI NT Gallery" Style="{DynamicResource SubtitleTextStyle}" VerticalOptions="Center" />
+      <Label Grid.Column="1" x:Name="PageTitle" Style="{DynamicResource MutedTextStyle}" VerticalOptions="Center" />
+      <Picker Grid.Column="2" x:Name="ThemePicker" WidthRequest="160" VerticalOptions="Center" SelectedIndexChanged="OnThemePicked" />
+      <SegmentedButton Grid.Column="3" x:Name="VariantPicker" Items="System,Light,Dark" SelectedIndex="1" VerticalOptions="Center"
+                       SelectedIndexChanged="OnVariantPicked" />
+    </Grid>
+    <BoxView x:Name="HeaderDivider" Grid.ColumnSpan="2" Style="{DynamicResource DividerStyle}" VerticalOptions="End" />
+    <!-- Navigation: a pane (wide) or a strip (compact). -->
+    <ScrollView x:Name="NavStripScroll" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" IsVisible="False"
+                BackgroundColor="{DynamicResource Nt.ViewAlternate}">
+      <HorizontalStackLayout x:Name="NavStrip" Padding="12,6" Spacing="4">
+        <Button Text="Home" />
+      </HorizontalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout Grid.Row="2" x:Name="Navigation" Padding="12,16" Spacing="2"
+                         BackgroundColor="{DynamicResource Nt.ViewAlternate}" />
+    <ScrollView x:Name="ContentScroll" Grid.Row="2" Grid.Column="1">
+      <ContentView x:Name="Host" Padding="28,24" />
+    </ScrollView>
+  </Grid>
+</ContentPage>

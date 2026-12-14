@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MauiNtApp.Controls"
+             xmlns:d="http://schemas.microsoft.com/dotnet/2021/maui/design"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="MauiNtApp.MainPage"
+             BackgroundColor="{StaticResource PageBackground}">
+    <VerticalStackLayout Padding="32" Spacing="16">
+        <Label Text="Orders" Style="{StaticResource Headline}" />
+        <Border Stroke="{StaticResource Secondary}" StrokeThickness="2" Padding="16" WidthRequest="{StaticResource CardWidth}" HorizontalOptions="Start">
+            <Label x:Name="Summary" Text="No orders yet." d:Text="3 orders, 2 shipped" />
+        </Border>
+        <VerticalStackLayout x:Name="Orders" Spacing="8" WidthRequest="{StaticResource CardWidth}" HorizontalOptions="Start">
+            <controls:OrderCard Title="Order 1001" Status="Shipped" />
+            <controls:OrderCard Title="Order 1002" Status="Late" />
+            <controls:OrderCard Title="Order 1003" />
+        </VerticalStackLayout>
+        <Button x:Name="Refresh" Text="Refresh" WidthRequest="120" HorizontalOptions="Start" Clicked="OnRefresh" />
+    </VerticalStackLayout>
+</ContentPage>

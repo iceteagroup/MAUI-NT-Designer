@@ -1,0 +1,34 @@
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+       mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+       Title="Orders app" FlyoutBehavior="Flyout">
+    <FlyoutItem x:Name="orders" Title="Orders" Route="orders">
+        <Tab Title="Lists" Route="lists">
+            <ShellContent Title="All" Route="all">
+                <ContentPage>
+                    <Label x:Name="allLabel" Text="All orders"/>
+                </ContentPage>
+            </ShellContent>
+            <ShellContent Title="Open" Route="open">
+                <ContentPage>
+                    <Label x:Name="openLabel" Text="Open orders"/>
+                </ContentPage>
+            </ShellContent>
+        </Tab>
+        <ShellContent Title="Archive" Route="archive">
+            <ContentPage>
+                <Label x:Name="archiveLabel" Text="Archived orders"/>
+            </ContentPage>
+        </ShellContent>
+    </FlyoutItem>
+    <FlyoutItem x:Name="about" Title="About" Route="about">
+        <ShellContent Route="all">
+            <ContentPage Title="About">
+                <Label x:Name="aboutLabel" Text="About this app"/>
+            </ContentPage>
+        </ShellContent>
+    </FlyoutItem>
+    <MenuItem x:Name="refresh" Text="Refresh"/>
+</Shell>

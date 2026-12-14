@@ -1,0 +1,126 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# What every job that builds the designer needs (docs/CI.md): the .NET SDK of global.json with the .NET 10 runtime for
+# the net10.0 tests, the NuGet cache, and MAUI NT as the MAUI-NT package (package mode, eng/MauiNt.props) from
+# lucapivato's GitHub Packages feed, read with the job's GITHUB_TOKEN (the job needs `packages: read`, and the package
+# must grant this repository read access: docs/CI.md). The token goes into the runner's user-level NuGet.Config only.
+# The version is the one pinned in eng/MauiNt.props unless the maui-nt-version input names another ("latest": the
+# newest on the feed). The designer must be checked out as designer/.
+name: Set up the designer's build
+description: Installs .NET, points the build at the MAUI-NT package on GitHub Packages and restores the NuGet cache.
+
+inputs:
+  maui-nt-version:
+    description: MAUI-NT package version; empty for the one pinned in eng/MauiNt.props, "latest" for the newest on the feed.
+    required: false
+    default: ''
+  token:
+    description: A token that can read the MAUI-NT package (the job's GITHUB_TOKEN, with packages read).
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  maui-nt-version:
+    description: The MAUI-NT package version the build uses.
+    value: ${{ steps.maui-nt.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: designer/global.json
+        # The designer and its tests target net10.0 too.
+        dotnet-version: 10.0.x
+
+    - name: MAUI-NT package (GitHub Packages)
+      id: maui-nt
+      shell: bash
+      working-directory: designer
+      env:
+        REQUESTED: ${{ inputs.maui-nt-version }}
+        TOKEN: ${{ inputs.token }}
+        ACTOR: ${{ github.actor }}
+      run: |
+        help="docs/CI.md (MAUI NT from GitHub Packages)"
+        feed="$(sed -n 's:.*<add key="maui-nt" value="\([^"]*\)".*:\1:p' nuget.config)"
+        pinned="$(sed -n 's:.*>\([0-9][^<]*\)</MauiNtVersion>.*:\1:p' eng/MauiNt.props | tail -1)"
+        if [ -z "$feed" ] || [ -z "$pinned" ]; then
+          echo "::error::nuget.config has no maui-nt source or eng/MauiNt.props no pinned MauiNtVersion."
+          exit 1
+        fi
+
+        # Credentials for the maui-nt source, in the runner's user-level NuGet.Config: NuGet applies them to the source
+        # of that name in the repository's nuget.config (whose <clear /> drops the user-level source itself), and the
+        # checkout stays as committed.
+        creds=(--username "$ACTOR" --password "$TOKEN" --store-password-in-clear-text)
+        dotnet nuget add source "$feed" --name maui-nt "${creds[@]}" > /dev/null 2>&1 \
+          || dotnet nuget update source maui-nt --source "$feed" "${creds[@]}" > /dev/null
+
+        # The versions on the feed: its service index names the package base address (NuGet's flat container).
+        # Python 3 is on every hosted runner: python3 on Linux and macOS, python on Windows.
+        if [ "$RUNNER_OS" = Windows ]; then py=python; else py=python3; fi
+        status="$(curl -sS -o "$RUNNER_TEMP/maui-nt-feed.json" -w '%{http_code}' -u "$ACTOR:$TOKEN" "$feed" || true)"
+        if [ "$status" = 200 ]; then
+          base="$("$py" -c 'import json, sys
+        print(next(r["@id"] for r in json.load(open(sys.argv[1]))["resources"] if r["@type"].startswith("PackageBaseAddress")))' "$RUNNER_TEMP/maui-nt-feed.json")"
+          status="$(curl -sS -o "$RUNNER_TEMP/maui-nt-versions.json" -w '%{http_code}' -u "$ACTOR:$TOKEN" "${base%/}/maui-nt/index.json" || true)"
+        fi
+        case "$status" in
+          200) ;;
+          401|403|404)
+            echo "::error title=MAUI-NT package not readable (HTTP $status)::This job cannot read the MAUI-NT package on $feed with its GITHUB_TOKEN. Either MAUI-NT's publish workflow has not published it yet, or the package does not grant this repository read access (package settings, Manage Actions access: add ${GITHUB_REPOSITORY} with the Read role), or the job lacks 'permissions: packages: read'. See $help."
+            exit 1 ;;
+          *)
+            echo "::error title=GitHub Packages unreachable::$feed answered HTTP $status. See $help."
+            exit 1 ;;
+        esac
+
+        # The newest version by SemVer 2 precedence, numeric identifiers as numbers (0.1.0-ci.10 after 0.1.0-ci.9).
+        versions="$("$py" -c 'import json, re, sys
+        def key(v):
+            core, _, pre = v.partition("-")
+            parts = [int(x) for x in core.split("+")[0].split(".")]
+            ids = [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split("+")[0].split(".")] if pre else []
+            return (parts, 0 if pre else 1, ids)
+        print("\n".join(sorted(json.load(open(sys.argv[1]))["versions"], key=key)))' "$RUNNER_TEMP/maui-nt-versions.json")"
+        newest="$(echo "$versions" | tail -1)"
+        if [ -z "$newest" ]; then
+          echo "::error title=No MAUI-NT package::$feed lists no version of MAUI-NT. Run MAUI-NT's publish workflow first; see $help."
+          exit 1
+        fi
+
+        lower() { echo "$1" | tr '[:upper:]' '[:lower:]'; }
+        if [ "$REQUESTED" = latest ]; then
+          version="$newest"
+        elif [ -n "$REQUESTED" ]; then
+          version="$REQUESTED"
+          if ! echo "$versions" | grep -qxF "$(lower "$version")"; then
+            echo "::error title=MAUI-NT $version not found::$feed has no MAUI-NT $version (the newest is $newest). See $help."
+            exit 1
+          fi
+        else
+          version="$pinned"
+          if ! echo "$versions" | grep -qxF "$(lower "$version")"; then
+            # The pin names a build MAUI-NT's workflow never published (its run failed, say): build with the newest
+            # rather than not at all, and say so.
+            echo "::warning title=Pinned MAUI-NT $pinned not found::$feed has no MAUI-NT $pinned; building with the newest, $newest. Pin a published version in eng/MauiNt.props (MauiNtVersion); see $help."
+            version="$newest"
+          fi
+        fi
+
+        {
+          echo "MAUINT_SOURCE=package"
+          echo "MAUINT_VERSION=$version"
+        } >> "$GITHUB_ENV"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "MAUI-NT $version (pinned: $pinned, newest on the feed: $newest)"
+        echo "MAUI NT: package \`MAUI-NT\` $version (pinned $pinned, newest on the feed $newest)" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ steps.maui-nt.outputs.version }}-${{ hashFiles('designer/global.json', 'designer/**/Directory.Packages.props', 'designer/**/*.csproj') }}
+        restore-keys: nuget-${{ runner.os }}-

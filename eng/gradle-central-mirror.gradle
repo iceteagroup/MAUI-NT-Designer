@@ -1,0 +1,26 @@
+// Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
+// Use: ./gradlew -I eng/gradle-central-mirror.gradle … (hosts/rider/README.md).
+// Resolves Maven Central through repo1.maven.org (the same registry) when repo.maven.apache.org is rate-limited here.
+def central = 'https://repo1.maven.org/maven2/'
+def mirror = { RepositoryHandler repos ->
+    repos.configureEach { r ->
+        if (r instanceof MavenArtifactRepository && r.url.toString().startsWith('https://repo.maven.apache.org')) {
+            r.url = central
+        }
+        if (r instanceof MavenArtifactRepository && r.url.toString().startsWith(central)) {
+            // The IntelliJ Platform plugin's local artifacts (the IDE's bundled modules and plugins) are never on
+            // Central; asking for them is answered 429 here instead of 404.
+            r.content { excludeGroupByRegex('bundledModule|bundledPlugin|localIde|localPlugin') }
+        }
+    }
+}
+beforeSettings { s ->
+    s.pluginManagement.repositories.maven { url = central; name = 'CentralMirror' }
+    mirror(s.pluginManagement.repositories)
+    mirror(s.dependencyResolutionManagement.repositories)
+}
+allprojects { p ->
+    mirror(p.buildscript.repositories)
+    mirror(p.repositories)
+}

@@ -1,0 +1,7 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             WidthRequest="300" HeightRequest="200">
+    <AbsoluteLayout>
+        <Button x:Name="ok" AbsoluteLayout.LayoutBounds="20,20,80,24" Text="OK"/>
+    </AbsoluteLayout>
+</ContentView>

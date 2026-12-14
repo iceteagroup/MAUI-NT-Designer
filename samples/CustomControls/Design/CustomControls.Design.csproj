@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The design assembly of CustomControls: the vendor path for a project's own controls. It references the control
+    assembly and the designer's public API only; the designer loads CustomControls.Design.dll from next to
+    CustomControls.dll. CustomControls.csproj builds it after itself (it is not a project reference, which would be
+    circular), passes ControlAssembly and copies it into its output folder.
+  -->
+  <PropertyGroup>
+    <RootNamespace>CustomControls.Design</RootNamespace>
+    <OutputType>Library</OutputType>
+    <ControlAssembly Condition="'$(ControlAssembly)' == ''">$(MSBuildThisFileDirectory)../artifacts/bin/CustomControls/$(Configuration)/$(TargetFramework)/CustomControls.dll</ControlAssembly>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <!-- MAUI NT's projects are built as CustomControls builds them, without this project's own global properties. -->
+    <ProjectReference>
+      <GlobalPropertiesToRemove>ControlAssembly</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="CustomControls">
+      <HintPath>$(ControlAssembly)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MauiNT.Designer.Extensibility">
+      <HintPath>$(MauiNtDesignerExtensibility)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+  </ItemGroup>
+</Project>

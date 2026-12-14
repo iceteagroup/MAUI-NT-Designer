@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Corpus.PlatformPage"
+             Padding="{OnPlatform iOS='20,40,20,20', Android='20', Default='16'}"
+             BackgroundColor="{OnIdiom Phone=White, Tablet=WhiteSmoke, Desktop=GhostWhite}">
+    <ContentPage.Resources>
+        <OnPlatform x:Key="CornerSize" x:TypeArguments="x:Double">
+            <On Platform="iOS" Value="12" />
+            <On Platform="Android, WinUI" Value="8" />
+        </OnPlatform>
+        <OnIdiom x:Key="Columns" x:TypeArguments="x:Int32" Phone="1" Tablet="2" Desktop="3" Default="1" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid.ColumnDefinitions>
+            <OnIdiom x:TypeArguments="ColumnDefinitionCollection">
+                <OnIdiom.Phone>
+                    <ColumnDefinitionCollection>
+                        <ColumnDefinition Width="*" />
+                    </ColumnDefinitionCollection>
+                </OnIdiom.Phone>
+                <OnIdiom.Desktop>
+                    <ColumnDefinitionCollection>
+                        <ColumnDefinition Width="240" />
+                        <ColumnDefinition Width="*" />
+                    </ColumnDefinitionCollection>
+                </OnIdiom.Desktop>
+            </OnIdiom>
+        </Grid.ColumnDefinitions>
+        <Label Text="{OnPlatform Default='Hello', iOS='Hello, iPhone', Android='Hello, Android'}"
+               FontSize="18" />
+        <Border Grid.Row="1" StrokeShape="{OnPlatform Default='RoundRectangle 8', iOS='RoundRectangle 12'}">
+            <Border.Padding>
+                <OnPlatform x:TypeArguments="Thickness" Default="12">
+                    <On Platform="MacCatalyst" Value="16,12" />
+                </OnPlatform>
+            </Border.Padding>
+            <Label>
+                <Label.Text>
+                    <OnIdiom x:TypeArguments="x:String" Phone="Compact" Desktop="Roomy" Default="Medium" />
+                </Label.Text>
+            </Label>
+        </Border>
+    </Grid>
+</ContentPage>

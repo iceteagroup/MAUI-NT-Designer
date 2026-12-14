@@ -1,0 +1,12 @@
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400">
+    <ContentPage x:Name="first" Title="First">
+        <Label x:Name="one" Text="One"/>
+    </ContentPage>
+    <ContentPage x:Name="second" Title="Second">
+        <Label x:Name="two" Text="Two"/>
+    </ContentPage>
+</TabbedPage>

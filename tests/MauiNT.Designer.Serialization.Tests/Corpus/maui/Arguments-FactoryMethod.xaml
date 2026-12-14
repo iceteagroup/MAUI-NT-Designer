@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=netstandard"
+             x:Class="Corpus.ArgumentsPage">
+    <ContentPage.Resources>
+        <Color x:Key="Brand" x:FactoryMethod="FromRgba">
+            <x:Arguments>
+                <x:Int32>81</x:Int32>
+                <x:Int32>43</x:Int32>
+                <x:Int32>212</x:Int32>
+                <x:Int32>255</x:Int32>
+            </x:Arguments>
+        </Color>
+        <Color x:Key="Teal" x:FactoryMethod="FromArgb">
+            <x:Arguments>
+                <x:String>#FF008080</x:String>
+            </x:Arguments>
+        </Color>
+        <sys:DateTime x:Key="Launch">
+            <x:Arguments>
+                <x:Int32>2026</x:Int32>
+                <x:Int32>12</x:Int32>
+                <x:Int32>12</x:Int32>
+            </x:Arguments>
+        </sys:DateTime>
+        <sys:TimeSpan x:Key="Delay" x:FactoryMethod="FromSeconds">
+            <x:Arguments>
+                <x:Double>1.5</x:Double>
+            </x:Arguments>
+        </sys:TimeSpan>
+        <x:Array x:Key="Sizes" Type="{x:Type x:Double}">
+            <x:Double>12</x:Double>
+            <x:Double>14</x:Double>
+            <x:Double>18</x:Double>
+        </x:Array>
+    </ContentPage.Resources>
+
+    <VerticalStackLayout Padding="20" Spacing="10">
+        <Label Text="{x:Static sys:Environment.MachineName}" TextColor="{StaticResource Brand}" />
+        <Label Text="{Binding Source={StaticResource Launch}, StringFormat='{0:D}'}" />
+        <DatePicker Date="{StaticResource Launch}" MinimumDate="{x:Static sys:DateTime.MinValue}" />
+        <Picker ItemsSource="{StaticResource Sizes}" Title="Font size" />
+        <Image>
+            <Image.Source>
+                <FontImageSource Glyph="&#xE700;" FontFamily="Segoe" Size="24" Color="{StaticResource Teal}" />
+            </Image.Source>
+        </Image>
+        <Label x:Name="noArgs" Text="{x:Null}" />
+    </VerticalStackLayout>
+</ContentPage>

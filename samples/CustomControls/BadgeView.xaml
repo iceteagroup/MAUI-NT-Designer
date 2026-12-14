@@ -1,0 +1,6 @@
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:local="clr-namespace:CustomControls;assembly=CustomControls"
+                     WidthRequest="200" HeightRequest="140" BackgroundColor="White">
+    <local:Badge Level="5"/>
+    <Border HeightRequest="40" BackgroundColor="{StaticResource Accent}"/>
+</VerticalStackLayout>

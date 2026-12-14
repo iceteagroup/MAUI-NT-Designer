@@ -1,0 +1,263 @@
+{
+  "name": "mauint-designer",
+  "displayName": "MAUI NT Designer",
+  "description": "Visual XAML designer for MAUI NT.",
+  "version": "0.1.0",
+  "publisher": "icetea",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.xaml"
+  ],
+  "contributes": {
+    "colors": [
+      {
+        "id": "mauiNT.viewBadge",
+        "description": "The color of the badge on the XAML views the MAUI NT Designer opens, in the Explorer.",
+        "defaults": {
+          "dark": "#FFA552",
+          "light": "#B35400",
+          "highContrast": "#FFA552",
+          "highContrastLight": "#B35400"
+        }
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "mauiNT.designer",
+        "label": "MAUI NT Designer"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "mauint.designer",
+        "displayName": "MAUI NT Designer",
+        "selector": [
+          {
+            "filenamePattern": "*.xaml"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mauint.designer.open",
+        "title": "Open in MAUI NT Designer",
+        "category": "MAUI NT",
+        "icon": {
+          "light": "media/open-designer-light.svg",
+          "dark": "media/open-designer-dark.svg"
+        }
+      },
+      {
+        "command": "mauint.designer.showSource",
+        "title": "Show XAML Source",
+        "category": "MAUI NT"
+      },
+      {
+        "command": "mauint.designer.chooseToolboxItems",
+        "title": "Choose Items...",
+        "category": "MAUI NT"
+      },
+      {
+        "command": "mauint.designer.reload",
+        "title": "Reload Designer",
+        "category": "MAUI NT",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "mauint.designer.open",
+          "when": "resourceExtname == .xaml && resourcePath in mauintDesigner.designableFiles",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "mauint.designer.open",
+          "when": "resourceExtname == .xaml && resourcePath in mauintDesigner.designableFiles && activeCustomEditorId != mauint.designer",
+          "group": "navigation"
+        },
+        {
+          "command": "mauint.designer.showSource",
+          "when": "activeCustomEditorId == mauint.designer",
+          "group": "navigation"
+        },
+        {
+          "command": "mauint.designer.reload",
+          "when": "activeCustomEditorId == mauint.designer",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "mauint.designer.chooseToolboxItems",
+          "when": "view == mauintDesigner.toolbox"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mauint.designer.chooseToolboxItems",
+          "when": "false"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mauintDesigner",
+          "title": "MAUI NT Designer",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "mauintDesigner": [
+        {
+          "type": "webview",
+          "id": "mauintDesigner.properties",
+          "name": "MAUI NT Properties",
+          "icon": "media/view-properties.svg",
+          "when": "mauintDesigner.visible"
+        },
+        {
+          "type": "webview",
+          "id": "mauintDesigner.outline",
+          "name": "MAUI NT Outline",
+          "icon": "media/view-outline.svg",
+          "when": "mauintDesigner.visible"
+        },
+        {
+          "type": "webview",
+          "id": "mauintDesigner.toolbox",
+          "name": "MAUI NT Toolbox",
+          "icon": "media/view-toolbox.svg",
+          "when": "mauintDesigner.visible"
+        },
+        {
+          "type": "webview",
+          "id": "mauintDesigner.data",
+          "name": "MAUI NT Data",
+          "icon": "media/view-data.svg",
+          "when": "mauintDesigner.visible"
+        },
+        {
+          "type": "webview",
+          "id": "mauintDesigner.resources",
+          "name": "MAUI NT Resources",
+          "icon": "media/view-resources.svg",
+          "when": "mauintDesigner.visible"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MAUI NT Designer",
+      "properties": {
+        "mauiNT.designer.serverPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the designer server (`MauiNT.Designer.Server.dll`, run with `dotnet`, or its executable). Empty: the server bundled with the extension.",
+          "scope": "machine"
+        },
+        "mauiNT.designer.dotnetPath": {
+          "type": "string",
+          "default": "dotnet",
+          "description": "The dotnet command used to run the designer server.",
+          "scope": "machine"
+        },
+        "mauiNT.designer.mcp": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Serve the designer's MCP endpoint, so Copilot and other MCP clients can read and edit the XAML documents open in the designer (through the designer's own edit operations; nothing is saved without `maui_save`). Applies to designers opened after the change.",
+          "scope": "window"
+        },
+        "mauiNT.designer.snapToGrid": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Moves and resizes on the designer's artboard snap to the grid (the toolbar's **Snap to gridlines**; off by default, as in Visual Studio). The toolbar button and this setting follow each other.",
+          "scope": "application"
+        },
+        "mauiNT.designer.snapToSnapLines": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Moves and resizes snap to the edges, margins and text baselines of nearby controls (the toolbar's **Snap to snaplines**).",
+          "scope": "application"
+        },
+        "mauiNT.designer.showGrid": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Draws the snapping grid on the artboard (the toolbar's **Show snapping grid**).",
+          "scope": "application"
+        },
+        "mauiNT.designer.gridSize": {
+          "type": "number",
+          "default": 8,
+          "minimum": 2,
+          "maximum": 100,
+          "description": "The snapping grid's spacing in design units.",
+          "scope": "application"
+        },
+        "mauiNT.designer.logLevel": {
+          "type": "string",
+          "enum": [
+            "Warning",
+            "Information",
+            "Debug"
+          ],
+          "default": "Information",
+          "description": "Log level of the designer server (shown in the MAUI NT Designer output channel)."
+        },
+        "mauiNT.designer.viewBadge": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark the XAML views the designer opens (a page or ContentView root in a MAUI NT project) with a badge in the Explorer and on their tabs."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "explorer.fileNesting.enabled": true,
+      "explorer.fileNesting.patterns": {
+        "*.xaml": "${capture}.xaml.cs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "node build.mjs && tsc -p tsconfig.json",
+    "test": "node out/test/runTest.js",
+    "package": "node build.mjs --with-server && vsce package --no-dependencies --out mauint-designer.vsix"
+  },
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.5",
+    "@types/vscode": "1.101.0",
+    "@types/ws": "8.18.2",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "mocha": "11.8.0",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucapivato/maui-nt-designer"
+  }
+}

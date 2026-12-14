@@ -1,0 +1,80 @@
+# MAUI NT Designer for Rider
+
+The Rider host of the designer: a **Designer** tab beside the text editor of
+MAUI NT `*.xaml` files, and **MAUI NT Properties**, **MAUI NT Outline** and **MAUI NT Toolbox** tool windows.
+
+## Which files (M7)
+
+The tab, and the designer icons of a view and its code-behind, are offered only for MAUI XAML (the root element in
+`http://schemas.microsoft.com/dotnet/2021/maui`) of a MAUI NT project, or of no project (`XamlGate`, as
+hosts/common/MauiNtProjects.cs and the VS Code extension decide). A MAUI NT project names MAUI NT outside comments in
+its project file (the `MAUI-NT` SDK or package, the MauiNt packages, `UseMauiNt`, MAUI NT's props) or its
+`obj/project.assets.json`, and is not `UseWPF`. WPF and WinUI XAML, and the views of stock MAUI projects, keep their
+own designers (the WPF NT designer's plugin can be installed beside this one).
+
+## How it works
+
+- **Backend** (`src/dotnet/MauiNT.Designer.Rider`, ReSharper SDK, net472): `DesignerServerHost` answers the
+  frontend's `startServer` call (rd model in `protocol/`): it finds the project that contains the file through
+  Rider's project model and starts one designer server per project with `ServerLauncher`
+  (`dotnet MauiNT.Designer.Server.dll --host rider --port 0 --parent-pid <backend> [--project …]`, a random token in
+  `MAUINT_DESIGNER_TOKEN`).
+- **Frontend** (`src/rider/main/kotlin`): `DesignerFileEditorProvider` adds the Designer tab
+  (`PLACE_AFTER_DEFAULT_EDITOR`); `DesignerBrowser` shows the web client in JCEF, loaded from the server itself
+  (`http://127.0.0.1:<port>/?token=…&host=rider&theme=dark&colors=…&file=…`), installs `designerHostBridge` (a
+  `JBCefJSQuery`) and passes theme changes to `designerHostApi.setTheme`. `colors` (Phase 16j) carries the look and
+  feel's panel background, label text, focus colour, list selection and border (`UIUtil`, `JBUI`, `JBColor`); the
+  client lays them over its own tokens when their text keeps 4.5:1 contrast. When the client reports the document it
+  opened, `DocumentSync` attaches its own connection and keeps the IntelliJ `Document` and the server equal as in VS
+  Code: designer edits become undoable write commands, document changes go back as `document/update`, and
+  the document wins a race. Rider owns undo, redo and save; the client leaves those keys to it.
+- **Server log** (`ServerLog.kt`, Phase 16r): a connection of the plugin's own sends `log/subscribe` and writes the
+  server's warnings and errors to Rider's log (idea.log, category "MAUI NT Designer") in the `HostLog` format of
+  hosts/common. Not tried in Rider.
+- **Tool windows** (`DesignerToolWindows.kt`): panel pages of the client (Phase 9a) attached to the active designer.
+
+## Build and test
+
+Needs the .NET SDK (backend), a Java 25 JDK for the Gradle toolchain (Rider 2026.3's classes are Java 25) and about
+20 GB of disk for the Rider platform that Gradle downloads.
+
+```bash
+cd hosts/rider
+./gradlew test buildPlugin          # rd model, backend (dotnet build), frontend, unit tests, plugin zip
+ls build/distributions/             # mauint-designer-rider-<version>.zip
+```
+
+If Gradle does not find a Java 25 JDK, point it at one: `org.gradle.java.installations.paths=/path/to/jdk25` in
+`~/.gradle/gradle.properties`. The backend's `ServerLauncher` is also compiled into
+`tests/MauiNT.Designer.Server.Tests` and tested against the real server there.
+
+**Settings | Tools | MAUI NT Designer** (Phase 16j, `DesignerConfigurable`): the designer server (a file chooser; empty
+means the bundled server), the MCP endpoint, and the snapping options (snap to gridlines, snap to snaplines, show the
+snapping grid, grid size 2–100). They are stored in the same `PropertiesComponent` keys as before
+(`mauint.designer.serverPath`, `mauiNT.designer.mcp`, `mauiNT.designer.snapToGrid`, `snapToSnapLines`, `showGrid`,
+`gridSize`), so nothing migrates. The server path and MCP reach servers started afterwards (reopen the designers); a
+new server starts with the snapping options, Apply sends them to the running servers, and a toolbar button's change
+is written back to the settings and passed on to the other servers (`SnapSync`).
+
+The designer server is found through that setting, else `MAUINT_DESIGNER_SERVER`, else the server bundled in the plugin
+(`server/net10.0`, `server/net11.0`): the backend starts the one of the project's target framework, the newest the
+project targets (a MAUI-NT SDK project without one: net11.0; no project: the newest installed .NET runtime). To bundle
+them:
+
+```bash
+eng/publish-server.sh /tmp/designer-server          # from the repository root: net10.0 and net11.0
+cd hosts/rider && MAUINT_SERVER_PUBLISH=/tmp/designer-server ./gradlew buildPlugin
+```
+
+`eng/package-hosts.sh artifacts/packages rider` does both. Where `repo.maven.apache.org` answers 429 (Too Many
+Requests), as through some proxies, Maven Central can be reached as `repo1.maven.org` with the init script
+`eng/gradle-central-mirror.gradle` (`./gradlew -I ../../eng/gradle-central-mirror.gradle …`, or
+`RIDER_GRADLE_ARGS="-I $PWD/eng/gradle-central-mirror.gradle"` for the package script). It also keeps Gradle from asking
+Central for the IntelliJ Platform's local artifacts, which such a proxy answers 429 instead of 404.
+
+## Interactive testing
+
+Waits for Phase 13 (plan): `./gradlew runIde` starts Rider with the plugin; open a solution with a MAUI NT project,
+open a `.xaml` file and switch to the Designer tab. Check: the surface renders; selection, drags and the tool windows
+stay in sync; an edit in the designer appears in the text tab and Ctrl+Z undoes it; Ctrl+S saves; switching Rider's
+theme switches the designer's chrome.

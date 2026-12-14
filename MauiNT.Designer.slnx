@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MauiNT.Designer.Protocol/MauiNT.Designer.Protocol.csproj" />
+    <Project Path="src/MauiNT.Designer.Core/MauiNT.Designer.Core.csproj" />
+    <Project Path="src/MauiNT.Designer.Serialization/MauiNT.Designer.Serialization.csproj" />
+    <Project Path="src/MauiNT.Designer.ProjectSystem/MauiNT.Designer.ProjectSystem.csproj" />
+    <Project Path="src/MauiNT.Designer.Server/MauiNT.Designer.Server.csproj" />
+    <Project Path="src/MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" />
+    <Project Path="src/MauiNT.Designer.Extensibility/MauiNT.Designer.Extensibility.csproj" />
+    <Project Path="src/MauiNT.Designer.Model/MauiNT.Designer.Model.csproj" />
+    <Project Path="src/MauiNT.Designer.Design/MauiNT.Designer.Design.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MauiNT.Designer.ProtocolTsGen/MauiNT.Designer.ProtocolTsGen.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MauiNT.Designer.Protocol.Tests/MauiNT.Designer.Protocol.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.ProjectSystem.Tests/MauiNT.Designer.ProjectSystem.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.Serialization.Tests/MauiNT.Designer.Serialization.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.Core.Tests/MauiNT.Designer.Core.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.Architecture.Tests/MauiNT.Designer.Architecture.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.SurfaceHost.Tests/MauiNT.Designer.SurfaceHost.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.Model.Tests/MauiNT.Designer.Model.Tests.csproj" />
+    <Project Path="tests/MauiNT.Designer.Server.Tests/MauiNT.Designer.Server.Tests.csproj" />
+  </Folder>
+</Solution>
