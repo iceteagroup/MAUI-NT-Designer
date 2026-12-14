@@ -67,8 +67,8 @@ cd hosts/vscode && npm ci && npm run typecheck && npm run pretest
 MAUINT_DESIGNER_SERVER=$PWD/../../src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll xvfb-run -a npm test
 ```
 
-Package (`.vsix` with the servers for .NET 10 and .NET 11 bundled, each with its surface host and the web client;
-needs the .NET 10 or .NET 11 runtime on the user's machine):
+Package (`.vsix` with a server for each .NET version the designer targets, each with its surface host and the web
+client; needs one of those .NET runtimes on the user's machine):
 
 ```bash
 eng/publish-server.sh /tmp/designer-server                       # from the repository root: net10.0/ and net11.0/
@@ -93,7 +93,7 @@ bearer header. Copilot can then read and edit the open designers through the des
 The extension is a workspace extension (`extensionKind: workspace`): over Remote SSH and WSL it runs on the remote
 side with the server, and only the webviews run locally. Check after changes to `src/webview.ts` or `src/server.ts`:
 
-1. Build as above on the remote machine (Linux over SSH, or inside the WSL distribution), with the .NET 10 and 11 SDKs.
+1. Build as above on the remote machine (Linux over SSH, or inside the WSL distribution), with the .NET SDKs the projects target.
 2. Connect VS Code to it (Remote-SSH: Connect to Host…, or WSL: Connect to WSL) and open the repository folder.
 3. Open `hosts/vscode` in that remote window and press F5 ("Run Extension", `.vscode/launch.json`): the development
    extension runs on the remote side. Set `mauiNT.designer.serverPath` in the **Remote** settings of the extension

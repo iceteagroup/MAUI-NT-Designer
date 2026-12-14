@@ -2,7 +2,7 @@
 # Licensed under the MIT license.
 #
 # The designer's CI (docs/CI.md). Every job that builds the designer does so in package mode (eng/MauiNt.props): MAUI NT
-# is the MAUI-NT package from lucapivato's GitHub Packages feed, read with the job's GITHUB_TOKEN (packages: read), at
+# is the MAUI-NT package from iceteagroup's GitHub Packages feed, read with the job's GITHUB_TOKEN (packages: read), at
 # the version pinned in eng/MauiNt.props, else the maui-nt-version input or the MAUINT_VERSION repository variable
 # ("latest": the newest on the feed); .github/actions/setup-designer resolves it.
 #   dotnet         Linux: the solution (Release) and its tests for net10.0 and net11.0
