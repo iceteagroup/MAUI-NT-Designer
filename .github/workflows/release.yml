@@ -8,12 +8,13 @@
 #   mauint-designer-<version>.vsix                               VS Code (package.json 0.1.0, --pre-release)
 #   mauint-designer-rider-<version>.zip                          Rider
 #   MauiNT.Designer.VisualStudio-<version>.vsix                  Visual Studio (manifest 0.1.0.N; built on Windows)
-#   MauiNT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg         the extensibility API (its own 1.x version)
+#   MAUI-NT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg        the extensibility API (its own 1.x version)
 # Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
 # only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
 # `gh release create` makes the tag at the run's commit, so a manual run needs no pushed tag.
-# The Extensibility package also goes to this owner's GitHub Packages feed; nuget.org and the VS Code Marketplace only
-# when their secrets exist (the publish job).
+# The Extensibility package also goes to this owner's GitHub Packages feed, and the VS Code extension to the Marketplace
+# when its secret exists (the publish job). nuget.org gets the Extensibility package from publish.yml (trusted
+# publishing; its policy accepts that workflow only).
 # MAUI NT is the MAUI-NT package from GitHub Packages (package mode; .github/actions/setup-designer): the version pinned
 # in eng/MauiNt.props, else the maui-nt-version input or the MAUINT_VERSION repository variable.
 name: Release
@@ -295,8 +296,8 @@ jobs:
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" "${flags[@]}"
 
   publish:
-    # The Extensibility package to this owner's GitHub Packages feed (the workflow's token, packages: write); nuget.org
-    # and the VS Code Marketplace only when their secrets exist (none does yet; the packages are on the GitHub Release).
+    # The Extensibility package to this owner's GitHub Packages feed (the workflow's token, packages: write); the VS Code
+    # Marketplace only when its secret exists. nuget.org: publish.yml (trusted publishing).
     name: Publish
     needs: [version, release]
     if: needs.version.outputs.release == 'true'
@@ -306,7 +307,6 @@ jobs:
       contents: read
       packages: write
     env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
       VSCE_PAT: ${{ secrets.VSCE_PAT }}
     defaults:
       run:
@@ -317,16 +317,12 @@ jobs:
           pattern: release-*
           path: release
           merge-multiple: true
-      # GitHub Packages: MauiNT.Designer.Extensibility, on the feed MAUI-NT is on.
+      # GitHub Packages: MAUI-NT.Designer.Extensibility, on the feed MAUI-NT is on.
       - name: GitHub Packages
         env:
           FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
           TOKEN: ${{ github.token }}
         run: dotnet nuget push "release/*.nupkg" --source "$FEED" --api-key "$TOKEN" --skip-duplicate
-      # nuget.org: MauiNT.Designer.Extensibility.
-      - name: NuGet
-        if: env.NUGET_API_KEY != ''
-        run: dotnet nuget push "release/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
       # The VS Code Marketplace takes one upload per MAJOR.MINOR.PATCH: a second preview of the same base version needs
       # a new patch number there.
       - name: VS Code Marketplace
