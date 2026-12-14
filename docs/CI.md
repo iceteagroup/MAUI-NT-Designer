@@ -95,21 +95,21 @@ answer Central with 429 and is not used in CI.
 
 ## Versions
 
-The version comes from one place: the **`VERSION`** file (`0.1.0-preview.1`), or, in a release from a pushed tag or a
-manual run, the tag (`v0.1.0-preview.1`) or the workflow's `version` input, passed to every build as
+The version comes from one place: the **`VERSION`** file (`1.0.0-preview.1`), or, in a release from a pushed tag or a
+manual run, the tag (`v1.0.0-preview.1`) or the workflow's `version` input, passed to every build as
 `MAUINT_DESIGNER_VERSION`.
 `eng/Version.props` reads it for the .NET projects (`Version`, hence `AssemblyInformationalVersion` and the server's
 `serverVersion`); `eng/version.sh` gives each other package the form it accepts. A version is `MAJOR.MINOR.PATCH`,
 optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 
-| Package | `0.1.0-preview.1` becomes | Why |
+| Package | `1.0.0-preview.1` becomes | Why |
 | --- | --- | --- |
-| .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `0.1.0-preview.1`, AssemblyVersion and FileVersion `0.1.0.0` | |
-| Server zips | `mauint-designer-server-0.1.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
+| .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `1.0.0-preview.1`, AssemblyVersion and FileVersion `1.0.0.0` | |
+| Server zips | `mauint-designer-server-1.0.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
 | NuGet `MAUI-NT.Designer.Extensibility` | `1.1.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.1.0.0` |
-| VS Code | package.json `0.1.0`, packaged with `vsce --pre-release`, file `mauint-designer-0.1.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
-| Visual Studio | manifest `0.1.0.1`, file `MauiNT.Designer.VisualStudio-0.1.0-preview.1.vsix`; Help > About shows `0.1.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`0.1.0` is `0.1.0.1000`), so every later build has a higher version |
-| Rider | plugin.xml and Gradle `0.1.0-preview.1`, file `mauint-designer-rider-0.1.0-preview.1.zip` | the IntelliJ Platform Gradle plugin and the JetBrains Marketplace take any version text; `-PPluginVersion` still overrides it |
+| VS Code | package.json `1.0.0`, packaged with `vsce --pre-release`, file `mauint-designer-1.0.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
+| Visual Studio | manifest `1.0.0.1`, file `MauiNT.Designer.VisualStudio-1.0.0-preview.1.vsix`; Help > About shows `1.0.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`1.0.0` is `1.0.0.1000`), so every later build has a higher version |
+| Rider | plugin.xml and Gradle `1.0.0-preview.1`, file `mauint-designer-rider-1.0.0-preview.1.zip` | the IntelliJ Platform Gradle plugin and the JetBrains Marketplace take any version text; `-PPluginVersion` still overrides it |
 
 `hosts/vscode/package.json` and the VSIX manifest are committed in their forms of `VERSION`; CI's `web` job checks
 them (`eng/version.sh --check`). A release with another version stamps them first (`eng/version.sh --stamp`). To
@@ -144,7 +144,7 @@ The same steps run locally (Linux builds everything but the Visual Studio VSIX; 
 `eng/MauiNt.props`):
 
 ```bash
-export MAUINT_DESIGNER_VERSION=0.1.0-preview.1      # or leave it out for VERSION's
+export MAUINT_DESIGNER_VERSION=1.0.0-preview.1      # or leave it out for VERSION's
 (cd shared && npm ci && npm run build)
 eng/publish-server.sh /tmp/designer-server
 dotnet pack src/MauiNT.Designer.Extensibility -c Release -o /tmp/release

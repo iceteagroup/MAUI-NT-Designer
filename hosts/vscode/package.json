@@ -2,7 +2,7 @@
   "name": "mauint-designer",
   "displayName": "MAUI NT Designer",
   "description": "Visual XAML designer for MAUI NT.",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "icetea",
   "icon": "media/icon.png",
   "license": "MIT",

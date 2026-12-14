@@ -6,11 +6,11 @@
 # workflow's input, .github/workflows/release.yml), else the repository's VERSION file. eng/Version.props reads the
 # same for the .NET projects. Each package gets the form it accepts (docs/CI.md, "Versions"):
 #
-#   eng/version.sh [full]     0.1.0-preview.1   NuGet, .NET (Version, AssemblyInformationalVersion), Rider's plugin.xml
-#   eng/version.sh base       0.1.0             VS Code's package.json (vsce takes no prerelease tag)
+#   eng/version.sh [full]     1.0.0-preview.1   NuGet, .NET (Version, AssemblyInformationalVersion), Rider's plugin.xml
+#   eng/version.sh base       1.0.0             VS Code's package.json (vsce takes no prerelease tag)
 #   eng/version.sh suffix     preview.1         empty for a release
 #   eng/version.sh prerelease true / false
-#   eng/version.sh vsix       0.1.0.1           Visual Studio's VSIX manifest: four numbers; preview.N -> N,
+#   eng/version.sh vsix       1.0.0.1           Visual Studio's VSIX manifest: four numbers; preview.N -> N,
 #                                               rc.N -> 500 + N, a release -> 1000, so later builds have higher versions
 #   eng/version.sh --check    fail if package.json or the VSIX manifest disagree with VERSION (CI)
 #   eng/version.sh --stamp    write the version into package.json and the VSIX manifest (a release build)

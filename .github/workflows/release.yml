@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to release (e.g. 0.1.0-preview.1); the tag v<version> is created if it does not exist. Empty for the VERSION file's.
+        description: Version to release (e.g. 1.0.0-preview.1); the tag v<version> is created if it does not exist. Empty for the VERSION file's.
         required: false
         default: ''
       maui-nt-version:

@@ -41,7 +41,7 @@ skipped=()
 for host in "${hosts[@]}"; do
   case "$host" in
     vscode)
-      # The Marketplace takes no prerelease tag in package.json's version: a prerelease is 0.1.0 marked --pre-release, the file
+      # The Marketplace takes no prerelease tag in package.json's version: a prerelease is 1.0.0 marked --pre-release, the file
       # carries the full version.
       pre=()
       if [ "$("$root/eng/version.sh" prerelease)" = true ]; then pre=(--pre-release); fi
