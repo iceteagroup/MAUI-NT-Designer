@@ -28,9 +28,11 @@ public sealed class McpToolTests : IAsyncLifetime
         IList<McpClientTool> tools = await mcp.Client.ListToolsAsync(cancellationToken: TestServer.Timeout());
         Assert.Equal(
             [
-                "maui_add_component", "maui_delete", "maui_get_outline", "maui_get_properties", "maui_get_source",
-                "maui_invoke_command", "maui_list_documents", "maui_list_toolbox", "maui_move", "maui_render",
-                "maui_resize", "maui_save", "maui_set_device", "maui_set_event", "maui_set_properties", "maui_set_theme",
+                "maui_add_component", "maui_apply", "maui_check", "maui_delete", "maui_get_context",
+                "maui_get_data_context", "maui_get_outline", "maui_get_properties", "maui_get_source", "maui_invoke_command",
+                "maui_list_commands", "maui_list_documents", "maui_list_events", "maui_list_resources", "maui_list_toolbox",
+                "maui_move", "maui_open_document", "maui_render", "maui_resize", "maui_save",
+                "maui_set_event", "maui_set_preview", "maui_set_properties", "maui_set_selection", "maui_write_source",
             ],
             tools.Select(t => t.Name).Order(StringComparer.Ordinal));
         Assert.All(tools, t => Assert.False(string.IsNullOrWhiteSpace(t.Description)));
@@ -120,10 +122,10 @@ public sealed class McpToolTests : IAsyncLifetime
         }
     }
 
-    // The M5 preview from MCP: set_device and set_theme change the server's settings (the surface host loads every
+    // The M5 preview from MCP: set_preview (once set_device and set_theme) changes the server's settings (the surface host loads every
     // document again), refuse unknown values with the choices, and an open designer is told.
     [Fact]
-    public async Task SetDeviceAndSetThemeDriveThePreview()
+    public async Task SetPreviewDrivesThePreview()
     {
         await using McpFixture page = await McpFixture.StartAsync("""
             <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -131,14 +133,14 @@ public sealed class McpToolTests : IAsyncLifetime
                 <Label x:Name="platform" Text="{OnPlatform Default=Other, Android=Droid}"/>
             </ContentPage>
             """);
-        JsonElement read = await page.Call("maui_set_device", new { });
+        JsonElement read = await page.Call("maui_set_preview", new { });
         Assert.Equal("desktop", read.GetProperty("device").GetString());
         Assert.Equal("Default", read.GetProperty("platform").GetString());
         Assert.Contains(read.GetProperty("devices").EnumerateArray(), d => d.GetProperty("id").GetString() == "phone-android");
         Assert.Equal(["System", "Light", "Dark"], read.GetProperty("appThemes").EnumerateArray().Select(t => t.GetString()));
 
         // A device brings its platform and idiom; the page fills its screen.
-        JsonElement phone = await page.Call("maui_set_device", new { device = "phone-android" });
+        JsonElement phone = await page.Call("maui_set_preview", new { device = "phone-android" });
         Assert.Equal(("phone-android", "Android", "Phone"), (phone.GetProperty("device").GetString(), phone.GetProperty("platform").GetString(), phone.GetProperty("idiom").GetString()));
         Assert.Equal(412, phone.GetProperty("screen").GetProperty("width").GetDouble());
         Assert.Equal((412, 915), await RenderedSizeAsync(page));
@@ -146,22 +148,22 @@ public sealed class McpToolTests : IAsyncLifetime
         Assert.Equal("Android", told.GetProperty("settings").GetProperty("platform").GetString());
 
         // Platform and idiom alone, the device kept.
-        JsonElement tablet = await page.Call("maui_set_device", new { platform = "iOS", idiom = "Tablet" });
+        JsonElement tablet = await page.Call("maui_set_preview", new { platform = "iOS", idiom = "Tablet" });
         Assert.Equal(("phone-android", "iOS", "Tablet"), (tablet.GetProperty("device").GetString(), tablet.GetProperty("platform").GetString(), tablet.GetProperty("idiom").GetString()));
 
-        JsonElement dark = await page.Call("maui_set_theme", new { appTheme = "Dark", ntTheme = "Material" });
+        JsonElement dark = await page.Call("maui_set_preview", new { appTheme = "Dark", ntTheme = "Material" });
         Assert.Equal(("Dark", "Material"), (dark.GetProperty("appTheme").GetString(), dark.GetProperty("ntTheme").GetString()));
         Assert.Equal("phone-android", dark.GetProperty("device").GetString());
         Assert.Equal((412, 915), await RenderedSizeAsync(page));
 
         // Unknown values are refused with the choices, and nothing changes.
-        Assert.Contains("is not a device (desktop, phone-android", await page.Error("maui_set_device", new { device = "watch" }), StringComparison.Ordinal);
-        Assert.Contains("Aero2", await page.Error("maui_set_theme", new { ntTheme = "Metro" }), StringComparison.Ordinal);
-        JsonElement kept = await page.Call("maui_set_theme", new { });
+        Assert.Contains("is not a device (desktop, phone-android", await page.Error("maui_set_preview", new { device = "watch" }), StringComparison.Ordinal);
+        Assert.Contains("Aero2", await page.Error("maui_set_preview", new { ntTheme = "Metro" }), StringComparison.Ordinal);
+        JsonElement kept = await page.Call("maui_set_preview", new { });
         Assert.Equal(("Dark", "Material", "iOS"), (kept.GetProperty("appTheme").GetString(), kept.GetProperty("ntTheme").GetString(), kept.GetProperty("platform").GetString()));
 
         // Back to the design size.
-        await page.Call("maui_set_device", new { device = "desktop" });
+        await page.Call("maui_set_preview", new { device = "desktop" });
         (int width, int height) = await RenderedSizeAsync(page);
         Assert.NotEqual((412, 915), (width, height));
     }
@@ -294,7 +296,7 @@ public sealed class McpToolTests : IAsyncLifetime
     [Fact]
     public async Task CommandsAreUndoRedoAndTheElementsDesignerActions()
     {
-        await mcp.Call("maui_invoke_command", new { document = Doc, command = "Add row", element = "layout" });
+        await mcp.Call("maui_invoke_command", new { document = Doc, command = "Add row", elements = new[] { "layout" } });
         // The Grid designer's own "Add row".
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(await mcp.Source(), "<RowDefinition"));
         await mcp.Call("maui_invoke_command", new { document = Doc, command = "undo" });
@@ -302,7 +304,7 @@ public sealed class McpToolTests : IAsyncLifetime
         await mcp.Call("maui_invoke_command", new { document = Doc, command = "redo" });
         Assert.NotEqual(McpFixture.View.ReplaceLineEndings("\n"), await mcp.Source());
 
-        string error = await mcp.Error("maui_invoke_command", new { document = Doc, command = "Explode", element = "layout" });
+        string error = await mcp.Error("maui_invoke_command", new { document = Doc, command = "Explode", elements = new[] { "layout" } });
         Assert.Contains("\"Add row\"", error, StringComparison.Ordinal);
         Assert.Contains("Unknown command 'Explode'", await mcp.Error("maui_invoke_command", new { document = Doc, command = "Explode" }), StringComparison.Ordinal);
     }
@@ -339,5 +341,76 @@ public sealed class McpToolTests : IAsyncLifetime
         using var request = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{plain.Port}/mcp") { Content = body };
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestServer.Token);
         Assert.Equal(HttpStatusCode.NotFound, (await http.SendAsync(request)).StatusCode);
+    }
+
+    [Fact]
+    public async Task TheContextGivesTheActiveDocumentAndItsSelection()
+    {
+        await mcp.Call("maui_set_selection", new { elements = new[] { "ok", "title" } });
+        JsonElement context = await mcp.Call("maui_get_context", new { });
+        Assert.Equal("maui", context.GetProperty("designer").GetString());
+        Assert.Equal(Doc, context.GetProperty("document").GetProperty("document").GetInt32());
+        Assert.True(context.GetProperty("document").TryGetProperty("activeAt", out _));
+        JsonElement[] selection = [.. context.GetProperty("selection").EnumerateArray()];
+        Assert.Equal(["ok", "title"], selection.Select(e => e.GetProperty("name").GetString()));
+        Assert.True(selection[0].GetProperty("primary").GetBoolean());
+        Assert.False(string.IsNullOrEmpty(selection[0].GetProperty("type").GetString()));
+
+        // The instructions tell the agent to use the tools and the context.
+        Assert.Contains("maui_get_context", mcp.Client.ServerInstructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WithoutADocument_TheToolsFollowTheDocumentTheUserWorksIn()
+    {
+        string second = Path.Combine(mcp.Dir, "Second.xaml");
+        await File.WriteAllTextAsync(second, "<ContentView xmlns='http://schemas.microsoft.com/dotnet/2021/maui' xmlns:x='http://schemas.microsoft.com/winfx/2009/xaml'><Grid/></ContentView>");
+        int secondId = (await mcp.Designer.Request("document/open", $$$"""{"path":{{{JsonSerializer.Serialize(second)}}}}""")).GetProperty("documentId").GetInt32();
+
+        // The document opened last is the one the user works in.
+        JsonElement context = await mcp.Call("maui_get_context", new { });
+        Assert.Equal(secondId, context.GetProperty("document").GetProperty("document").GetInt32());
+        JsonElement set = await mcp.Call("maui_set_properties", new { element = "e0", values = new { AutomationId = "second" } });
+        Assert.Equal(secondId, set.GetProperty("at").GetProperty("document").GetInt32());
+
+        // The user clicks back into the first document: the next call goes there, and says so.
+        await Task.Delay(20);
+        await mcp.Designer.Request("selection/set", $$$"""{"documentId":{{{Doc}}},"componentIds":["e0"]}""");
+        set = await mcp.Call("maui_set_properties", new { element = "ok", values = new { AutomationId = "first" } });
+        Assert.Equal(Doc, set.GetProperty("at").GetProperty("document").GetInt32());
+        Assert.Equal(mcp.File, set.GetProperty("at").GetProperty("path").GetString());
+        Assert.Contains("AutomationId=\"first\"", await mcp.Source(), StringComparison.Ordinal);
+
+        // The agent's own calls do not move it; a document named still wins.
+        await mcp.Call("maui_get_outline", new { document = secondId });
+        Assert.Equal(Doc, (await mcp.Call("maui_get_context", new { })).GetProperty("document").GetProperty("document").GetInt32());
+    }
+
+    [Fact]
+    public async Task SetPropertiesIsOneStep_ReturnsTheValuesShown_AndWritesNothingOnAnError()
+    {
+        string before = await mcp.Source();
+        Assert.Contains("NoSuchProperty", await mcp.Error("maui_set_properties", new { element = "ok", values = new Dictionary<string, object> { ["Text"] = "Changed", ["NoSuchProperty"] = "1" } }), StringComparison.Ordinal);
+        Assert.Equal(before, await mcp.Source());
+
+        JsonElement set = await mcp.Call("maui_set_properties", new { element = "ok", values = new Dictionary<string, object> { ["Text"] = "Changed", ["AutomationId"] = "t" } });
+        Assert.Equal("Changed", set.GetProperty("values").GetProperty("Text").GetString());
+        await mcp.Call("maui_invoke_command", new { command = "undo" });
+        Assert.Equal(before, await mcp.Source());
+    }
+
+    [Fact]
+    public async Task CommandsAndEventsAreListed_AndLayoutCommandsRun()
+    {
+        JsonElement commands = await mcp.Call("maui_list_commands", new { element = "e0" });
+        Assert.Contains(commands.GetProperty("commands").EnumerateArray(), c => c.GetProperty("id").GetString() == "align:left");
+        Assert.Contains(commands.GetProperty("commands").EnumerateArray(), c => c.GetProperty("id").GetString() == "undo");
+
+        JsonElement events = await mcp.Call("maui_list_events", new { element = "ok" });
+        Assert.NotEmpty(events.GetProperty("events").EnumerateArray());
+
+        await mcp.Call("maui_invoke_command", new { command = "order:front", elements = new[] { "title" } });
+        Assert.NotEqual(McpFixture.View.ReplaceLineEndings("\n"), await mcp.Source());
+        await mcp.Call("maui_invoke_command", new { command = "undo" });
     }
 }

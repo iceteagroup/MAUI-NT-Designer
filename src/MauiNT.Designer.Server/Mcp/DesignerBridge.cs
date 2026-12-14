@@ -34,7 +34,7 @@ internal sealed partial class DesignerBridge(
 {
     private const string XamlNamespace = "http://schemas.microsoft.com/winfx/2009/xaml";
 
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
 
     private const string AbsoluteLayout = "AbsoluteLayout";
 
@@ -62,16 +62,20 @@ internal sealed partial class DesignerBridge(
 
     public string ListDocuments()
     {
+        int? active = Active()?.Id;
         var list = new JsonArray();
         foreach (SurfaceDocument d in registry.Documents())
         {
             list.Add(new JsonObject
             {
                 ["document"] = d.Id,
+                ["active"] = d.Id == active ? true : null,
+                ["activeAt"] = registry.ActiveAt(d.Id),
                 ["path"] = d.Path,
                 ["rootType"] = d.Editor?.Model.Root.LocalName,
                 ["editable"] = d.Editor is not null,
                 ["unsaved"] = d.Editor?.IsDirty ?? false,
+                ["selection"] = d.Editor is { Selection.Count: > 0 } e ? new JsonArray([.. e.Selection.Select(i => (JsonNode?)ComponentIds.Of(i))]) : null,
             });
         }
 
@@ -139,7 +143,7 @@ internal sealed partial class DesignerBridge(
         return new JsonObject { ["document"] = document, ["elements"] = elements }.ToJsonString(Json);
     }
 
-    public async Task<string> GetPropertiesAsync(int document, string element, string? filter, CancellationToken cancellationToken)
+    public async Task<string> GetPropertiesAsync(int document, string element, string? filter, bool changedOnly, CancellationToken cancellationToken)
     {
         LoopbackClient c = await AttachAsync(document, cancellationToken);
         string id = await ResolveAsync(document, element, cancellationToken);
@@ -151,7 +155,7 @@ internal sealed partial class DesignerBridge(
             cancellationToken);
         string? f = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
         var list = new JsonArray();
-        foreach (PropertyInfo p in result.Properties.Where(p => f is null || p.Name.Contains(f, StringComparison.OrdinalIgnoreCase) || p.Category.Contains(f, StringComparison.OrdinalIgnoreCase)))
+        foreach (PropertyInfo p in result.Properties.Where(p => (f is null || p.Name.Contains(f, StringComparison.OrdinalIgnoreCase) || p.Category.Contains(f, StringComparison.OrdinalIgnoreCase)) && (!changedOnly || p.ValueSource == PropertyValueSource.Local)))
         {
             list.Add(new JsonObject
             {
@@ -162,7 +166,7 @@ internal sealed partial class DesignerBridge(
                 ["source"] = JsonSerializer.SerializeToNode(p.ValueSource, ProtocolJsonContext.Default.PropertyValueSource),
                 ["readOnly"] = p.IsReadOnly ? true : null,
                 ["bindable"] = p.IsBindable == true ? true : null,
-                ["standardValues"] = p.StandardValues is { } values ? new JsonArray([.. values.Select(v => (JsonNode?)v)]) : null,
+                ["allowedValues"] = p.StandardValues is { } values ? new JsonArray([.. values.Select(v => (JsonNode?)v)]) : null,
             });
         }
 
@@ -173,14 +177,15 @@ internal sealed partial class DesignerBridge(
     {
         LoopbackClient c = await AttachAsync(document, cancellationToken);
         DocumentTextResult text = await c.RequestAsync("document/text", new DocumentTextParams { DocumentId = document }, ProtocolJsonContext.Default.DocumentTextParams, ProtocolJsonContext.Default.DocumentTextResult, cancellationToken);
+        Read(document, text.Text);
         return text.Text;
     }
 
-    public async Task<string> ListToolboxAsync(int? document, CancellationToken cancellationToken)
+    public async Task<string> ListToolboxAsync(int? document, string? filter, CancellationToken cancellationToken)
     {
         ToolboxItem[] items = await ToolboxAsync(document, cancellationToken);
         var list = new JsonArray();
-        foreach (ToolboxItem i in items)
+        foreach (ToolboxItem i in items.Where(i => string.IsNullOrWhiteSpace(filter) || i.DisplayName.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase) || (i.TypeName ?? i.Id).Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
             list.Add(new JsonObject { ["id"] = i.Id, ["name"] = i.DisplayName, ["category"] = i.Category, ["type"] = i.TypeName, ["description"] = i.Description });
         }
@@ -251,7 +256,7 @@ internal sealed partial class DesignerBridge(
             cancellationToken);
         string id = result.Deserialize(ProtocolJsonContext.Default.ComponentAddResult)!.ComponentId;
         LogWrite(logger, "maui_add_component", document);
-        return new JsonObject { ["element"] = id, ["type"] = item.DisplayName, ["parent"] = parentNode.ComponentId }.ToJsonString(Json);
+        return At(new JsonObject { ["element"] = id, ["type"] = item.DisplayName, ["parent"] = parentNode.ComponentId }, document);
     }
 
     public async Task<string> SetPropertiesAsync(int document, string element, JsonElement values, CancellationToken cancellationToken)
@@ -277,7 +282,8 @@ internal sealed partial class DesignerBridge(
         }
 
         await SetAsync(document, element, list, "maui_set_properties", cancellationToken);
-        return new JsonObject { ["element"] = await ResolveAsync(document, element, cancellationToken), ["set"] = new JsonArray([.. list.Select(v => (JsonNode?)v.Name)]) }.ToJsonString(Json);
+        string target = await ResolveAsync(document, element, cancellationToken);
+        return At(new JsonObject { ["element"] = target, ["values"] = await ShownAsync(document, target, list.Select(v => v.Name), cancellationToken) }, document);
     }
 
     public async Task<string> MoveAsync(int document, string element, JsonElement to, CancellationToken cancellationToken)
@@ -317,7 +323,7 @@ internal sealed partial class DesignerBridge(
             throw new McpException(Placement.Help(parent.TypeName, move: true));
         }
 
-        return new JsonObject { ["element"] = node.ComponentId, ["parent"] = parent.ComponentId }.ToJsonString(Json);
+        return At(new JsonObject { ["element"] = node.ComponentId, ["parent"] = parent.ComponentId }, document);
     }
 
     public async Task<string> ResizeAsync(int document, string element, JsonElement size, CancellationToken cancellationToken)
@@ -369,7 +375,8 @@ internal sealed partial class DesignerBridge(
         }
 
         await SetAsync(document, node.ComponentId, values, "maui_resize", cancellationToken);
-        return new JsonObject { ["element"] = node.ComponentId, ["set"] = new JsonArray([.. values.Select(v => (JsonNode?)v.Name)]) }.ToJsonString(Json);
+        string resized = await ResolveAsync(document, element, cancellationToken);
+        return At(new JsonObject { ["element"] = resized, ["values"] = await ShownAsync(document, resized, values.Select(v => v.Name), cancellationToken) }, document);
     }
 
     // A size as XAML text: a number, or null for "Auto" (the layout sizes it).
@@ -440,7 +447,7 @@ internal sealed partial class DesignerBridge(
 
         await c.RequestAsync("component/delete", new ComponentDeleteParams { DocumentId = document, ComponentIds = ids }, ProtocolJsonContext.Default.ComponentDeleteParams, cancellationToken);
         LogWrite(logger, "maui_delete", document);
-        return new JsonObject { ["deleted"] = new JsonArray([.. ids.Select(i => (JsonNode?)i)]) }.ToJsonString(Json);
+        return At(new JsonObject { ["deleted"] = new JsonArray([.. ids.Select(i => (JsonNode?)i)]) }, document);
     }
 
     public async Task<string> SetEventAsync(int document, string element, string name, string? handler, CancellationToken cancellationToken)
@@ -454,44 +461,212 @@ internal sealed partial class DesignerBridge(
             ProtocolJsonContext.Default.EventCreateResult,
             cancellationToken);
         LogWrite(logger, "maui_set_event", document);
-        return new JsonObject { ["element"] = id, ["event"] = name, ["handler"] = result.Handler, ["codeBehind"] = result.CodePath, ["line"] = result.Line }.ToJsonString(Json);
+        return At(new JsonObject { ["element"] = id, ["event"] = name, ["handler"] = result.Handler, ["codeBehind"] = result.CodePath, ["line"] = result.Line }, document);
     }
 
-    public async Task<string> InvokeCommandAsync(int document, string command, string? element, CancellationToken cancellationToken)
+    public async Task<string> InvokeCommandAsync(int document, string command, string[]? elements, CancellationToken cancellationToken)
     {
         LoopbackClient c = await AttachAsync(document, cancellationToken);
-        switch (command.Trim().ToLowerInvariant())
+        string key = command.Trim();
+        switch (key.ToLowerInvariant())
         {
             case "undo":
                 await c.RequestAsync("undo", new UndoParams { DocumentId = document }, ProtocolJsonContext.Default.UndoParams, cancellationToken);
                 LogWrite(logger, "maui_invoke_command", document);
-                return new JsonObject { ["command"] = "undo" }.ToJsonString(Json);
+                return At(new JsonObject { ["invoked"] = "undo" }, document);
             case "redo":
                 await c.RequestAsync("redo", new RedoParams { DocumentId = document }, ProtocolJsonContext.Default.RedoParams, cancellationToken);
                 LogWrite(logger, "maui_invoke_command", document);
-                return new JsonObject { ["command"] = "redo" }.ToJsonString(Json);
+                return At(new JsonObject { ["invoked"] = "redo" }, document);
         }
 
-        if (string.IsNullOrWhiteSpace(element))
+        // The element it acts on: those named, else the user's selection.
+        string[] ids = elements is { Length: > 0 }
+            ? [.. await Task.WhenAll(elements.Select(e => ResolveAsync(document, e, cancellationToken)))]
+            : [.. Open(document).Editor?.Selection.Select(ComponentIds.Of) ?? []];
+        if (LayoutCommands.FirstOrDefault(l => string.Equals(l.Id, key, StringComparison.OrdinalIgnoreCase) || string.Equals(l.Label, key, StringComparison.OrdinalIgnoreCase)) is { Id: not null } layout)
         {
-            throw new McpException($"Unknown command '{command}'. Commands: undo, redo, or an element's designer action (pass element; an unknown command lists them).");
+            if (ids.Length == 0)
+            {
+                throw new McpException($"{layout.Label} acts on elements: name them in elements (the first is the reference), or select them.");
+            }
+
+            await c.RequestAsync("layout/arrange", new LayoutArrangeParams { DocumentId = document, ComponentIds = ids, Command = layout.Id }, ProtocolJsonContext.Default.LayoutArrangeParams, cancellationToken);
+            LogWrite(logger, "maui_invoke_command", document);
+            return At(new JsonObject { ["invoked"] = layout.Id, ["elements"] = new JsonArray([.. ids.Select(i => (JsonNode?)i)]) }, document);
         }
 
-        string id = await ResolveAsync(document, element, cancellationToken);
-        ActionListResult actions = await c.RequestAsync("action/list", new ActionListParams { DocumentId = document, ComponentId = id }, ProtocolJsonContext.Default.ActionListParams, ProtocolJsonContext.Default.ActionListResult, cancellationToken);
-        ActionItem[] methods = [.. actions.Items.Where(a => a.Kind == ActionItemKind.Method)];
-        ActionItem? action = methods.FirstOrDefault(a => a.Id == command)
-            ?? methods.FirstOrDefault(a => string.Equals(a.DisplayName, command, StringComparison.OrdinalIgnoreCase))
-            ?? methods.FirstOrDefault(a => string.Equals(Plain(a.DisplayName), Plain(command), StringComparison.OrdinalIgnoreCase));
+        ActionItem[] methods = ids.Length == 0 ? [] : await ActionsAsync(c, document, ids[0], cancellationToken);
+        ActionItem? action = methods.FirstOrDefault(a => a.Id == key)
+            ?? methods.FirstOrDefault(a => string.Equals(a.DisplayName, key, StringComparison.OrdinalIgnoreCase))
+            ?? methods.FirstOrDefault(a => string.Equals(Plain(a.DisplayName), Plain(key), StringComparison.OrdinalIgnoreCase));
         if (action is null)
         {
-            string available = methods.Length == 0 ? "none" : string.Join(", ", methods.Select(a => $"\"{a.DisplayName}\""));
-            throw new McpException($"Unknown command '{command}' for {element}. Commands: undo, redo; this element's actions: {available}.");
+            string available = methods.Length == 0 ? "" : $"; {ids[0]}'s actions: {string.Join(", ", methods.Select(a => $"\"{a.DisplayName}\""))}";
+            throw new McpException($"Unknown command '{command}'. Commands: undo, redo, {string.Join(", ", LayoutCommands.Select(l => l.Id))}{available}. maui_list_commands lists them.");
         }
 
-        await c.RequestAsync("action/invoke", new ActionInvokeParams { DocumentId = document, ComponentId = id, ActionId = action.Id }, ProtocolJsonContext.Default.ActionInvokeParams, cancellationToken);
+        await c.RequestAsync("action/invoke", new ActionInvokeParams { DocumentId = document, ComponentId = ids[0], ActionId = action.Id }, ProtocolJsonContext.Default.ActionInvokeParams, cancellationToken);
         LogWrite(logger, "maui_invoke_command", document);
-        return new JsonObject { ["command"] = action.DisplayName, ["element"] = id }.ToJsonString(Json);
+        return At(new JsonObject { ["invoked"] = action.DisplayName, ["element"] = ids[0] }, document);
+    }
+
+    // The surface's layout commands (layout/arrange), as the context menu names them.
+    private static readonly (string Id, string Label)[] LayoutCommands =
+    [
+        ("order:front", "Bring to Front"), ("order:forward", "Bring Forward"), ("order:backward", "Send Backward"), ("order:back", "Send to Back"),
+        ("align:left", "Align Lefts"), ("align:center", "Align Centers"), ("align:right", "Align Rights"),
+        ("align:top", "Align Tops"), ("align:middle", "Align Middles"), ("align:bottom", "Align Bottoms"),
+        ("size:width", "Make Same Width"), ("size:height", "Make Same Height"), ("size:both", "Make Same Size"),
+        ("reset:margin", "Reset Margin"), ("reset:alignment", "Reset Alignment"), ("reset:size", "Reset Size"), ("reset:all", "Reset Layout"),
+        ("ungroup", "Ungroup"),
+    ];
+
+    private static async Task<ActionItem[]> ActionsAsync(LoopbackClient c, int document, string id, CancellationToken cancellationToken)
+    {
+        ActionListResult actions = await c.RequestAsync("action/list", new ActionListParams { DocumentId = document, ComponentId = id }, ProtocolJsonContext.Default.ActionListParams, ProtocolJsonContext.Default.ActionListResult, cancellationToken);
+        return [.. actions.Items.Where(a => a.Kind == ActionItemKind.Method)];
+    }
+
+    // ------------------------------------------------------------ context
+
+    /// <summary>The document the user worked in last (the tools act on it when they are given none), or null.</summary>
+    public SurfaceDocument? Active() =>
+        registry.Documents().OrderByDescending(d => registry.ActiveAt(d.Id) ?? DateTimeOffset.MinValue).ThenByDescending(d => d.Id).FirstOrDefault();
+
+    /// <summary>The document a tool acts on: the one it names, else the one the user worked in last.</summary>
+    public int Resolve(int? document) =>
+        document ?? Active()?.Id ?? throw new McpException("No XAML document is open in the MAUI NT designer. Open one with maui_open_document (the path of a .xaml file), or ask the user to open it in the designer.");
+
+    public async Task<string> GetContextAsync(CancellationToken cancellationToken)
+    {
+        SurfaceDocument[] open = registry.Documents();
+        if (Active() is not { } d)
+        {
+            return new JsonObject { ["designer"] = "maui", ["document"] = null, ["openDocuments"] = 0, ["hint"] = "No XAML document is open in the MAUI NT designer." }.ToJsonString(Json);
+        }
+
+        var selection = new JsonArray();
+        if (d.Editor is { Selection.Count: > 0 } editor)
+        {
+            (OutlineNode[] nodes, _) = await OutlineAndSourceAsync(d.Id, cancellationToken);
+            bool first = true;
+            foreach (string id in editor.Selection.Select(ComponentIds.Of))
+            {
+                if (nodes.FirstOrDefault(n => n.ComponentId == id) is not { } n)
+                {
+                    continue;
+                }
+
+                var entry = new JsonObject { ["element"] = n.ComponentId, ["name"] = n.Name, ["type"] = n.TypeName, ["parent"] = n.ParentId };
+                if (n.Bounds is { } b)
+                {
+                    entry["bounds"] = new JsonObject { ["x"] = b.X, ["y"] = b.Y, ["width"] = b.Width, ["height"] = b.Height };
+                }
+
+                if (first)
+                {
+                    entry["primary"] = true;
+                    first = false;
+                }
+
+                selection.Add(entry);
+            }
+        }
+
+        return new JsonObject
+        {
+            ["designer"] = "maui",
+            ["document"] = new JsonObject
+            {
+                ["document"] = d.Id,
+                ["activeAt"] = registry.ActiveAt(d.Id),
+                ["path"] = d.Path,
+                ["rootType"] = d.Editor?.Model.Root.LocalName,
+                ["editable"] = d.Editor is not null,
+                ["unsaved"] = d.Editor?.IsDirty ?? false,
+            },
+            ["selection"] = selection,
+            ["openDocuments"] = open.Length,
+        }.ToJsonString(Json);
+    }
+
+    public async Task<string> SetSelectionAsync(int document, string[] elements, CancellationToken cancellationToken)
+    {
+        LoopbackClient c = await AttachAsync(document, cancellationToken);
+        string[] ids = [.. await Task.WhenAll(elements.Select(e => ResolveAsync(document, e, cancellationToken)))];
+        await c.RequestAsync("selection/set", new SelectionSetParams { DocumentId = document, ComponentIds = ids, PrimaryId = ids.FirstOrDefault() }, ProtocolJsonContext.Default.SelectionSetParams, cancellationToken);
+        return At(new JsonObject { ["selected"] = new JsonArray([.. ids.Select(i => (JsonNode?)i)]) }, document);
+    }
+
+    public async Task<string> ListEventsAsync(int document, string element, CancellationToken cancellationToken)
+    {
+        LoopbackClient c = await AttachAsync(document, cancellationToken);
+        string id = await ResolveAsync(document, element, cancellationToken);
+        PropertyListResult result = await c.RequestAsync("property/list", new PropertyListParams { DocumentId = document, ComponentIds = [id] }, ProtocolJsonContext.Default.PropertyListParams, ProtocolJsonContext.Default.PropertyListResult, cancellationToken);
+        var list = new JsonArray();
+        foreach (EventInfo e in result.Events)
+        {
+            list.Add(new JsonObject { ["name"] = e.Name, ["category"] = e.Category, ["handler"] = e.Handler });
+        }
+
+        return new JsonObject
+        {
+            ["element"] = id,
+            ["events"] = list,
+            ["hint"] = result.Events.Length == 0 ? "Events can be wired only in a document with an x:Class code-behind." : null,
+        }.ToJsonString(Json);
+    }
+
+    public async Task<string> ListCommandsAsync(int document, string? element, CancellationToken cancellationToken)
+    {
+        LoopbackClient c = await AttachAsync(document, cancellationToken);
+        string? id = string.IsNullOrWhiteSpace(element)
+            ? Open(document).Editor?.Selection.Select(ComponentIds.Of).FirstOrDefault()
+            : await ResolveAsync(document, element, cancellationToken);
+        var commands = new JsonArray
+        {
+            new JsonObject { ["id"] = "undo", ["label"] = "Undo", ["group"] = "edit" },
+            new JsonObject { ["id"] = "redo", ["label"] = "Redo", ["group"] = "edit" },
+        };
+        foreach ((string lid, string label) in LayoutCommands)
+        {
+            commands.Add(new JsonObject { ["id"] = lid, ["label"] = label, ["group"] = lid.Split(':')[0] });
+        }
+
+        var result = new JsonObject { ["commands"] = commands };
+        if (id is not null && await ActionsAsync(c, document, id, cancellationToken) is { Length: > 0 } actions)
+        {
+            result["actions"] = new JsonObject
+            {
+                ["element"] = id,
+                ["items"] = new JsonArray([.. actions.Select(a => (JsonNode?)new JsonObject { ["id"] = a.Id, ["name"] = a.DisplayName, ["kind"] = "method" })]),
+            };
+        }
+
+        return result.ToJsonString(Json);
+    }
+
+    // The values the property grid shows now for some properties of an element (after the type converter).
+    private async Task<JsonObject> ShownAsync(int document, string id, IEnumerable<string> names, CancellationToken cancellationToken)
+    {
+        LoopbackClient c = await AttachAsync(document, cancellationToken);
+        PropertyListResult result = await c.RequestAsync("property/list", new PropertyListParams { DocumentId = document, ComponentIds = [id] }, ProtocolJsonContext.Default.PropertyListParams, ProtocolJsonContext.Default.PropertyListResult, cancellationToken);
+        var shown = new JsonObject();
+        foreach (string name in names)
+        {
+            shown[name] = result.Properties.FirstOrDefault(p => p.Name == name)?.DisplayValue;
+        }
+
+        return shown;
+    }
+
+    // A write's result names the document it acted on: the agent sees when the user switched documents.
+    private string At(JsonObject result, int document)
+    {
+        registry.TryGet(document, out SurfaceDocument d);
+        result["at"] = new JsonObject { ["document"] = document, ["path"] = d?.Path, ["rootType"] = d?.Editor?.Model.Root.LocalName };
+        return result.ToJsonString(Json);
     }
 
     public async Task<string> SaveAsync(int document, CancellationToken cancellationToken)
@@ -499,25 +674,14 @@ internal sealed partial class DesignerBridge(
         LoopbackClient c = await AttachAsync(document, cancellationToken);
         await c.RequestAsync("document/save", new DocumentSaveParams { DocumentId = document }, ProtocolJsonContext.Default.DocumentSaveParams, cancellationToken);
         LogWrite(logger, "maui_save", document);
-        return new JsonObject { ["saved"] = Open(document).Path }.ToJsonString(Json);
+        return At(new JsonObject { ["saved"] = Open(document).Path }, document);
     }
 
     // ------------------------------------------------------------ preview (M8)
 
-    /// <summary>
-    /// Sets the device the documents are shown on and the platform and idiom their XAML sees (the M5 preview, for every
-    /// open document); a device brings its platform and idiom unless they are given. With nothing given, only reads.
-    /// </summary>
-    public Task<string> SetDeviceAsync(string? device, string? platform, string? idiom, CancellationToken cancellationToken) =>
-        SetPreviewAsync(new SetPreviewParams { Device = device, Platform = platform, Idiom = idiom }, "maui_set_device", cancellationToken);
-
-    /// <summary>Sets the app theme (AppThemeBinding) and the MAUI NT theme family the documents are drawn with. With nothing given, only reads.</summary>
-    public Task<string> SetThemeAsync(string? appTheme, string? ntTheme, CancellationToken cancellationToken) =>
-        SetPreviewAsync(new SetPreviewParams { AppTheme = appTheme, NtTheme = ntTheme }, "maui_set_theme", cancellationToken);
-
     // The preview is the server's, kept per user: preview/set restarts the surface host and loads every document again
     // (their view state kept), and every designer is told; the result is the settings and the choices.
-    private async Task<string> SetPreviewAsync(SetPreviewParams change, string tool, CancellationToken cancellationToken)
+    private async Task<JsonObject> PreviewAsync(SetPreviewParams change, string tool, CancellationToken cancellationToken)
     {
         LoopbackClient c = await ConnectAsync(cancellationToken);
         bool changes = change is not { Device: null, Platform: null, Idiom: null, AppTheme: null, NtTheme: null };
@@ -556,7 +720,7 @@ internal sealed partial class DesignerBridge(
             ["idioms"] = new JsonArray([.. options.Idioms.Select(v => (JsonNode)v)]),
             ["appThemes"] = new JsonArray([.. options.AppThemes.Select(v => (JsonNode)v)]),
             ["ntThemes"] = new JsonArray([.. options.NtThemes.Select(v => (JsonNode)v)]),
-        }.ToJsonString(Json);
+        };
     }
 
     // The endpoint's session, for requests about no document.
@@ -610,7 +774,7 @@ internal sealed partial class DesignerBridge(
     private SurfaceDocument Open(int document) =>
         registry.TryGet(document, out SurfaceDocument d) && registry.Documents().Contains(d)
             ? d
-            : throw new McpException($"Document {document} is not open in a designer. maui_list_documents lists the open ones; open the XAML in the IDE's designer first.");
+            : throw new McpException($"Document {document} is not open in a designer. maui_list_documents lists the open ones; maui_open_document opens a XAML file.");
 
     // The endpoint's session attaches to a document (as a panel client does) before addressing it.
     private async Task<LoopbackClient> AttachAsync(int document, CancellationToken cancellationToken)

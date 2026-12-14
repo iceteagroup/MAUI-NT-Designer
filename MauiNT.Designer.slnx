@@ -7,6 +7,7 @@
     <Project Path="src/MauiNT.Designer.Server/MauiNT.Designer.Server.csproj" />
     <Project Path="src/MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" />
     <Project Path="src/MauiNT.Designer.Extensibility/MauiNT.Designer.Extensibility.csproj" />
+    <Project Path="src/MauiNT.Designer.McpLauncher/MauiNT.Designer.McpLauncher.csproj" />
     <Project Path="src/MauiNT.Designer.Model/MauiNT.Designer.Model.csproj" />
     <Project Path="src/MauiNT.Designer.Design/MauiNT.Designer.Design.csproj" />
   </Folder>

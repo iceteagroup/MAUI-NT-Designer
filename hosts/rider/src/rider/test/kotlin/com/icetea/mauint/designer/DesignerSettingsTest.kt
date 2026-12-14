@@ -43,7 +43,8 @@ class DesignerSettingsTest {
     @Test
     fun noKeysAreTheDefaults() {
         val state = DesignerSettingsState.load(MapStore())
-        assertEquals(DesignerSettingsState("", false, SnapOptions(false, true, false, 8.0)), state)
+        // MCP is on by default.
+        assertEquals(DesignerSettingsState("", true, SnapOptions(false, true, false, 8.0)), state)
     }
 
     @Test
@@ -53,7 +54,6 @@ class DesignerSettingsTest {
         assertEquals(
             mapOf(
                 "mauint.designer.serverPath" to "C:\\Designer\\MauiNT.Designer.Server.dll",
-                "mauiNT.designer.mcp" to "true",
                 "mauiNT.designer.snapToGrid" to "true",
                 "mauiNT.designer.snapToSnapLines" to "false",
                 "mauiNT.designer.showGrid" to "true",
@@ -87,13 +87,14 @@ class DesignerSettingsTest {
     }
 
     @Test
-    fun theMcpPropertyKeepsItsEncoding() {
-        // PropertiesComponent.setValue(key, true, false) stored "true" and unset false; so does the page.
+    fun theMcpPropertyIsOnUnlessTurnedOff() {
+        // On by default: on leaves no key, off is stored as "false"; an older "true" still reads as on.
         val store = MapStore()
         DesignerSettingsState(mcp = true).save(store)
-        assertEquals("true", store.values["mauiNT.designer.mcp"])
-        DesignerSettingsState(mcp = false).save(store)
         assertFalse(store.values.containsKey("mauiNT.designer.mcp"))
+        DesignerSettingsState(mcp = false).save(store)
+        assertEquals("false", store.values["mauiNT.designer.mcp"])
+        assertEquals(true, DesignerSettingsState.load(MapStore(mutableMapOf("mauiNT.designer.mcp" to "true"))).mcp)
     }
 }
 
@@ -303,9 +304,9 @@ class McpSettingTest {
     @Test
     fun writesOnlyTheMcpKey() {
         val store = MapStore(mutableMapOf("mauiNT.designer.gridSize" to "abc", "mauint.designer.serverPath" to " x "))
-        DesignerSettingsState.saveMcp(store, true)
-        assertEquals(mapOf("mauiNT.designer.gridSize" to "abc", "mauint.designer.serverPath" to " x ", "mauiNT.designer.mcp" to "true"), store.values)
         DesignerSettingsState.saveMcp(store, false)
+        assertEquals(mapOf("mauiNT.designer.gridSize" to "abc", "mauint.designer.serverPath" to " x ", "mauiNT.designer.mcp" to "false"), store.values)
+        DesignerSettingsState.saveMcp(store, true)
         assertFalse(store.values.containsKey("mauiNT.designer.mcp"))
     }
 }

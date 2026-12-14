@@ -27,7 +27,13 @@ internal sealed record ServerOptions
           --settings-dir <dir>               Where the designer keeps its settings, such as the toolbox's Choose
                                              Items (default: MauiNT.Designer in the local application data).
           --mcp                              Serve the MCP endpoint (Streamable HTTP at /mcp, same token as a
-                                             Bearer header) so AI agents can read and edit open documents.
+                                             Bearer header) so AI agents can read and edit open documents, with a
+                                             discovery file in ~/.nt-designer/maui for the launcher
+                                             (maui-nt-designer-mcp). Under an IDE host it also adds the launcher
+                                             to the user config of every agent found.
+          --no-mcp-register                  With --mcp: do not write the launcher into the agents' configs.
+          --no-mcp-headless                  With --mcp: open_document only asks the IDE to open a file, never
+                                             opens it in the server alone (no IDE designer shows it).
           --snap-to-grid                     Drags snap to the grid (Visual Studio's Snap to gridlines; off by default).
           --no-snaplines                     Drags do not snap to snap lines (Snap to snaplines; on by default).
           --show-grid                        Draw the snapping grid on the artboard (Show snapping grid; off by default).
@@ -72,6 +78,24 @@ internal sealed record ServerOptions
 
     /// <summary>Gets a value indicating whether the MCP endpoint is served (Phase 14; off by default).</summary>
     public bool Mcp { get; init; }
+
+    /// <summary>
+    /// Gets where the MCP endpoint's discovery file is written (the root, <c>~/.nt-designer</c>; null writes none): the
+    /// launcher finds the server through it. Program sets it with <see cref="Mcp"/>; the tests use their own.
+    /// </summary>
+    public string? McpDiscoveryRoot { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether, under an IDE host and with <see cref="Mcp"/>, the MCP launcher is added to the
+    /// user config of every agent found (<c>--no-mcp-register</c> turns it off).
+    /// </summary>
+    public bool McpRegister { get; init; } = true;
+
+    /// <summary>
+    /// Gets a value indicating whether the MCP open_document may open a file in the server alone (headless) when no
+    /// IDE designer can show it (<c>--no-mcp-headless</c> turns it off).
+    /// </summary>
+    public bool McpHeadless { get; init; } = true;
 
     public bool Help { get; init; }
 
@@ -120,6 +144,18 @@ internal sealed record ServerOptions
             if (name == "--mcp")
             {
                 options = options with { Mcp = true };
+                continue;
+            }
+
+            if (name == "--no-mcp-register")
+            {
+                options = options with { McpRegister = false };
+                continue;
+            }
+
+            if (name == "--no-mcp-headless")
+            {
+                options = options with { McpHeadless = false };
                 continue;
             }
 

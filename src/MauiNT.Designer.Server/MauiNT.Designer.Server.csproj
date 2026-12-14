@@ -19,6 +19,10 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The MCP launcher ships next to the server (the server installs it for the agents); the server writes its discovery files. -->
+    <ProjectReference Include="../MauiNT.Designer.McpLauncher/MauiNT.Designer.McpLauncher.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The built web client (npm run build in shared/), served in standalone mode from wwwroot/. -->
     <None Include="$(RepoRoot)shared/web-client/dist/**" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
