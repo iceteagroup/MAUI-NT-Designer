@@ -107,7 +107,7 @@ optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 | --- | --- | --- |
 | .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `0.1.0-preview.1`, AssemblyVersion and FileVersion `0.1.0.0` | |
 | Server zips | `mauint-designer-server-0.1.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
-| NuGet `MauiNT.Designer.Extensibility` | `1.1.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.1.0.0` |
+| NuGet `MAUI-NT.Designer.Extensibility` | `1.1.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.1.0.0` |
 | VS Code | package.json `0.1.0`, packaged with `vsce --pre-release`, file `mauint-designer-0.1.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
 | Visual Studio | manifest `0.1.0.1`, file `MauiNT.Designer.VisualStudio-0.1.0-preview.1.vsix`; Help > About shows `0.1.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`0.1.0` is `0.1.0.1000`), so every later build has a higher version |
 | Rider | plugin.xml and Gradle `0.1.0-preview.1`, file `mauint-designer-rider-0.1.0-preview.1.zip` | the IntelliJ Platform Gradle plugin and the JetBrains Marketplace take any version text; `-PPluginVersion` still overrides it |
@@ -138,7 +138,7 @@ own, so the release's tag does not run the workflow again.
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |
 | `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, its notes naming the MAUI-NT package version; a prerelease when the version has a suffix (`contents: write`) |
-| `publish` | ubuntu-24.04 | `MauiNT.Designer.Extensibility` to the same GitHub Packages feed as MAUI-NT (`packages: write`, `--skip-duplicate`); optional: `dotnet nuget push` to nuget.org when the secret `NUGET_API_KEY` exists, `vsce publish` when `VSCE_PAT` exists. JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
+| `publish` | ubuntu-24.04 | `MAUI-NT.Designer.Extensibility` to the same GitHub Packages feed as MAUI-NT (`packages: write`, `--skip-duplicate`); optional: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
 
 The same steps run locally (Linux builds everything but the Visual Studio VSIX; MAUI NT in the mode of
 `eng/MauiNt.props`):
@@ -150,3 +150,13 @@ eng/publish-server.sh /tmp/designer-server
 dotnet pack src/MauiNT.Designer.Extensibility -c Release -o /tmp/release
 MAUINT_SERVER_PUBLISH=/tmp/designer-server eng/package-hosts.sh /tmp/release vscode rider
 ```
+
+## nuget.org (`publish.yml`)
+
+`MAUI-NT.Designer.Extensibility` goes to nuget.org from `publish.yml` only, run by hand (Actions > Publish > Run
+workflow), with trusted publishing: no API key; the NuGet/login action trades the run's OIDC token for a short-lived
+key. nuget.org's trusted publishing policy for this repository names the workflow file `publish.yml` and the
+environment `nuget`; the repository variable `NUGET_USER` is the nuget.org account that owns the policy. Its inputs:
+`version-suffix` (empty for the `VERSION` file's suffix, as the release has; `none` for a release version) and
+`pack-only` (upload the package as an artifact, push nothing). The WinForms NT and WPF NT designers publish
+`WinForms-NT.Designer.Extensibility` and `WPF-NT.Designer.Extensibility` with a `publish.yml` of the same shape.
