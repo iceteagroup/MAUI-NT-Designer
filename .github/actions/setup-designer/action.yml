@@ -3,14 +3,14 @@
 #
 # What every job that builds the designer needs (docs/CI.md): the .NET SDK of global.json with the .NET 10 runtime for
 # the net10.0 tests, the NuGet cache, and MAUI NT as the MAUI-NT package (package mode, eng/MauiNt.props) from nuget.org,
-# which needs no credentials. The version is the one pinned in eng/MauiNt.props unless the maui-nt-version input names
-# another ("latest": the newest on nuget.org). The designer must be checked out as designer/.
+# which needs no credentials. The version is the newest on nuget.org (MAUI-NT is not pinned: eng/MauiNt.props floats,
+# *-*) unless the maui-nt-version input names another; the job uses that exact version throughout. The designer must be checked out as designer/.
 name: Set up the designer's build
 description: Installs .NET, points the build at the MAUI-NT package on nuget.org and restores the NuGet cache.
 
 inputs:
   maui-nt-version:
-    description: MAUI-NT package version; empty for the one pinned in eng/MauiNt.props, "latest" for the newest on nuget.org.
+    description: MAUI-NT package version; empty (or "latest") for the newest on nuget.org.
     required: false
     default: ''
 
@@ -38,11 +38,6 @@ runs:
         help="docs/CI.md (MAUI NT from nuget.org)"
         # nuget.org's flat container lists every version of a package (lower-case id).
         index="https://api.nuget.org/v3-flatcontainer/maui-nt/index.json"
-        pinned="$(sed -n 's:.*>\([0-9][^<]*\)</MauiNtVersion>.*:\1:p' eng/MauiNt.props | tail -1)"
-        if [ -z "$pinned" ]; then
-          echo "::error::eng/MauiNt.props has no pinned MauiNtVersion."
-          exit 1
-        fi
 
         # Python 3 is on every hosted runner: python3 on Linux and macOS, python on Windows.
         if [ "$RUNNER_OS" = Windows ]; then py=python; else py=python3; fi
@@ -72,21 +67,13 @@ runs:
         fi
 
         lower() { echo "$1" | tr '[:upper:]' '[:lower:]'; }
-        if [ "$REQUESTED" = latest ]; then
+        if [ -z "$REQUESTED" ] || [ "$REQUESTED" = latest ]; then
           version="$newest"
-        elif [ -n "$REQUESTED" ]; then
+        else
           version="$REQUESTED"
           if ! echo "$versions" | grep -qxF "$(lower "$version")"; then
             echo "::error title=MAUI-NT $version not found::nuget.org has no MAUI-NT $version (the newest is $newest). See $help."
             exit 1
-          fi
-        else
-          version="$pinned"
-          if ! echo "$versions" | grep -qxF "$(lower "$version")"; then
-            # The pin names a version that was never pushed to nuget.org: build with the newest rather than not at all,
-            # and say so.
-            echo "::warning title=Pinned MAUI-NT $pinned not found::nuget.org has no MAUI-NT $pinned; building with the newest, $newest. Pin a published version in eng/MauiNt.props (MauiNtVersion); see $help."
-            version="$newest"
           fi
         fi
 
@@ -95,8 +82,8 @@ runs:
           echo "MAUINT_VERSION=$version"
         } >> "$GITHUB_ENV"
         echo "version=$version" >> "$GITHUB_OUTPUT"
-        echo "MAUI-NT $version (pinned: $pinned, newest on nuget.org: $newest)"
-        echo "MAUI NT: package \`MAUI-NT\` $version from nuget.org (pinned $pinned, newest $newest)" >> "$GITHUB_STEP_SUMMARY"
+        echo "MAUI-NT $version (newest on nuget.org: $newest)"
+        echo "MAUI NT: package \`MAUI-NT\` $version from nuget.org (newest $newest)" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Cache NuGet packages
       uses: actions/cache@v4

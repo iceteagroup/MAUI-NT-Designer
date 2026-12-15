@@ -20,11 +20,12 @@
     <MauiNtSource Condition="'$(MauiNtSource)' == '' and Exists('$(MauiNtRoot)/src/NT/MauiNt/MauiNt.csproj')">source</MauiNtSource>
     <MauiNtSource Condition="'$(MauiNtSource)' == ''">package</MauiNtSource>
     <!--
-      The MAUI-NT package version of package mode, pinned here only: a release MAUI-NT's publish workflow pushed to
-      nuget.org (1.0.0-preview.N). CI may override it (the MAUINT_VERSION repository variable or
-      the workflows' maui-nt-version input; "latest" there is the newest on nuget.org).
+      The MAUI-NT package version of package mode: not pinned. *-* floats to the newest version on nuget.org,
+      prereleases included (MAUI-NT publishes 1.0.0-preview.N), as WinForms-NT-Designer floats WinForms NT. CI
+      resolves it to that exact version for each run (.github/actions/setup-designer); MAUINT_VERSION, the
+      workflows' maui-nt-version input or -p:MauiNtVersion name another.
     -->
     <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">$(MAUINT_VERSION)</MauiNtVersion>
-    <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">1.0.0-preview.1</MauiNtVersion>
+    <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">*-*</MauiNtVersion>
   </PropertyGroup>
 </Project>

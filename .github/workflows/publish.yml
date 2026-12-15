@@ -51,7 +51,7 @@ jobs:
         with:
           path: designer
 
-      # .NET and MAUI NT (the MAUI-NT package from nuget.org, the version pinned in eng/MauiNt.props).
+      # .NET and MAUI NT (the MAUI-NT package from nuget.org, the newest version).
       - uses: ./designer/.github/actions/setup-designer
 
       - name: Pack MAUI-NT.Designer.Extensibility

@@ -15,8 +15,8 @@
 # `gh release create` makes the tag at the run's commit, so a manual run needs no pushed tag.
 # The VS Code extension goes to the Marketplace when its secret exists (the publish job). nuget.org gets the
 # Extensibility package from publish.yml (trusted publishing; its policy accepts that workflow only); no other feed does.
-# MAUI NT is the MAUI-NT package from nuget.org (package mode; .github/actions/setup-designer): the version pinned
-# in eng/MauiNt.props, else the maui-nt-version input or the MAUINT_VERSION repository variable.
+# MAUI NT is the MAUI-NT package from nuget.org (package mode; .github/actions/setup-designer): the newest version
+# (not pinned), else the maui-nt-version input or the MAUINT_VERSION repository variable.
 name: Release
 
 on:
@@ -30,7 +30,7 @@ on:
         required: false
         default: ''
       maui-nt-version:
-        description: MAUI-NT package version (empty for the pinned one, "latest" for the newest on nuget.org)
+        description: MAUI-NT package version (empty for the newest on nuget.org)
         required: false
         default: ''
       publish:

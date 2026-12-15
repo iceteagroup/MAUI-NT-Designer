@@ -10,6 +10,8 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- MAUI-NT floats (*-*, eng/MauiNt.props). -->
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
     <Company>Ice Tea Group LLC</Company>
     <Product>MAUI NT Designer</Product>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>

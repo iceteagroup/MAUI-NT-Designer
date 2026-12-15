@@ -36,25 +36,20 @@ and `<packageSource key="local"><package pattern="MAUI-NT" /></packageSource>`),
 version once restored (`~/.nuget/packages/maui-nt/<version>`): repack with a new version, or delete that folder, to
 restore a changed package.
 
-### The MAUI NT version: pinned, with an override
+### The MAUI NT version: the newest, not pinned
 
-`MauiNtVersion` is pinned in one place, `eng/MauiNt.props` (`1.0.0-preview.1`, MAUI-NT's first release). `Directory.Packages.props` and the samples use it. The setup action resolves the version a job builds
-with, and the run's summary shows it:
+`MauiNtVersion` is not pinned: `eng/MauiNt.props` sets it to `*-*`, the newest MAUI-NT on nuget.org with
+prereleases (MAUI-NT publishes `1.0.0-preview.N`), as WinForms-NT-Designer does for WinForms NT.
+`Directory.Packages.props` (with `CentralPackageFloatingVersionsEnabled`) and the samples use it. The setup action
+resolves the version a job builds with, and the run's summary shows it:
 
 1. the workflow's `maui-nt-version` input (manual runs), else the repository variable **`MAUINT_VERSION`**
-   (Settings > Secrets and variables > Actions > Variables); `latest` there means the newest version on nuget.org;
-   a version that is not on nuget.org fails the job;
-2. else the pin. When nuget.org does not have the pinned version, the job builds with the newest version and says so
-   in a warning, rather than not at all.
+   (Settings > Secrets and variables > Actions > Variables); a version that is not on nuget.org fails the job;
+2. else the newest version on nuget.org.
 
-Pinned, not floating, so that a commit builds the same way every time, and a new MAUI-NT release reaches the designer
-through a reviewed change. A floating default (always the newest, or `1.0.0-*` in the package reference) would
-need no bumps but would let any MAUI-NT release change, or break, the designer's next build and release without a
-designer commit. `MAUINT_VERSION=latest` gives that behavior when wanted, for one run (the input) or until the
-variable is removed.
-
-To move to a newer MAUI-NT release: take the version from nuget.org (or the summary of MAUI-NT's publish run),
-set it in `eng/MauiNt.props`, and push; CI tests the designer against it.
+The job then builds with that exact version throughout, so its build, tests and packages agree. A new MAUI-NT release
+reaches the designer's next run without a designer commit; to hold the designer on one release for a while, set
+`MAUINT_VERSION`.
 
 ## CI (`ci.yml`)
 
