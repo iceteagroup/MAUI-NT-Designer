@@ -3,7 +3,7 @@
     Sample MAUI NT applications the designer is tested with. Each references MAUI NT as an application does, with the
     MAUI-NT package (<PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />, MAUI-NT's docs/PACKAGING.md),
     and is built in the mode of eng/MauiNt.props:
-      package  that package, from the maui-nt source (nuget.config), with its XAML build tasks and entry point;
+      package  that package, from nuget.org (nuget.config), with its XAML build tasks and entry point;
       source   MAUI-NT's own samples' build instead, against the MAUI-NT checkout in MauiNtRoot (or MAUINT_ROOT;
                ../MAUI-NT by default) and its XAML build tasks: MauiNt.Source.targets swaps the package reference for
                MAUI-NT's in-tree references (its samples/MauiNt.Sample.props).

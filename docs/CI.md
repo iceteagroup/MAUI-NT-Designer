@@ -3,9 +3,9 @@
 Two GitHub Actions workflows build the designer: `.github/workflows/ci.yml` and `.github/workflows/release.yml`,
 which releases a version once (below). Neither runs on a push to a branch or on a pull request: start them by hand
 (Actions > Run workflow); `release.yml` also runs on a pushed `v*` tag. Both
-build in package mode: MAUI NT is the `MAUI-NT` package from GitHub Packages.
+build in package mode: MAUI NT is the `MAUI-NT` package from nuget.org.
 
-## MAUI NT from GitHub Packages
+## MAUI NT from nuget.org
 
 The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 
@@ -20,43 +20,21 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 `samples/MauiNt.Source.targets` swaps that for MAUI-NT's in-tree references. The designer's own projects
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
-MAUI-NT's workflow `publish.yml` publishes the package, when run by hand, to iceteagroup's GitHub
-Packages feed, `https://nuget.pkg.github.com/iceteagroup/index.json`, as the run's version input for a release
-(`1.0.0-preview.1`, `1.0.0-preview.2`, ...), else `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>` (`1.0.0-ci.1`, ...). `nuget.config` has the feed as the source `maui-nt`, with package
-source mapping: only `MAUI-NT` comes from it, everything else from nuget.org, so a source-mode build never asks it for
-anything. No credentials are committed; the feed needs them even for reading.
+MAUI-NT's workflow `publish.yml` pushes the package to nuget.org when run by hand with a release version and
+"nuget.org" checked (`1.0.0-preview.1`, `1.0.0-preview.2`, ...); its other runs push nothing and leave the package as
+the run's artifact. There is no private feed: `nuget.config` has nuget.org only, and no credentials or
+`packages` permissions are needed. Before building, `.github/actions/setup-designer` reads MAUI-NT's versions from
+nuget.org (`https://api.nuget.org/v3-flatcontainer/maui-nt/index.json`); when nuget.org has no MAUI-NT yet the job
+stops with "No MAUI-NT package on nuget.org". A package pushed a moment ago can take a few minutes to appear.
 
-### The one manual step: let the designer read the package
+To build in package mode locally: `MAUINT_SOURCE=package dotnet build MauiNT.Designer.slnx -c Release`.
 
-GitHub Packages gives a workflow's `GITHUB_TOKEN` access to a package only when the package allows its repository.
-Once MAUI-NT's workflow has published `MAUI-NT` the first time:
-
-1. Open the package's settings: <https://github.com/orgs/iceteagroup/packages/nuget/MAUI-NT/settings>
-   (Your profile > Packages > MAUI-NT > Package settings).
-2. **Manage Actions access** > **Add repository** > `iceteagroup/MAUI-NT-Designer`, role **Read**.
-
-That is all: no secret, no token to renew. The jobs that build the designer have `permissions: packages: read`, and
-`.github/actions/setup-designer` gives NuGet the job's token as the `maui-nt` source's credentials in the runner's
-user-level NuGet.Config (`dotnet nuget add source <feed> --name maui-nt --username <actor> --password <GITHUB_TOKEN>
---store-password-in-clear-text`; NuGet applies credentials by source name, and the checkout stays as committed). Before building it asks the feed for MAUI-NT's versions; when the feed answers 401,
-403 or 404 the job stops with "MAUI-NT package not readable" and these steps. That means one of: the package is not
-published yet, the package does not grant this repository access (above), or the job lacks `packages: read`. Pull
-requests from forks get a read-only token without access to the package, so their package-mode jobs fail there.
-
-To build in package mode locally against the feed, give NuGet a personal access token (classic) with `read:packages`
-for the source `maui-nt` in your user-level NuGet.Config, as CI does (not in the repository's `nuget.config`):
-
-```bash
-dotnet nuget add source https://nuget.pkg.github.com/iceteagroup/index.json --name maui-nt \
-  --username <you> --password <token> --store-password-in-clear-text
-MAUINT_SOURCE=package dotnet build MauiNT.Designer.slnx -c Release
-```
-
-To try a locally packed MAUI-NT (MAUI-NT's `eng/NT/sdk/pack-sdk.sh --version 0.0.0-local.1 --no-android`), point the
-source at the folder the same way (`dotnet nuget update source maui-nt --source <MAUI-NT>/artifacts/packages/NT
---configfile nuget.config`), build with `MAUINT_SOURCE=package MAUINT_VERSION=0.0.0-local.1`, and restore
-`nuget.config` afterwards. NuGet keeps a package version once restored (`~/.nuget/packages/maui-nt/<version>`): repack
-with a new version, or delete that folder, to restore a changed package.
+To try a locally packed MAUI-NT (MAUI-NT's `eng/NT/sdk/pack-sdk.sh --version 0.0.0-local.1 --no-android`), add the
+folder as a source mapped to `MAUI-NT` in `nuget.config` (`<add key="local" value="<MAUI-NT>/artifacts/packages/NT" />`
+and `<packageSource key="local"><package pattern="MAUI-NT" /></packageSource>`), build with
+`MAUINT_SOURCE=package MAUINT_VERSION=0.0.0-local.1`, and restore `nuget.config` afterwards. NuGet keeps a package
+version once restored (`~/.nuget/packages/maui-nt/<version>`): repack with a new version, or delete that folder, to
+restore a changed package.
 
 ### The MAUI NT version: pinned, with an override
 
@@ -64,18 +42,18 @@ with a new version, or delete that folder, to restore a changed package.
 with, and the run's summary shows it:
 
 1. the workflow's `maui-nt-version` input (manual runs), else the repository variable **`MAUINT_VERSION`**
-   (Settings > Secrets and variables > Actions > Variables); `latest` there means the newest version on the feed;
-   a version that is not on the feed fails the job;
-2. else the pin. When the feed does not have the pinned version (MAUI-NT's first publish run failed and a later one
-   published `-ci.2`, say), the job builds with the newest version and says so in a warning, rather than not at all.
+   (Settings > Secrets and variables > Actions > Variables); `latest` there means the newest version on nuget.org;
+   a version that is not on nuget.org fails the job;
+2. else the pin. When nuget.org does not have the pinned version, the job builds with the newest version and says so
+   in a warning, rather than not at all.
 
-Pinned, not floating, so that a commit builds the same way every time, and a new MAUI-NT build reaches the designer
-through a reviewed change. A floating default (always the newest, or `0.1.0-ci.*` in the package reference) would
-need no bumps but would let any MAUI-NT push change, or break, the designer's next build and release without a
+Pinned, not floating, so that a commit builds the same way every time, and a new MAUI-NT release reaches the designer
+through a reviewed change. A floating default (always the newest, or `1.0.0-*` in the package reference) would
+need no bumps but would let any MAUI-NT release change, or break, the designer's next build and release without a
 designer commit. `MAUINT_VERSION=latest` gives that behavior when wanted, for one run (the input) or until the
 variable is removed.
 
-To move to a newer MAUI-NT build: take the version from the summary of MAUI-NT's publish run (or the package page),
+To move to a newer MAUI-NT release: take the version from nuget.org (or the summary of MAUI-NT's publish run),
 set it in `eng/MauiNt.props`, and push; CI tests the designer against it.
 
 ## CI (`ci.yml`)
@@ -133,12 +111,12 @@ own, so the release's tag does not run the workflow again.
 | Job | Runner | Output |
 | --- | --- | --- |
 | `version` | ubuntu-24.04 | the version from the tag or the input (else `VERSION`), validated; whether `v<version>` is released already |
-| `server` | ubuntu-24.04 | `eng/publish-server.sh` (framework-dependent, one build for every OS; net10.0 and net11.0, each with its surface host and web client), zipped per framework; `dotnet pack` of the Extensibility API; MAUI NT from the package (`packages: read`) |
+| `server` | ubuntu-24.04 | `eng/publish-server.sh` (framework-dependent, one build for every OS; net10.0 and net11.0, each with its surface host and web client), zipped per framework; `dotnet pack` of the Extensibility API; MAUI NT from the package on nuget.org |
 | `vscode` | ubuntu-24.04 | `eng/package-hosts.sh … vscode` with the published server bundled |
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |
 | `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, the IDE extensions as `maui-nt-designer-visualstudio.vsix`, `-vscode.vsix`, `-rider.zip`, its notes naming the MAUI-NT package version; made the latest release (`contents: write`) |
-| `publish` | ubuntu-24.04 | only with the `publish` input: `MAUI-NT.Designer.Extensibility` to the same GitHub Packages feed as MAUI-NT (`packages: write`, `--skip-duplicate`); optional: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
+| `publish` | ubuntu-24.04 | only with the `publish` input: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
 
 The same steps run locally (Linux builds everything but the Visual Studio VSIX; MAUI NT in the mode of
 `eng/MauiNt.props`):
