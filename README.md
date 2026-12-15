@@ -62,7 +62,7 @@ CI and releases (GitHub Actions, MAUI NT from nuget.org, the version in `VERSION
 `VERSION` on `main`): [docs/CI.md](docs/CI.md).
 
 samples/MauiNtApp is a MAUI NT application as the MAUI template makes it (App.xaml merging Resources/Styles),
-referencing the `MAUI-NT` package; in source mode it is built like MAUI-NT's own samples against the MAUI-NT checkout
+referencing the `IceTeaGroup.MAUI-NT` package; in source mode it is built like MAUI-NT's own samples against the MAUI-NT checkout
 (samples/ has its own Directory.Build.* and nuget.config for that). Build it once (`dotnet build samples/MauiNtApp`) before the tests; then:
 
 ```bash

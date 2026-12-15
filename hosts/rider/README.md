@@ -58,7 +58,7 @@ is written back to the settings and passed on to the other servers (`SnapSync`).
 
 The designer server is found through that setting, else `MAUINT_DESIGNER_SERVER`, else the server bundled in the plugin
 (`server/net10.0`, `server/net11.0`): the backend starts the one of the project's target framework, the newest the
-project targets (a MAUI-NT SDK project without one: net11.0; no project: the newest installed .NET runtime). To bundle
+project targets (an IceTeaGroup.MAUI-NT SDK project without one: net11.0; no project: the newest installed .NET runtime). To bundle
 them:
 
 ```bash
