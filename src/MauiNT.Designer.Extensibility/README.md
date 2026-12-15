@@ -5,9 +5,17 @@ The extensibility API of the [MAUI-NT Designer](https://github.com/iceteagroup/M
 the control metadata, adorners, context menus, initializers, smart tag actions and property editors (namespace
 MauiNT.Designer.Extensibility). The built-in designers use the same API.
 
+![The MAUI-NT Designer in VS Code: a custom KpiPanel control selected on a dashboard page, with its properties, outline and toolbox](https://raw.githubusercontent.com/iceteagroup/MAUI-NT-Designer/main/docs/images/vscode/01-design-surface.png)
+
+## Quick start
+
+Reference the package from the design assembly only:
+
 ```xml
-<PackageReference Include="MAUI-NT.Designer.Extensibility" Version="1.0.*" PrivateAssets="all" ExcludeAssets="runtime" />
+<PackageReference Include="MAUI-NT.Designer.Extensibility" Version="1.*-*" PrivateAssets="all" ExcludeAssets="runtime" />
 ```
+
+1.\*-\* takes the newest 1.x package, previews included.
 
 The package has no dependencies: the design assembly gets MAUI-NT from its control's MAUI-NT reference, and the designer
 loads its own copy of the API, so nothing of it is copied or shipped.
