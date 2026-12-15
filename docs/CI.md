@@ -112,7 +112,6 @@ own, so the release's tag does not run the workflow again.
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |
 | `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, the IDE extensions as `maui-nt-designer-visualstudio.vsix`, `-vscode.vsix`, `-rider.zip`, its notes naming the IceTeaGroup.MAUI-NT package version; made the latest release (`contents: write`) |
-| `publish` | ubuntu-24.04 | only with the `publish` input: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
 
 The same steps run locally (Linux builds everything but the Visual Studio VSIX; MAUI NT in the mode of
 `eng/MauiNt.props`):

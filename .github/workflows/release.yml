@@ -13,8 +13,8 @@
 # Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
 # only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
 # `gh release create` makes the tag at the run's commit, so a manual run needs no pushed tag.
-# The VS Code extension goes to the Marketplace when its secret exists (the publish job). nuget.org gets the
-# Extensibility package from publish.yml (trusted publishing; its policy accepts that workflow only); no other feed does.
+# Nothing goes to an extension marketplace: the GitHub Release is where the IDE extensions are published. nuget.org gets
+# the Extensibility package from publish.yml (trusted publishing; its policy accepts that workflow only); no other feed does.
 # MAUI NT is the IceTeaGroup.MAUI-NT package from nuget.org (package mode; .github/actions/setup-designer): the newest version
 # (not pinned), else the maui-nt-version input or the MAUINT_VERSION repository variable.
 name: Release
@@ -33,10 +33,6 @@ on:
         description: IceTeaGroup.MAUI-NT package version (empty for the newest on nuget.org)
         required: false
         default: ''
-      publish:
-        description: Also publish (the VS Code extension to the Marketplace)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -65,7 +61,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
-      prerelease: ${{ steps.version.outputs.prerelease }}
       release: ${{ steps.exists.outputs.release }}
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +76,6 @@ jobs:
           version="$(eng/version.sh full)"
           {
             echo "version=$version"
-            echo "prerelease=$(eng/version.sh prerelease)"
           } >> "$GITHUB_OUTPUT"
           echo "### Release $version" >> "$GITHUB_STEP_SUMMARY"
           echo "NuGet and .NET $version, VS Code $(eng/version.sh base) (pre-release: $(eng/version.sh prerelease)), VSIX manifest $(eng/version.sh vsix), Rider $version" >> "$GITHUB_STEP_SUMMARY"
@@ -309,37 +303,3 @@ jobs:
           # A pushed tag is released as it is; otherwise gh creates the tag v<version> at this run's commit.
           if [ "$GITHUB_REF_TYPE" = tag ]; then flags+=(--verify-tag); else flags+=(--target "$GITHUB_SHA"); fi
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" "${flags[@]}"
-
-  publish:
-    # The VS Code Marketplace, only when its secret exists. The Extensibility package goes to nuget.org from publish.yml
-    # (trusted publishing).
-    name: Publish
-    needs: [version, release]
-    if: needs.version.outputs.release == 'true' && inputs.publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    env:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
-    defaults:
-      run:
-        working-directory: ${{ github.workspace }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: release-*
-          path: release
-          merge-multiple: true
-      # The VS Code Marketplace takes one upload per MAJOR.MINOR.PATCH: a second preview of the same base version needs
-      # a new patch number there.
-      - name: VS Code Marketplace
-        if: env.VSCE_PAT != ''
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-          PRERELEASE: ${{ needs.version.outputs.prerelease }}
-        run: |
-          pre=(); if [ "$PRERELEASE" = true ]; then pre=(--pre-release); fi
-          npx --yes @vscode/vsce publish --packagePath "release/mauint-designer-$VERSION.vsix" "${pre[@]}"
-      # JetBrains Marketplace (Rider) and the Visual Studio Marketplace are not automated: upload
-      # mauint-designer-rider-<version>.zip and MauiNT.Designer.VisualStudio-<version>.vsix from the release by hand.
