@@ -41,6 +41,10 @@ describe('MAUI NT projects', () => {
     assert.ok(isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseMauiNt>true</UseMauiNt></PropertyGroup></Project>'));
     assert.ok(isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><Import Project="$(MauiNtRoot)/samples/MauiNt.Sample.props" /></Project>'));
     assert.ok(isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"></Project>', '{"libraries":{"MAUI-NT/0.1.0":{}}}'));
+    // The package id since the IceTeaGroup.* prefix (the old MAUI-NT above is still recognized).
+    assert.ok(isMauiNtProjectText('<Project Sdk="IceTeaGroup.MAUI-NT/1.0.0-preview.1"></Project>'));
+    assert.ok(isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="IceTeaGroup.MAUI-NT" Version="1.0.0" /></ItemGroup></Project>'));
+    assert.ok(isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"></Project>', '{"libraries":{"IceTeaGroup.MAUI-NT/1.0.0":{}}}'));
     assert.ok(!isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseMaui>true</UseMaui></PropertyGroup></Project>', '{"libraries":{"Microsoft.Maui.Controls/10.0.0":{}}}'));
     assert.ok(!isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="WpfNt" /></ItemGroup></Project>'));
     assert.ok(!isMauiNtProjectText('<Project Sdk="Microsoft.NET.Sdk"><!-- not MauiNt yet --></Project>'));
@@ -78,6 +82,7 @@ describe('MAUI NT projects', () => {
     const only10 = (m: number): boolean => m === 10;
     const none = (): boolean => false;
     assert.deepEqual(targetFrameworks('<Project Sdk="MAUI-NT/0.1.0"></Project>'), ['net11.0']);
+    assert.deepEqual(targetFrameworks('<Project Sdk="IceTeaGroup.MAUI-NT/1.0.0"></Project>'), ['net11.0']);
     assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', all), 'net11.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>', all), 'net10.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>', all), 'net11.0');

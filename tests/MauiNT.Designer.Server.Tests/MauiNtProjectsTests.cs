@@ -23,6 +23,10 @@ public sealed class MauiNtProjectsTests : IDisposable
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseMauiNt>true</UseMauiNt></PropertyGroup></Project>", null, true)]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><Import Project=\"$(MauiNtRoot)/samples/MauiNt.Sample.props\" /></Project>", null, true)]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"></Project>", "{\"libraries\":{\"MAUI-NT/0.1.0\":{}}}", true)]
+    // The package id since the IceTeaGroup.* prefix (the old MAUI-NT above is still recognized).
+    [InlineData("<Project Sdk=\"IceTeaGroup.MAUI-NT/1.0.0-preview.1\"></Project>", null, true)]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"IceTeaGroup.MAUI-NT\" Version=\"1.0.0\" /></ItemGroup></Project>", null, true)]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"></Project>", "{\"libraries\":{\"IceTeaGroup.MAUI-NT/1.0.0\":{}}}", true)]
     // Stock MAUI, WPF NT, a comment that names MAUI NT, and a WPF project are not MAUI NT's.
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseMaui>true</UseMaui></PropertyGroup></Project>", "{\"libraries\":{\"Microsoft.Maui.Controls/10.0.0\":{}}}", false)]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"WpfNt\" /></ItemGroup></Project>", null, false)]
@@ -72,6 +76,7 @@ public sealed class MauiNtProjectsTests : IDisposable
 
     [Theory]
     [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"></Project>", "net11.0")]
+    [InlineData("<Project Sdk=\"IceTeaGroup.MAUI-NT/1.0.0\"></Project>", "net11.0")]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>", "net10.0")]
     [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>", "net11.0")]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0-android;net10.0</TargetFrameworks></PropertyGroup></Project>", "net10.0")]

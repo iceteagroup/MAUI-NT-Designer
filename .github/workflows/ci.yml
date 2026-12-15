@@ -2,7 +2,7 @@
 # Licensed under the MIT license.
 #
 # The designer's CI (docs/CI.md). Every job that builds the designer does so in package mode (eng/MauiNt.props): MAUI NT
-# is the MAUI-NT package from nuget.org, the newest version (not pinned), else the maui-nt-version input or the
+# is the IceTeaGroup.MAUI-NT package from nuget.org, the newest version (not pinned), else the maui-nt-version input or the
 # MAUINT_VERSION repository variable; .github/actions/setup-designer resolves it.
 #   dotnet         Linux: the solution (Release) and its tests for net10.0 and net11.0
 #   web            the web client: typecheck, build, vitest; shared.sha256 and the packages' versions are current
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       maui-nt-version:
-        description: MAUI-NT package version (empty for the newest on nuget.org)
+        description: IceTeaGroup.MAUI-NT package version (empty for the newest on nuget.org)
         required: false
         default: ''
 
@@ -263,7 +263,7 @@ jobs:
           # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
           dotnet build samples/MauiNtApp -c Release -nologo -v:q
 
-      # The template pack the VSIX bundles (MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT's
+      # The template pack the VSIX bundles (IceTeaGroup.MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT's
       # templates folder.
       - name: Check out MAUI-NT's templates
         uses: actions/checkout@v4
@@ -286,13 +286,13 @@ jobs:
           # The template pack, and Templates.pkgdef registering its folder with the template engine under its version.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead($vsix.FullName)
-          $pack = $zip.Entries.FullName | Where-Object { $_ -match '^ProjectTemplates/MAUI-NT\.Templates\.(.+)\.nupkg$' } | Select-Object -First 1
-          if (-not $pack) { $zip.Dispose(); throw "The template pack (ProjectTemplates/MAUI-NT.Templates.*.nupkg) is missing from $($vsix.Name)." }
-          $version = [regex]::Match($pack, '^ProjectTemplates/MAUI-NT\.Templates\.(.+)\.nupkg$').Groups[1].Value
+          $pack = $zip.Entries.FullName | Where-Object { $_ -match '^ProjectTemplates/IceTeaGroup\.MAUI-NT\.Templates\.(.+)\.nupkg$' } | Select-Object -First 1
+          if (-not $pack) { $zip.Dispose(); throw "The template pack (ProjectTemplates/IceTeaGroup.MAUI-NT.Templates.*.nupkg) is missing from $($vsix.Name)." }
+          $version = [regex]::Match($pack, '^ProjectTemplates/IceTeaGroup\.MAUI-NT\.Templates\.(.+)\.nupkg$').Groups[1].Value
           $entry = $zip.Entries | Where-Object { $_.FullName -eq 'Templates.pkgdef' }
           if (-not $entry) { $zip.Dispose(); throw "Templates.pkgdef is missing from $($vsix.Name)." }
           $reader = New-Object System.IO.StreamReader($entry.Open()); $templates = $reader.ReadToEnd(); $reader.Dispose(); $zip.Dispose()
-          if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register MAUI-NT.Templates $version." }
+          if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\IceTeaGroup.MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register IceTeaGroup.MAUI-NT.Templates $version." }
 
       - name: Test (net10.0 and net11.0)
         run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"

@@ -10,7 +10,7 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- MAUI-NT floats (*-*, eng/MauiNt.props). -->
+    <!-- IceTeaGroup.MAUI-NT floats (*-*, eng/MauiNt.props). -->
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
     <Company>Ice Tea Group LLC</Company>
     <Product>MAUI NT Designer</Product>
@@ -28,7 +28,7 @@
 
   <!--
     MAUI NT for the designer's own build and tests (eng/MauiNt.props): built from source in the MAUI-NT checkout in
-    MauiNtRoot (../MAUI-NT by default) when there is one, else the MAUI-NT package at MauiNtVersion.
+    MauiNtRoot (../MAUI-NT by default) when there is one, else the IceTeaGroup.MAUI-NT package at MauiNtVersion.
   -->
   <Import Project="eng/MauiNt.props" />
 

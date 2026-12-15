@@ -9,7 +9,7 @@ grid, document outline and toolbox as views in the "MAUI NT Designer" view conta
 Both the WPF NT Designer and this one, and Microsoft's MAUI tooling, know `*.xaml`. The designer is registered with
 priority `option` (never the default editor), and its "Open in MAUI NT Designer" menu items and Explorer badges are
 offered only on MAUI XAML (the root element in MAUI's namespace) of a MAUI NT project or of no project
-(`src/projects.ts`, the rules of `hosts/common/MauiNtProjects.cs`): a project is MAUI NT's when it uses the `MAUI-NT`
+(`src/projects.ts`, the rules of `hosts/common/MauiNtProjects.cs`): a project is MAUI NT's when it uses the `IceTeaGroup.MAUI-NT` (or old `MAUI-NT`)
 SDK or package (or a `MauiNt` one), MAUI NT's props, `UseMauiNt`, or its restore names one, and does not set `UseWPF`.
 The paths of those files are the context key `mauintDesigner.designableFiles` (`src/designable.ts`, kept up to date
 by file watchers). The command run on other XAML asks first ("Open Anyway").

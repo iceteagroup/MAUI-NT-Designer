@@ -4,6 +4,6 @@
     <RootNamespace>MauiNtApp</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+    <PackageReference Include="IceTeaGroup.MAUI-NT" Version="$(MauiNtVersion)" />
   </ItemGroup>
 </Project>

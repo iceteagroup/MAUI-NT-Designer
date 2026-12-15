@@ -2,21 +2,21 @@
 # Licensed under the MIT license.
 #
 # What every job that builds the designer needs (docs/CI.md): the .NET SDK of global.json with the .NET 10 runtime for
-# the net10.0 tests, the NuGet cache, and MAUI NT as the MAUI-NT package (package mode, eng/MauiNt.props) from nuget.org,
-# which needs no credentials. The version is the newest on nuget.org (MAUI-NT is not pinned: eng/MauiNt.props floats,
+# the net10.0 tests, the NuGet cache, and MAUI NT as the IceTeaGroup.MAUI-NT package (package mode, eng/MauiNt.props) from nuget.org,
+# which needs no credentials. The version is the newest on nuget.org (IceTeaGroup.MAUI-NT is not pinned: eng/MauiNt.props floats,
 # *-*) unless the maui-nt-version input names another; the job uses that exact version throughout. The designer must be checked out as designer/.
 name: Set up the designer's build
-description: Installs .NET, points the build at the MAUI-NT package on nuget.org and restores the NuGet cache.
+description: Installs .NET, points the build at the IceTeaGroup.MAUI-NT package on nuget.org and restores the NuGet cache.
 
 inputs:
   maui-nt-version:
-    description: MAUI-NT package version; empty (or "latest") for the newest on nuget.org.
+    description: IceTeaGroup.MAUI-NT package version; empty (or "latest") for the newest on nuget.org.
     required: false
     default: ''
 
 outputs:
   maui-nt-version:
-    description: The MAUI-NT package version the build uses.
+    description: The IceTeaGroup.MAUI-NT package version the build uses.
     value: ${{ steps.maui-nt.outputs.version }}
 
 runs:
@@ -28,7 +28,7 @@ runs:
         # The designer and its tests target net10.0 too.
         dotnet-version: 10.0.x
 
-    - name: MAUI-NT package (nuget.org)
+    - name: IceTeaGroup.MAUI-NT package (nuget.org)
       id: maui-nt
       shell: bash
       working-directory: designer
@@ -37,7 +37,7 @@ runs:
       run: |
         help="docs/CI.md (MAUI NT from nuget.org)"
         # nuget.org's flat container lists every version of a package (lower-case id).
-        index="https://api.nuget.org/v3-flatcontainer/maui-nt/index.json"
+        index="https://api.nuget.org/v3-flatcontainer/iceteagroup.maui-nt/index.json"
 
         # Python 3 is on every hosted runner: python3 on Linux and macOS, python on Windows.
         if [ "$RUNNER_OS" = Windows ]; then py=python; else py=python3; fi
@@ -45,7 +45,7 @@ runs:
         case "$status" in
           200) ;;
           404)
-            echo "::error title=No MAUI-NT package on nuget.org::nuget.org has no MAUI-NT package yet. Publish a release with MAUI-NT's publish workflow (with \"nuget.org\" checked); a new package takes a few minutes to appear. See $help."
+            echo "::error title=No IceTeaGroup.MAUI-NT package on nuget.org::nuget.org has no IceTeaGroup.MAUI-NT package yet. Publish a release with MAUI-NT's publish workflow (with \"nuget.org\" checked); a new package takes a few minutes to appear. See $help."
             exit 1 ;;
           *)
             echo "::error title=nuget.org unreachable::$index answered HTTP $status. See $help."
@@ -62,7 +62,7 @@ runs:
         print("\n".join(sorted(json.load(open(sys.argv[1]))["versions"], key=key)))' "$RUNNER_TEMP/maui-nt-versions.json")"
         newest="$(echo "$versions" | tail -1)"
         if [ -z "$newest" ]; then
-          echo "::error title=No MAUI-NT package::nuget.org lists no version of MAUI-NT. Run MAUI-NT's publish workflow with \"nuget.org\" first; see $help."
+          echo "::error title=No IceTeaGroup.MAUI-NT package::nuget.org lists no version of IceTeaGroup.MAUI-NT. Run MAUI-NT's publish workflow with \"nuget.org\" first; see $help."
           exit 1
         fi
 
@@ -72,7 +72,7 @@ runs:
         else
           version="$REQUESTED"
           if ! echo "$versions" | grep -qxF "$(lower "$version")"; then
-            echo "::error title=MAUI-NT $version not found::nuget.org has no MAUI-NT $version (the newest is $newest). See $help."
+            echo "::error title=IceTeaGroup.MAUI-NT $version not found::nuget.org has no IceTeaGroup.MAUI-NT $version (the newest is $newest). See $help."
             exit 1
           fi
         fi
@@ -82,8 +82,8 @@ runs:
           echo "MAUINT_VERSION=$version"
         } >> "$GITHUB_ENV"
         echo "version=$version" >> "$GITHUB_OUTPUT"
-        echo "MAUI-NT $version (newest on nuget.org: $newest)"
-        echo "MAUI NT: package \`MAUI-NT\` $version from nuget.org (newest $newest)" >> "$GITHUB_STEP_SUMMARY"
+        echo "IceTeaGroup.MAUI-NT $version (newest on nuget.org: $newest)"
+        echo "MAUI NT: package \`IceTeaGroup.MAUI-NT\` $version from nuget.org (newest $newest)" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Cache NuGet packages
       uses: actions/cache@v4

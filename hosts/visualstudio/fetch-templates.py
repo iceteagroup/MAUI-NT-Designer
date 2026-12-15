@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gets the MAUI NT template pack (MAUI-NT.Templates, dotnet new templates) that the Visual Studio extension bundles: the
+"""Gets the MAUI NT template pack (IceTeaGroup.MAUI-NT.Templates, dotnet new templates) that the Visual Studio extension bundles: the
 extension installs it, so the templates show in File > New > Project and Add > New Item without dotnet new install.
 
   python3 hosts/visualstudio/fetch-templates.py [--version 1.0.0-preview.1] [--pack-from ../MAUI-NT] [--out hosts/visualstudio/templates]
 
 Downloads the newest version from nuget.org, prereleases included, or --version. With --pack-from (a checkout of
-MAUI-NT), packs templates/MAUI-NT.Templates.csproj instead when nuget.org has no version yet, or always with --pack.
-Writes one MAUI-NT.Templates.<version>.nupkg into --out, after removing older ones.
+MAUI-NT), packs the templates project (templates/*.Templates.csproj) instead when nuget.org has no version yet, or always with --pack.
+Writes one IceTeaGroup.MAUI-NT.Templates.<version>.nupkg into --out, after removing older ones.
 """
 import argparse
 import glob
@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PACKAGE = "MAUI-NT.Templates"
+PACKAGE = "IceTeaGroup.MAUI-NT.Templates"
 FEED = "https://api.nuget.org/v3-flatcontainer/" + PACKAGE.lower()
 
 
@@ -45,8 +45,11 @@ def download(version, out):
 
 def pack(repo, version, out):
     templates = os.path.join(repo, "templates")
-    if not os.path.isfile(os.path.join(templates, f"{PACKAGE}.csproj")):
-        raise SystemExit(f"No {templates}/{PACKAGE}.csproj.")
+    # The templates project, whatever its file name (MAUI-NT.Templates.csproj before the rename); its PackageId is PACKAGE.
+    projects = sorted(glob.glob(os.path.join(templates, "*.Templates.csproj")))
+    if len(projects) != 1:
+        raise SystemExit(f"No single {templates}/*.Templates.csproj.")
+    project = os.path.basename(projects[0])
     # Packed from a copy outside both repositories: neither one's global.json (an SDK this machine may not have) nor
     # its Directory.Build files apply. The pack is netstandard2.0 and needs any .NET SDK.
     with tempfile.TemporaryDirectory() as work:
@@ -55,13 +58,13 @@ def pack(repo, version, out):
         for name in ("Directory.Build.props", "Directory.Build.targets"):
             with open(os.path.join(work, name), "w") as f:
                 f.write("<Project />\n")
-        command = ["dotnet", "pack", os.path.join(copy, f"{PACKAGE}.csproj"), "-c", "Release", "-o", os.path.abspath(out), "--nologo", "-v", "q"]
+        command = ["dotnet", "pack", os.path.join(copy, project), "-c", "Release", "-o", os.path.abspath(out), "--nologo", "-v", "q"]
         if version:
             command.append(f"-p:PackageVersion={version}")
         subprocess.run(command, check=True, cwd=work)
     packed = sorted(glob.glob(os.path.join(out, f"{PACKAGE}.[0-9]*.nupkg")), key=os.path.getmtime)
     if not packed:
-        raise SystemExit(f"dotnet pack wrote no {PACKAGE} package.")
+        raise SystemExit(f"dotnet pack wrote no {PACKAGE} package (the PackageId of {project} must be {PACKAGE}).")
     return packed[-1]
 
 

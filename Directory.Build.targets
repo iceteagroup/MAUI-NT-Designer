@@ -26,15 +26,15 @@
     </ItemGroup>
   </Target>
   <!--
-    Package mode: the MAUI-NT package (Directory.Packages.props: MauiNtVersion), its assemblies only, as source mode's
+    Package mode: the IceTeaGroup.MAUI-NT package (Directory.Packages.props: MauiNtVersion), its assemblies only, as source mode's
     project references give them. Its build files are for MAUI NT applications (XAML build tasks, MAUI's implicit
     usings, the generated entry point); the designer's projects are not.
   -->
   <ItemGroup Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' == 'package'">
-    <PackageReference Include="MAUI-NT" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="IceTeaGroup.MAUI-NT" ExcludeAssets="build;buildTransitive" />
   </ItemGroup>
   <Target Name="_MauiNtCheckSource" BeforeTargets="CollectPackageReferences;ResolveProjectReferences" Condition="'$(UsesMauiNt)' == 'true' and '$(MauiNtSource)' != 'source' and '$(MauiNtSource)' != 'package'">
-    <Error Text="MauiNtSource is '$(MauiNtSource)': it is 'source' (the MAUI-NT checkout in MauiNtRoot) or 'package' (the MAUI-NT package at MauiNtVersion); see eng/MauiNt.props." />
+    <Error Text="MauiNtSource is '$(MauiNtSource)': it is 'source' (the MAUI-NT checkout in MauiNtRoot) or 'package' (the IceTeaGroup.MAUI-NT package at MauiNtVersion); see eng/MauiNt.props." />
   </Target>
 
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">

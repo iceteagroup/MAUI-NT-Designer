@@ -10,7 +10,7 @@ and renders, a web client (shared/) that draws the surface, and IDE hosts.
 |---|---|
 | Reuse | Fork and adapt the WPF-NT Designer (`WpfNT.Designer.*` → `MauiNT.Designer.*`). Framework-agnostic files stay textually close to upstream and are listed in docs/UPSTREAM.md, so fixes can be ported both ways and a shared core extracted later. |
 | Target frameworks | The designer builds for **net10.0 and net11.0**. MAUI NT itself must also build for **net10.0** (a MAUI-NT work item, see M0b). The surface host runs on the TFM of the user's project. |
-| MAUI NT in the designer | No prebuilt package. The surface host loads the MAUI NT assemblies the **user's project references** (its MAUI-NT package). The designer's own build and tests build MAUI NT from source (a sibling MAUI-NT checkout, `MauiNtRoot` / `MAUINT_ROOT`). |
+| MAUI NT in the designer | No prebuilt package. The surface host loads the MAUI NT assemblies the **user's project references** (its IceTeaGroup.MAUI-NT package). The designer's own build and tests build MAUI NT from source (a sibling MAUI-NT checkout, `MauiNtRoot` / `MAUINT_ROOT`). |
 | MAUI-NT changes | Allowed: designer hooks (object-created callback with line info, public load-exception handler, `InternalsVisibleTo`, a designer application entry point, Grid track geometry, …), each listed in MAUI-NT's docs/PATCHES.md. |
 | Hosts | Visual Studio and VS Code first, then Rider. |
 | Languages | C# code-behind only (MAUI does not support Visual Basic). |

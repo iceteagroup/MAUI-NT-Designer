@@ -9,13 +9,13 @@
 #   maui-nt-designer-vscode.vsix                                 VS Code (package.json 0.1.0, --pre-release)
 #   maui-nt-designer-rider.zip                                   Rider
 #   maui-nt-designer-visualstudio.vsix                           Visual Studio (manifest 0.1.0.N; built on Windows)
-#   MAUI-NT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg        the extensibility API (its own 1.x version)
+#   IceTeaGroup.MAUI-NT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg        the extensibility API (its own 1.x version)
 # Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
 # only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
 # `gh release create` makes the tag at the run's commit, so a manual run needs no pushed tag.
 # The VS Code extension goes to the Marketplace when its secret exists (the publish job). nuget.org gets the
 # Extensibility package from publish.yml (trusted publishing; its policy accepts that workflow only); no other feed does.
-# MAUI NT is the MAUI-NT package from nuget.org (package mode; .github/actions/setup-designer): the newest version
+# MAUI NT is the IceTeaGroup.MAUI-NT package from nuget.org (package mode; .github/actions/setup-designer): the newest version
 # (not pinned), else the maui-nt-version input or the MAUINT_VERSION repository variable.
 name: Release
 
@@ -30,7 +30,7 @@ on:
         required: false
         default: ''
       maui-nt-version:
-        description: MAUI-NT package version (empty for the newest on nuget.org)
+        description: IceTeaGroup.MAUI-NT package version (empty for the newest on nuget.org)
         required: false
         default: ''
       publish:
@@ -252,7 +252,7 @@ jobs:
         with:
           name: designer-server
           path: ${{ runner.temp }}
-      # The template pack the VSIX bundles (MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT.
+      # The template pack the VSIX bundles (IceTeaGroup.MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT.
       - uses: actions/checkout@v4
         with:
           repository: iceteagroup/MAUI-NT
@@ -305,7 +305,7 @@ jobs:
           mv "release/mauint-designer-rider-$VERSION.zip" release/maui-nt-designer-rider.zip
           mv "release/MauiNT.Designer.VisualStudio-$VERSION.vsix" release/maui-nt-designer-visualstudio.vsix
           ls -l release
-          flags=(--title "MAUI NT Designer $VERSION" --notes "Built against MAUI NT $MAUINT_VERSION (the MAUI-NT package)." --generate-notes --latest)
+          flags=(--title "MAUI NT Designer $VERSION" --notes "Built against MAUI NT $MAUINT_VERSION (the IceTeaGroup.MAUI-NT package)." --generate-notes --latest)
           # A pushed tag is released as it is; otherwise gh creates the tag v<version> at this run's commit.
           if [ "$GITHUB_REF_TYPE" = tag ]; then flags+=(--verify-tag); else flags+=(--target "$GITHUB_SHA"); fi
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" "${flags[@]}"

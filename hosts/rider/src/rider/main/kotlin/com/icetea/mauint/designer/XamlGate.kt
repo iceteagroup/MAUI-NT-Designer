@@ -17,7 +17,7 @@ object XamlGate {
     /** MAUI's global XAML namespace (a root element in it, or with no default namespace at all: MAUI's implicit xmlns). */
     const val MAUI_GLOBAL_NAMESPACE = "http://schemas.microsoft.com/dotnet/maui/global"
     private val propsUseMauiNt = Regex(
-        "<UseMauiNt(?:\\s[^>]*)?>\\s*true\\s*</UseMauiNt>|<Import\\s[^>]*MauiNt[^>]*>|Include\\s*=\\s*[\"'](MauiNt|MAUI-NT)|Sdk\\s*=\\s*[\"']MAUI-NT",
+        "<UseMauiNt(?:\\s[^>]*)?>\\s*true\\s*</UseMauiNt>|<Import\\s[^>]*MauiNt[^>]*>|Include\\s*=\\s*[\"'](MauiNt|(IceTeaGroup\\.)?MAUI-NT)|Sdk\\s*=\\s*[\"'](IceTeaGroup\\.)?MAUI-NT",
         RegexOption.IGNORE_CASE)
     private val objFolder = Regex("<(MSBuildProjectExtensionsPath|BaseIntermediateOutputPath)(?:\\s[^>]*)?>([^<]*)</\\1>", RegexOption.IGNORE_CASE)
     private val comments = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
@@ -26,14 +26,14 @@ object XamlGate {
 
     /**
      * Whether a project uses MAUI NT, from its project file's text and its restore's assets (or null): it does not set
-     * UseWPF, and it names MAUI NT outside comments (the MAUI-NT SDK or package, the MauiNt packages, MAUI NT's props,
+     * UseWPF, and it names MAUI NT outside comments (the IceTeaGroup.MAUI-NT SDK or package, or MAUI-NT, its id before, the MauiNt packages, MAUI NT's props,
      * UseMauiNt), or its restore does.
      */
     fun designable(projectText: String, assets: String? = null): Boolean {
         val text = comments.replace(projectText, "")
         if (Regex("<UseWPF>\\s*true\\s*</UseWPF>", RegexOption.IGNORE_CASE).containsMatchIn(text)) return false
         return Regex("MauiNt|MAUI-NT", RegexOption.IGNORE_CASE).containsMatchIn(text) ||
-            (assets != null && Regex("\"(MauiNt|MAUI-NT)", RegexOption.IGNORE_CASE).containsMatchIn(assets))
+            (assets != null && Regex("\"(MauiNt|(IceTeaGroup\\.)?MAUI-NT)", RegexOption.IGNORE_CASE).containsMatchIn(assets))
     }
 
     /**

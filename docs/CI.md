@@ -3,7 +3,8 @@
 Two GitHub Actions workflows build the designer: `.github/workflows/ci.yml` and `.github/workflows/release.yml`,
 which releases a version once (below). Neither runs on a push to a branch or on a pull request: start them by hand
 (Actions > Run workflow); `release.yml` also runs on a pushed `v*` tag. Both
-build in package mode: MAUI NT is the `MAUI-NT` package from nuget.org.
+build in package mode: MAUI NT is the `IceTeaGroup.MAUI-NT` package from nuget.org (formerly `MAUI-NT`: the NT packages are published under the
+IceTeaGroup.* prefix on nuget.org).
 
 ## MAUI NT from nuget.org
 
@@ -12,11 +13,11 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 | Mode | When | MAUI NT |
 | --- | --- | --- |
 | `source` | locally, when a MAUI-NT checkout is at `MauiNtRoot` (`MAUINT_ROOT`, by default `../MAUI-NT`) | MAUI-NT's projects, built from source (MAUI-NT's designer hooks, its docs/PATCHES.md, are developed this way) |
-| `package` | CI and releases, and anywhere without a MAUI-NT checkout | the `MAUI-NT` NuGet package at `MauiNtVersion`, as an application references it (MAUI-NT's docs/PACKAGING.md) |
+| `package` | CI and releases, and anywhere without a MAUI-NT checkout | the `IceTeaGroup.MAUI-NT` NuGet package at `MauiNtVersion`, as an application references it (MAUI-NT's docs/PACKAGING.md) |
 
 `-p:MauiNtSource=package` or the environment variable `MAUINT_SOURCE=package` picks package mode beside a checkout
 (the variable also reaches the builds the tests start); `MAUINT_VERSION` overrides the version. The samples reference
-`MAUI-NT` with `<PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />`; in source mode
+`IceTeaGroup.MAUI-NT` with `<PackageReference Include="IceTeaGroup.MAUI-NT" Version="$(MauiNtVersion)" />`; in source mode
 `samples/MauiNt.Source.targets` swaps that for MAUI-NT's in-tree references. The designer's own projects
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
@@ -24,21 +25,21 @@ MAUI-NT's workflow `publish.yml` pushes the package to nuget.org when run by han
 "nuget.org" checked (`1.0.0-preview.1`, `1.0.0-preview.2`, ...); its other runs push nothing and leave the package as
 the run's artifact. There is no private feed: `nuget.config` has nuget.org only, and no credentials or
 `packages` permissions are needed. Before building, `.github/actions/setup-designer` reads MAUI-NT's versions from
-nuget.org (`https://api.nuget.org/v3-flatcontainer/maui-nt/index.json`); when nuget.org has no MAUI-NT yet the job
-stops with "No MAUI-NT package on nuget.org". A package pushed a moment ago can take a few minutes to appear.
+nuget.org (`https://api.nuget.org/v3-flatcontainer/iceteagroup.maui-nt/index.json`); when nuget.org has no IceTeaGroup.MAUI-NT yet the job
+stops with "No IceTeaGroup.MAUI-NT package on nuget.org". A package pushed a moment ago can take a few minutes to appear.
 
 To build in package mode locally: `MAUINT_SOURCE=package dotnet build MauiNT.Designer.slnx -c Release`.
 
 To try a locally packed MAUI-NT (MAUI-NT's `eng/NT/sdk/pack-sdk.sh --version 0.0.0-local.1 --no-android`), add the
-folder as a source mapped to `MAUI-NT` in `nuget.config` (`<add key="local" value="<MAUI-NT>/artifacts/packages/NT" />`
-and `<packageSource key="local"><package pattern="MAUI-NT" /></packageSource>`), build with
+folder as a source mapped to `IceTeaGroup.MAUI-NT` in `nuget.config` (`<add key="local" value="<MAUI-NT>/artifacts/packages/NT" />`
+and `<packageSource key="local"><package pattern="IceTeaGroup.MAUI-NT" /></packageSource>`), build with
 `MAUINT_SOURCE=package MAUINT_VERSION=0.0.0-local.1`, and restore `nuget.config` afterwards. NuGet keeps a package
-version once restored (`~/.nuget/packages/maui-nt/<version>`): repack with a new version, or delete that folder, to
+version once restored (`~/.nuget/packages/iceteagroup.maui-nt/<version>`): repack with a new version, or delete that folder, to
 restore a changed package.
 
 ### The MAUI NT version: the newest, not pinned
 
-`MauiNtVersion` is not pinned: `eng/MauiNt.props` sets it to `*-*`, the newest MAUI-NT on nuget.org with
+`MauiNtVersion` is not pinned: `eng/MauiNt.props` sets it to `*-*`, the newest IceTeaGroup.MAUI-NT on nuget.org with
 prereleases (MAUI-NT publishes `1.0.0-preview.N`), as WinForms-NT-Designer does for WinForms NT.
 `Directory.Packages.props` (with `CentralPackageFloatingVersionsEnabled`) and the samples use it. The setup action
 resolves the version a job builds with, and the run's summary shows it:
@@ -79,7 +80,7 @@ optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 | --- | --- | --- |
 | .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `1.0.0-preview.1`, AssemblyVersion and FileVersion `1.0.0.0` | |
 | Server zips | `mauint-designer-server-1.0.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
-| NuGet `MAUI-NT.Designer.Extensibility` | `1.0.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.0.0.0` |
+| NuGet `IceTeaGroup.MAUI-NT.Designer.Extensibility` | `1.0.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.0.0.0` |
 | VS Code | package.json `1.0.0`, packaged with `vsce --pre-release`, file `mauint-designer-1.0.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
 | Visual Studio | manifest `1.0.0.1`, file `MauiNT.Designer.VisualStudio-1.0.0-preview.1.vsix`; Help > About shows `1.0.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`1.0.0` is `1.0.0.1000`), so every later build has a higher version |
 | Rider | plugin.xml and Gradle `1.0.0-preview.1`, file `mauint-designer-rider-1.0.0-preview.1.zip` | the IntelliJ Platform Gradle plugin and the JetBrains Marketplace take any version text; `-PPluginVersion` still overrides it |
@@ -110,7 +111,7 @@ own, so the release's tag does not run the workflow again.
 | `vscode` | ubuntu-24.04 | `eng/package-hosts.sh … vscode` with the published server bundled |
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |
-| `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, the IDE extensions as `maui-nt-designer-visualstudio.vsix`, `-vscode.vsix`, `-rider.zip`, its notes naming the MAUI-NT package version; made the latest release (`contents: write`) |
+| `release` | ubuntu-24.04 | a GitHub Release `v<version>` with every package attached, the IDE extensions as `maui-nt-designer-visualstudio.vsix`, `-vscode.vsix`, `-rider.zip`, its notes naming the IceTeaGroup.MAUI-NT package version; made the latest release (`contents: write`) |
 | `publish` | ubuntu-24.04 | only with the `publish` input: `vsce publish` when `VSCE_PAT` exists. nuget.org gets the package from `publish.yml` (below). JetBrains Marketplace and the Visual Studio Marketplace uploads are by hand |
 
 The same steps run locally (Linux builds everything but the Visual Studio VSIX; MAUI NT in the mode of
@@ -126,10 +127,10 @@ MAUINT_SERVER_PUBLISH=/tmp/designer-server eng/package-hosts.sh /tmp/release vsc
 
 ## nuget.org (`publish.yml`)
 
-`MAUI-NT.Designer.Extensibility` goes to nuget.org from `publish.yml` only, run by hand (Actions > Publish > Run
+`IceTeaGroup.MAUI-NT.Designer.Extensibility` goes to nuget.org from `publish.yml` only, run by hand (Actions > Publish > Run
 workflow), with trusted publishing: no API key; the NuGet/login action trades the run's OIDC token for a short-lived
 key. nuget.org's trusted publishing policy for this repository names the workflow file `publish.yml` and the
 environment `nuget`; the repository variable `NUGET_USER` is the nuget.org account that owns the policy. Its inputs:
 `version-suffix` (empty for the `VERSION` file's suffix, as the release has; `none` for a release version) and
 `pack-only` (upload the package as an artifact, push nothing). The WinForms NT and WPF NT designers publish
-`WinForms-NT.Designer.Extensibility` and `WPF-NT.Designer.Extensibility` with a `publish.yml` of the same shape.
+`IceTeaGroup.WinForms-NT.Designer.Extensibility` and `IceTeaGroup.WPF-NT.Designer.Extensibility` with a `publish.yml` of the same shape.

@@ -53,7 +53,7 @@ Open in MAUI NT Designer (Solution Explorer, M7) is offered only for MAUI XAML o
 
 ### Templates
 
-The VSIX bundles the template pack MAUI-NT.Templates (`ProjectTemplates\`) with `Templates.pkgdef`, which registers that folder
+The VSIX bundles the template pack IceTeaGroup.MAUI-NT.Templates (`ProjectTemplates\`) with `Templates.pkgdef`, which registers that folder
 with Visual Studio's template engine: File > New > Project lists the MAUI NT app, class library and UI tests; Add > New Item lists content page and view (XAML or markup), resource dictionary, theme and PDF viewer page, without `dotnet new install`.
 The templates are those of `dotnet new` (MAUI-NT's `templates/README.md`), with the app's options (theme, MCP, UI,
 Android, iOS, browser) in the New Project dialog. Before building the VSIX, get the pack:

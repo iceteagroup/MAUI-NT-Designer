@@ -15,7 +15,7 @@ Code copied from another project must be listed here before it is merged.
 
 | Package | Origin | License | Used in |
 | --- | --- | --- | --- |
-| MAUI-NT (built from source, or the MAUI-NT package) | iceteagroup/MAUI-NT: dotnet/maui without native platform code, drawn with System.Drawing.Managed | MIT | `src/` projects with `UsesMauiNt`, tests |
+| MAUI-NT (built from source, or the IceTeaGroup.MAUI-NT package) | iceteagroup/MAUI-NT: dotnet/maui without native platform code, drawn with System.Drawing.Managed | MIT | `src/` projects with `UsesMauiNt`, tests |
 | xunit, xunit.runner.visualstudio | xunit/xunit | Apache-2.0 | tests |
 | Microsoft.NET.Test.Sdk | microsoft/vstest | MIT | tests |
 | Microsoft.AspNetCore.App (shared framework) | dotnet/aspnetcore | MIT | `MauiNT.Designer.Server` (Kestrel) |

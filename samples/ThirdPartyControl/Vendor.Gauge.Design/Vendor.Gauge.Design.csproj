@@ -19,6 +19,6 @@
     <EmbeddedResource Include="Gauge.Icon.svg" LogicalName="Vendor.Gauge.Icon.svg" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MAUI-NT" Version="$(MauiNtVersion)" />
+    <PackageReference Include="IceTeaGroup.MAUI-NT" Version="$(MauiNtVersion)" />
   </ItemGroup>
 </Project>

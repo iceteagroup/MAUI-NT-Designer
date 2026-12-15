@@ -21,6 +21,10 @@ class XamlGateTest {
         assertTrue(XamlGate.designable("<Project><PropertyGroup><UseMauiNt>true</UseMauiNt></PropertyGroup></Project>"))
         assertTrue(XamlGate.designable("<Project><Import Project=\"\$(MauiNtRoot)/samples/MauiNt.Sample.props\" /></Project>"))
         assertTrue(XamlGate.designable("<Project Sdk=\"Microsoft.NET.Sdk\"></Project>", "{\"libraries\":{\"MAUI-NT/0.1.0\":{}}}"))
+        // The package id since the IceTeaGroup.* prefix (the old MAUI-NT above is still recognized).
+        assertTrue(XamlGate.designable("<Project Sdk=\"IceTeaGroup.MAUI-NT/1.0.0-preview.1\"></Project>"))
+        assertTrue(XamlGate.designable("<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"IceTeaGroup.MAUI-NT\" Version=\"1.0.0\" /></ItemGroup></Project>"))
+        assertTrue(XamlGate.designable("<Project Sdk=\"Microsoft.NET.Sdk\"></Project>", "{\"libraries\":{\"IceTeaGroup.MAUI-NT/1.0.0\":{}}}"))
     }
 
     @Test

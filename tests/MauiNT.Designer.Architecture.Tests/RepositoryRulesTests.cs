@@ -103,7 +103,7 @@ public sealed partial class RepositoryRulesTests
     [GeneratedRegex(@"<UseWPF>\s*true|<UseWindowsForms>\s*true|Microsoft\.WindowsDesktop\.App|net\d+\.\d+-windows", RegexOptions.IgnoreCase)]
     private static partial Regex WindowsDesktopPattern();
 
-    [GeneratedRegex(@"<UsesMauiNt>\s*true|MauiNt\.csproj|Include=""MAUI-NT""|<UseMaui>\s*true|Microsoft\.Maui", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<UsesMauiNt>\s*true|MauiNt\.csproj|Include=""(IceTeaGroup\.)?MAUI-NT""|<UseMaui>\s*true|Microsoft\.Maui", RegexOptions.IgnoreCase)]
     private static partial Regex MauiReferencePattern();
 
     [GeneratedRegex(@"^\s*(global\s+)?using\s+(static\s+)?Microsoft\.Maui\b", RegexOptions.Multiline)]

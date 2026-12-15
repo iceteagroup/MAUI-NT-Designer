@@ -1,12 +1,12 @@
 # Copyright (c) Ice Tea Group LLC.
 # Licensed under the MIT license.
 #
-# Publish: packs the designer's extensibility API, the NuGet package MAUI-NT.Designer.Extensibility
+# Publish: packs the designer's extensibility API, the NuGet package IceTeaGroup.MAUI-NT.Designer.Extensibility
 # (docs/EXTENSIBILITY.md, docs/CI.md), and pushes it to nuget.org with trusted publishing: no API key, the NuGet/login action
 # trades the run's OIDC token for a short-lived key. nuget.org's trusted publishing policy for this repository names
 # this workflow file (publish.yml) and the environment "nuget"; the repository variable NUGET_USER is the nuget.org
 # account that owns the policy. The WinForms NT and WPF NT designers publish their packages
-# (WinForms-NT.Designer.Extensibility, WPF-NT.Designer.Extensibility) with a publish.yml of the same shape. release.yml
+# (IceTeaGroup.WinForms-NT.Designer.Extensibility, IceTeaGroup.WPF-NT.Designer.Extensibility) with a publish.yml of the same shape. release.yml
 # still attaches the package to the GitHub Release.
 #
 # Runs only by hand (Actions > Publish > Run workflow); nothing starts it on a push. "Pack only" builds and uploads the
@@ -51,10 +51,10 @@ jobs:
         with:
           path: designer
 
-      # .NET and MAUI NT (the MAUI-NT package from nuget.org, the newest version).
+      # .NET and MAUI NT (the IceTeaGroup.MAUI-NT package from nuget.org, the newest version).
       - uses: ./designer/.github/actions/setup-designer
 
-      - name: Pack MAUI-NT.Designer.Extensibility
+      - name: Pack IceTeaGroup.MAUI-NT.Designer.Extensibility
         env:
           VERSION_SUFFIX: ${{ inputs.version-suffix }}
         run: |

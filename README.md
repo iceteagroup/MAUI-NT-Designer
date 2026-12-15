@@ -30,10 +30,10 @@ Show XAML Source opens the XAML in an editor beside the designer:
 
 ![XAML source beside the designer](docs/images/vscode/04-vscode-side-by-side.png)
 
-## Extending the designer: the MAUI-NT.Designer.Extensibility package
+## Extending the designer: the IceTeaGroup.MAUI-NT.Designer.Extensibility package
 
 Control vendors give their controls metadata, adorners, context menus, initializers, smart tag actions and property
-editors with the NuGet package `MAUI-NT.Designer.Extensibility`, built from
+editors with the NuGet package `IceTeaGroup.MAUI-NT.Designer.Extensibility`, built from
 [src/MauiNT.Designer.Extensibility](src/MauiNT.Designer.Extensibility). The designers go in a separate design assembly (`<Name>.Design.dll`) that
 applications never ship.
 
@@ -52,7 +52,7 @@ dotnet test  MauiNT.Designer.slnx -c Release
 
 MAUI NT is built from source when there is a MAUI-NT checkout in `MauiNtRoot` (or `MAUINT_ROOT`), by default
 `../MAUI-NT`: projects that set `UsesMauiNt=true` reference its projects. Without one (or with `MAUINT_SOURCE=package`)
-they reference the `MAUI-NT` package from nuget.org at its newest version (`*-*`, not pinned: `eng/MauiNt.props`), as CI does
+they reference the `IceTeaGroup.MAUI-NT` package from nuget.org at its newest version (`*-*`, not pinned: `eng/MauiNt.props`), as CI does
 (docs/CI.md). At design time the surface host loads the MAUI NT the user's project references.
 
 global.json repeats MAUI-NT's `msbuild-sdks` (Arcade): MSBuild resolves those SDKs from the solution's

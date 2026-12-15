@@ -8,7 +8,7 @@ MAUI NT `*.xaml` files, and **MAUI NT Properties**, **MAUI NT Outline** and **MA
 The tab, and the designer icons of a view and its code-behind, are offered only for MAUI XAML (the root element in
 `http://schemas.microsoft.com/dotnet/2021/maui`) of a MAUI NT project, or of no project (`XamlGate`, as
 hosts/common/MauiNtProjects.cs and the VS Code extension decide). A MAUI NT project names MAUI NT outside comments in
-its project file (the `MAUI-NT` SDK or package, the MauiNt packages, `UseMauiNt`, MAUI NT's props) or its
+its project file (the `IceTeaGroup.MAUI-NT` SDK or package, or `MAUI-NT` before the IceTeaGroup.* prefix, the MauiNt packages, `UseMauiNt`, MAUI NT's props) or its
 `obj/project.assets.json`, and is not `UseWPF`. WPF and WinUI XAML, and the views of stock MAUI projects, keep their
 own designers (the WPF NT designer's plugin can be installed beside this one).
 

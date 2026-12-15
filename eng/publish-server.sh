@@ -7,7 +7,7 @@
 # <output-folder>/net10.0 and <output-folder>/net11.0. The IDE packages bundle the folder as server/ (hosts/vscode,
 # hosts/rider, hosts/visualstudio) and start the server of the project's framework (hosts/common/MauiNtProjects.cs,
 # hosts/vscode/src/projects.ts). MAUI NT comes from where the designer's own build takes it
-# (eng/MauiNt.props): the MAUI-NT checkout (MAUINT_ROOT, by default ../MAUI-NT), else the MAUI-NT package.
+# (eng/MauiNt.props): the MAUI-NT checkout (MAUINT_ROOT, by default ../MAUI-NT), else the IceTeaGroup.MAUI-NT package.
 # Usage: eng/publish-server.sh <output-folder> [framework...]   (default: net10.0 net11.0)
 set -euo pipefail
 out="${1:?usage: eng/publish-server.sh <output-folder> [framework...]}"

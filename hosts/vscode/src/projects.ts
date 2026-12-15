@@ -25,16 +25,16 @@ const comments = /<!--[\s\S]*?-->/g;
 
 /**
  * Whether a project uses MAUI NT, from its project file's text and its restore's assets (`obj/project.assets.json`):
- * it does not set UseWPF, and it names MAUI NT outside comments (the MAUI-NT SDK or package, the MauiNt packages,
+ * it does not set UseWPF, and it names MAUI NT outside comments (the IceTeaGroup.MAUI-NT SDK or package, or MAUI-NT, its id before, the MauiNt packages,
  * MAUI NT's projects or props by path, UseMauiNt), or its restore does.
  */
 export function isMauiNtProjectText(project: string, assets?: string): boolean {
   const text = project.replace(comments, '');
   if (/<UseWPF>\s*true\s*<\/UseWPF>/i.test(text)) return false;
-  return /MauiNt|MAUI-NT/i.test(text) || (assets !== undefined && /"(MauiNt|MAUI-NT)/i.test(assets));
+  return /MauiNt|MAUI-NT/i.test(text) || (assets !== undefined && /"(MauiNt|(IceTeaGroup\.)?MAUI-NT)/i.test(assets));
 }
 
-const propsUseMauiNt = /<UseMauiNt(?:\s[^>]*)?>\s*true\s*<\/UseMauiNt>|<Import\s[^>]*MauiNt[^>]*>|Include\s*=\s*["'](MauiNt|MAUI-NT)|Sdk\s*=\s*["']MAUI-NT/i;
+const propsUseMauiNt = /<UseMauiNt(?:\s[^>]*)?>\s*true\s*<\/UseMauiNt>|<Import\s[^>]*MauiNt[^>]*>|Include\s*=\s*["'](MauiNt|(IceTeaGroup\.)?MAUI-NT)|Sdk\s*=\s*["'](IceTeaGroup\.)?MAUI-NT/i;
 const frameworkElement = /<TargetFrameworks?(?:\s[^>]*)?>([^<]*)<\/TargetFrameworks?>/i;
 
 const readOrEmpty = (file: string): string => {
@@ -197,7 +197,7 @@ export function targetFrameworks(project: string): string[] {
       if (f && !f.includes('$')) frameworks.add(f);
     }
   }
-  if (frameworks.size === 0 && /Sdk\s*=\s*["']MAUI-NT/i.test(text)) frameworks.add('net11.0');
+  if (frameworks.size === 0 && /Sdk\s*=\s*["'](IceTeaGroup\.)?MAUI-NT/i.test(text)) frameworks.add('net11.0');
   return [...frameworks];
 }
 

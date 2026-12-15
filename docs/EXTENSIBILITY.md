@@ -9,8 +9,8 @@ The API has the shape of the WPF NT designer's (`WpfNT.Designer.Extensibility`),
 `FrameworkElement`, `VisualElement` for `UIElement`, `Microsoft.Maui.Graphics.Point`, `Size` and `Rect`,
 `Microsoft.Maui.Thickness`, and `ModelService.MauiQualifier` for `WpfQualifier`.
 
-The three NT designers ship their APIs as NuGet packages named alike: `WinForms-NT.Designer.Extensibility`,
-`WPF-NT.Designer.Extensibility` and `MAUI-NT.Designer.Extensibility`.
+The three NT designers ship their APIs as NuGet packages named alike: `IceTeaGroup.WinForms-NT.Designer.Extensibility`,
+`IceTeaGroup.WPF-NT.Designer.Extensibility` and `IceTeaGroup.MAUI-NT.Designer.Extensibility`.
 
 ## Version
 
@@ -31,7 +31,7 @@ name.
   `PublicAPI.Shipped.txt`); it never removes or changes a shipped one. That would be version 2.
 
 Reference the API without copying it: the designer loads its own copy, and a design assembly's copy is never used.
-Each release attaches it as the NuGet package `MAUI-NT.Designer.Extensibility` (its 1.x version, with the designer's
+Each release attaches it as the NuGet package `IceTeaGroup.MAUI-NT.Designer.Extensibility` (its 1.x version, with the designer's
 prerelease suffix, e.g. `1.0.0-preview.1`; docs/CI.md), and `publish.yml` pushes it to nuget.org. The package has no
 dependencies: the design assembly gets MAUI NT from its control's MAUI-NT reference.
 

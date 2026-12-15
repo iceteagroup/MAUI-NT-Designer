@@ -37,12 +37,12 @@ public static class MauiNtProjects
     private static readonly Regex NetFramework = new(@"^net(\d+)\.(\d+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ObjFolder = new(@"<(MSBuildProjectExtensionsPath|BaseIntermediateOutputPath)(?:\s[^>]*)?>([^<]*)</\1>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex AssetsFramework = new(@"""(net\d+\.\d+)(?:-[\w.]+)?(?:/[\w.-]+)?""\s*:\s*\{", RegexOptions.CultureInvariant);
-    private static readonly Regex PropsUseMauiNt = new(@"<UseMauiNt(?:\s[^>]*)?>\s*true\s*</UseMauiNt>|<Import\s[^>]*MauiNt[^>]*>|Include\s*=\s*[""'](MauiNt|MAUI-NT)|Sdk\s*=\s*[""']MAUI-NT", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex PropsUseMauiNt = new(@"<UseMauiNt(?:\s[^>]*)?>\s*true\s*</UseMauiNt>|<Import\s[^>]*MauiNt[^>]*>|Include\s*=\s*[""'](MauiNt|(IceTeaGroup\.)?MAUI-NT)|Sdk\s*=\s*[""'](IceTeaGroup\.)?MAUI-NT", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly ConcurrentDictionary<(string Dotnet, int Major), bool> Runtimes = new();
 
     /// <summary>
     /// Whether a project uses MAUI NT, from its project file's text and its restore's assets (<c>obj/project.assets.json</c>,
-    /// or null): it does not set UseWPF, and it names MAUI NT outside comments (the <c>MAUI-NT</c> SDK or package, the
+    /// or null): it does not set UseWPF, and it names MAUI NT outside comments (the <c>IceTeaGroup.MAUI-NT</c> SDK or package, or <c>MAUI-NT</c>, its id before, the
     /// <c>MauiNt</c> packages, MAUI NT's projects or props by path, <c>UseMauiNt</c>), or its restore does.
     /// </summary>
     public static bool IsMauiNtProjectText(string project, string? assets)
@@ -51,7 +51,8 @@ public static class MauiNtProjects
         return !Regex.IsMatch(text, @"<UseWPF>\s*true\s*</UseWPF>", RegexOptions.IgnoreCase)
             && (Regex.IsMatch(text, @"MauiNt|MAUI-NT", RegexOptions.IgnoreCase)
                 || (assets?.IndexOf("\"MauiNt", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0
-                || (assets?.IndexOf("\"MAUI-NT", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0);
+                || (assets?.IndexOf("\"MAUI-NT", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0
+                || (assets?.IndexOf("\"IceTeaGroup.MAUI-NT", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0);
     }
 
     /// <summary>
@@ -276,7 +277,7 @@ public static class MauiNtProjects
             .Where(f => f.Length > 0 && f.IndexOf('$') < 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        if (frameworks.Count == 0 && Regex.IsMatch(text, @"Sdk\s*=\s*[""']MAUI-NT", RegexOptions.IgnoreCase))
+        if (frameworks.Count == 0 && Regex.IsMatch(text, @"Sdk\s*=\s*[""'](IceTeaGroup\.)?MAUI-NT", RegexOptions.IgnoreCase))
         {
             frameworks.Add("net11.0");
         }

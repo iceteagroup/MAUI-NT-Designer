@@ -85,13 +85,13 @@
   </Target>
 
   <!--
-    The template pack MAUI-NT.Templates (the dotnet new templates), bundled as ProjectTemplates\ with Templates.pkgdef, which
+    The template pack IceTeaGroup.MAUI-NT.Templates (the dotnet new templates), bundled as ProjectTemplates\ with Templates.pkgdef, which
     points Visual Studio's template engine at that folder: New Project and Add New Item then list the MAUI NT templates
     without dotnet new install. hosts/visualstudio/fetch-templates.py puts the pack in hosts/visualstudio/templates
     (MAUINT_TEMPLATES names another folder). Without a pack, Templates.pkgdef registers nothing (the manifest lists it either way).
   -->
   <PropertyGroup>
-    <TemplatePackId>MAUI-NT.Templates</TemplatePackId>
+    <TemplatePackId>IceTeaGroup.MAUI-NT.Templates</TemplatePackId>
     <TemplatePackFolder Condition="'$(MAUINT_TEMPLATES)' != ''">$(MAUINT_TEMPLATES)</TemplatePackFolder>
     <TemplatePackFolder Condition="'$(TemplatePackFolder)' == ''">$(MSBuildProjectDirectory)\..\templates</TemplatePackFolder>
   </PropertyGroup>
