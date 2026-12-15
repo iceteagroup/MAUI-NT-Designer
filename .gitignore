@@ -10,3 +10,4 @@ TestResults/
 *.nupkg
 # The VS Code test workspace's settings (mauiNT.designer.mcp) are part of the test.
 !hosts/vscode/test/fixture/.vscode/
+hosts/visualstudio/templates/

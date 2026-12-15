@@ -254,7 +254,17 @@ jobs:
         with:
           name: designer-server
           path: ${{ runner.temp }}
+      # The template pack the VSIX bundles (MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT.
+      - uses: actions/checkout@v4
+        with:
+          repository: iceteagroup/MAUI-NT
+          path: maui-nt
+          sparse-checkout: templates
+      - name: Get the template pack
+        run: python hosts/visualstudio/fetch-templates.py --pack-from ../maui-nt
       - name: Package
+        env:
+          RequireTemplatePack: 'true'
         run: |
           # Git Bash: tar and the script take Unix paths; MSBuild takes the server's folder as a Windows path.
           temp="$(cygpath -u "$RUNNER_TEMP")"

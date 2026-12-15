@@ -51,6 +51,21 @@ the VSSDK's VSCT and CreatePkgDef are .NET Framework programs. The WPF-NT Design
 Open in MAUI NT Designer (Solution Explorer, M7) is offered only for MAUI XAML of a MAUI NT project (or of none;
 `XamlFiles.IsDesignable`), so WPF and stock MAUI views keep their designers.
 
+### Templates
+
+The VSIX bundles the template pack MAUI-NT.Templates (`ProjectTemplates\`) with `Templates.pkgdef`, which registers that folder
+with Visual Studio's template engine: File > New > Project lists the MAUI NT app, class library and UI tests; Add > New Item lists content page and view (XAML or markup), resource dictionary, theme and PDF viewer page, without `dotnet new install`.
+The templates are those of `dotnet new` (MAUI-NT's `templates/README.md`), with the app's options (theme, MCP, UI,
+Android, iOS, browser) in the New Project dialog. Before building the VSIX, get the pack:
+
+```bash
+python hosts/visualstudio/fetch-templates.py                         # the newest on nuget.org
+python hosts/visualstudio/fetch-templates.py --pack-from ../MAUI-NT     # or packed from a MAUI-NT checkout
+```
+
+It goes to `hosts/visualstudio/templates` (`MAUINT_TEMPLATES` names another folder). Without a pack the build warns and the VSIX
+has no templates; `RequireTemplatePack=true` (CI) makes that an error.
+
 ## Testing (Windows)
 
 Open a `.xaml` file with **Tools > Open in MAUI NT Designer** (or **Open in MAUI NT Designer** on the file in Solution

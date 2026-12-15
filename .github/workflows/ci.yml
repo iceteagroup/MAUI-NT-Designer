@@ -265,14 +265,36 @@ jobs:
           # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
           dotnet build samples/MauiNtApp -c Release -nologo -v:q
 
+      # The template pack the VSIX bundles (MAUI-NT.Templates): the newest on nuget.org, else packed from MAUI-NT's
+      # templates folder.
+      - name: Check out MAUI-NT's templates
+        uses: actions/checkout@v4
+        with:
+          repository: iceteagroup/MAUI-NT
+          path: maui-nt
+          sparse-checkout: templates
+
       - name: Build the Visual Studio extension (VSIX)
         shell: pwsh
         run: |
+          python hosts/visualstudio/fetch-templates.py --pack-from ../maui-nt
+          if ($LASTEXITCODE -ne 0) { throw "No template pack." }
           msbuild hosts/visualstudio/MauiNT.Designer.VisualStudio/MauiNT.Designer.VisualStudio.csproj -restore `
-            -p:Configuration=Release -p:DeployExtension=false -v:minimal -nologo
+            -p:Configuration=Release -p:DeployExtension=false -p:RequireTemplatePack=true -v:minimal -nologo
+          if ($LASTEXITCODE -ne 0) { throw "The VSIX did not build." }
           $vsix = Get-ChildItem hosts/visualstudio/MauiNT.Designer.VisualStudio/bin/Release -Recurse -Filter *.vsix | Select-Object -First 1
           if (-not $vsix) { throw "No .vsix was built." }
           Write-Host "Built $($vsix.FullName) ($($vsix.Length) bytes)"
+          # The template pack, and Templates.pkgdef registering its folder with the template engine under its version.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($vsix.FullName)
+          $pack = $zip.Entries.FullName | Where-Object { $_ -match '^ProjectTemplates/MAUI-NT\.Templates\.(.+)\.nupkg$' } | Select-Object -First 1
+          if (-not $pack) { $zip.Dispose(); throw "The template pack (ProjectTemplates/MAUI-NT.Templates.*.nupkg) is missing from $($vsix.Name)." }
+          $version = [regex]::Match($pack, '^ProjectTemplates/MAUI-NT\.Templates\.(.+)\.nupkg$').Groups[1].Value
+          $entry = $zip.Entries | Where-Object { $_.FullName -eq 'Templates.pkgdef' }
+          if (-not $entry) { $zip.Dispose(); throw "Templates.pkgdef is missing from $($vsix.Name)." }
+          $reader = New-Object System.IO.StreamReader($entry.Open()); $templates = $reader.ReadToEnd(); $reader.Dispose(); $zip.Dispose()
+          if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register MAUI-NT.Templates $version." }
 
       - name: Test (net10.0 and net11.0)
         run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
