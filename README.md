@@ -52,13 +52,13 @@ dotnet test  MauiNT.Designer.slnx -c Release
 
 MAUI NT is built from source when there is a MAUI-NT checkout in `MauiNtRoot` (or `MAUINT_ROOT`), by default
 `../MAUI-NT`: projects that set `UsesMauiNt=true` reference its projects. Without one (or with `MAUINT_SOURCE=package`)
-they reference the `MAUI-NT` package from GitHub Packages at the version pinned in `eng/MauiNt.props`, as CI does
+they reference the `MAUI-NT` package from nuget.org at the version pinned in `eng/MauiNt.props`, as CI does
 (docs/CI.md). At design time the surface host loads the MAUI NT the user's project references.
 
 global.json repeats MAUI-NT's `msbuild-sdks` (Arcade): MSBuild resolves those SDKs from the solution's
 global.json, so keep the versions in step with MAUI-NT's.
 
-CI and releases (GitHub Actions, MAUI NT from GitHub Packages, the version in `VERSION`, a release per new
+CI and releases (GitHub Actions, MAUI NT from nuget.org, the version in `VERSION`, a release per new
 `VERSION` on `main`): [docs/CI.md](docs/CI.md).
 
 samples/MauiNtApp is a MAUI NT application as the MAUI template makes it (App.xaml merging Resources/Styles),

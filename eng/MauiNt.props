@@ -6,8 +6,8 @@
       MauiNtSource=source   built from source in a MAUI-NT checkout, MauiNtRoot (or the MAUINT_ROOT environment
                             variable), by default the sibling folder ../MAUI-NT: local development and MAUI-NT's
                             designer hooks (MAUI-NT's docs/PATCHES.md).
-      MauiNtSource=package  the MAUI-NT NuGet package at MauiNtVersion, from GitHub Packages (nuget.config, the maui-nt
-                            source): CI, releases and anyone without a MAUI-NT checkout.
+      MauiNtSource=package  the MAUI-NT NuGet package at MauiNtVersion, from nuget.org (nuget.config): CI, releases
+                            and anyone without a MAUI-NT checkout.
 
     The default is source when MauiNtRoot holds a MAUI-NT checkout, else package. MAUINT_SOURCE and MAUINT_VERSION (or
     -p:MauiNtSource / -p:MauiNtVersion) override them; the environment variables reach the builds the tests start too.
@@ -20,9 +20,9 @@
     <MauiNtSource Condition="'$(MauiNtSource)' == '' and Exists('$(MauiNtRoot)/src/NT/MauiNt/MauiNt.csproj')">source</MauiNtSource>
     <MauiNtSource Condition="'$(MauiNtSource)' == ''">package</MauiNtSource>
     <!--
-      The MAUI-NT package version of package mode, pinned here only: one MAUI-NT's publish workflow published
-      (a release, 1.0.0-preview.N, or <MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>). CI may override it (the MAUINT_VERSION repository variable or
-      the workflows' maui-nt-version input; "latest" there is the newest on the feed).
+      The MAUI-NT package version of package mode, pinned here only: a release MAUI-NT's publish workflow pushed to
+      nuget.org (1.0.0-preview.N). CI may override it (the MAUINT_VERSION repository variable or
+      the workflows' maui-nt-version input; "latest" there is the newest on nuget.org).
     -->
     <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">$(MAUINT_VERSION)</MauiNtVersion>
     <MauiNtVersion Condition="'$(MauiNtVersion)' == ''">1.0.0-preview.1</MauiNtVersion>
