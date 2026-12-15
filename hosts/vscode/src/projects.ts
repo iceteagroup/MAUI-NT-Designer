@@ -17,7 +17,7 @@ export const mauiNamespace = 'http://schemas.microsoft.com/dotnet/2021/maui';
 export const mauiGlobalNamespace = 'http://schemas.microsoft.com/dotnet/maui/global';
 
 /** The frameworks the designer is built for, newest first: a package has a server for each (`server/<framework>/`). */
-export const serverFrameworks = ['net11.0', 'net10.0'] as const;
+export const serverFrameworks = ['net10.0'] as const;
 
 export const serverDll = 'MauiNT.Designer.Server.dll';
 
@@ -187,7 +187,7 @@ export function isDesignableFile(file: string): boolean {
 
 /**
  * The project's target frameworks (TargetFramework or TargetFrameworks, outside comments); the MAUI-NT SDK's
- * net11.0 when the project names neither and uses that SDK.
+ * net10.0 when the project names neither and uses that SDK.
  */
 export function targetFrameworks(project: string): string[] {
   const text = project.replace(comments, '');
@@ -197,7 +197,7 @@ export function targetFrameworks(project: string): string[] {
       if (f && !f.includes('$')) frameworks.add(f);
     }
   }
-  if (frameworks.size === 0 && /Sdk\s*=\s*["'](IceTeaGroup\.)?MAUI-NT/i.test(text)) frameworks.add('net11.0');
+  if (frameworks.size === 0 && /Sdk\s*=\s*["'](IceTeaGroup\.)?MAUI-NT/i.test(text)) frameworks.add('net10.0');
   return [...frameworks];
 }
 

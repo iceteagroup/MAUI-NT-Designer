@@ -15,7 +15,6 @@ be installed beside it).
 
 ## Packages
 
-`eng/package-hosts.sh [folder] [vscode|rider|visualstudio…]` publishes the designer server for net10.0 and net11.0
-(`eng/publish-server.sh`: each with its surface host and the web client) and builds the packages with it bundled as
-`server/net10.0` and `server/net11.0`; a host starts the server of the project's framework (the newest it targets;
-the newest installed runtime without a project). The VSIX needs Windows (see visualstudio/README.md).
+`eng/package-hosts.sh [folder] [vscode|rider|visualstudio…]` publishes the designer server for net10.0
+(`eng/publish-server.sh`: with its surface host and the web client) and builds the packages with it bundled as
+`server/net10.0`. The VSIX needs Windows (see visualstudio/README.md).

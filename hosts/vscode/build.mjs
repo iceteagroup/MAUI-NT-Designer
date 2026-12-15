@@ -19,12 +19,12 @@ rmSync(join(here, 'media', 'client'), { recursive: true, force: true });
 cpSync(client, join(here, 'media', 'client'), { recursive: true });
 
 // --with-server: bundle the published server (eng/publish-server.sh, folder in MAUINT_SERVER_PUBLISH: a server for each
-// framework, net10.0/ and net11.0/, each with its surface host and the web client) as server/, where the extension
+// framework, net10.0/, with its surface host and the web client) as server/, where the extension
 // looks for it when no serverPath is configured and starts the one of the project's framework (src/projects.ts).
 rmSync(join(here, 'server'), { recursive: true, force: true });
 if (process.argv.includes('--with-server')) {
   const published = process.env.MAUINT_SERVER_PUBLISH;
-  const frameworks = ['net10.0', 'net11.0'];
+  const frameworks = ['net10.0'];
   const missing = published ? frameworks.filter(f => !existsSync(join(published, f, 'MauiNT.Designer.Server.dll')) || !existsSync(join(published, f, 'surface-host', 'MauiNT.Designer.SurfaceHost.dll'))) : frameworks;
   if (missing.length > 0) {
     console.error(`Set MAUINT_SERVER_PUBLISH to the folder eng/publish-server.sh wrote (no server for ${missing.join(', ')} there).`);

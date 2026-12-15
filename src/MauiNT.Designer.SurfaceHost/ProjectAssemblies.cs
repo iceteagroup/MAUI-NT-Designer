@@ -11,8 +11,9 @@ namespace MauiNT.Designer.SurfaceHost;
 
 /// <summary>
 /// The project's code inside a surface host process (from the WPF-NT Designer's SurfaceHost/ProjectAssemblies): files are
-/// shadow-copied first, so the IDE can rebuild the project while the designer shows it; MAUI and MAUI NT always come from
-/// the designer (the host's own copies), never from the project, so there is one MAUI in the process. The design
+/// shadow-copied first, so the IDE can rebuild the project while the designer shows it. There is one MAUI in the process:
+/// the project's in a published host, which ships none (loaded first, ProjectFramework); the one in the host's folder in
+/// the designer's own build and tests. The design
 /// assemblies of the project's assemblies (<see cref="DesignAssemblyLocator"/>: <c>Name.Design.dll</c> next to
 /// <c>Name.dll</c>, or in a package's <c>design/</c> folder) are copied with them. The server restarts the process on
 /// every rebuild, which is what frees the old code.
@@ -96,6 +97,7 @@ internal sealed class ProjectAssemblies : IDisposable
     {
         Shadowed copied = Shadow(manifest, shadow, HostAssemblyVersions());
         Dictionary<string, string> map = copied.Assemblies;
+        ProjectFramework.HandOver();
 
         AssemblyLoadContext.Default.Resolving += (context, name) =>
             name.Name is { } n && map.TryGetValue(n, out string? path) ? context.LoadFromAssemblyPath(path) : null;
@@ -162,7 +164,7 @@ internal sealed class ProjectAssemblies : IDisposable
             bool assembly = Path.GetExtension(source).Equals(".dll", StringComparison.OrdinalIgnoreCase);
             if (!File.Exists(source) || (assembly && subDirectory.Length == 0 && IsHosts(source)))
             {
-                continue; // MAUI, MAUI NT and the designer's own assemblies: the host's copies.
+                continue; // MAUI, MAUI NT (already loaded) and the designer's own assemblies: the host's.
             }
 
             if (assembly && subDirectory.Length == 0 && source != manifest.TargetPath && hostAssemblies.TryGetValue(name, out Version? hosts) && hosts is not null)
@@ -241,7 +243,7 @@ internal sealed class ProjectAssemblies : IDisposable
         return folder.StartsWith(root, StringComparison.Ordinal) ? folder : shadow;
     }
 
-    // The assemblies the host has (the runtime's and its own folder's), with their versions.
+    // The assemblies the host has (the runtime's, its own folder's and those already loaded), with their versions.
     private static Dictionary<string, Version?> HostAssemblyVersions()
     {
         var versions = new Dictionary<string, Version?>(StringComparer.OrdinalIgnoreCase);
@@ -251,6 +253,12 @@ internal sealed class ProjectAssemblies : IDisposable
         foreach (string path in paths.Concat(Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")))
         {
             versions.TryAdd(Path.GetFileNameWithoutExtension(path), VersionOf(path));
+        }
+
+        // And what is already loaded: the project's MAUI NT in a published host (ProjectFramework).
+        foreach (AssemblyName loaded in ProjectFramework.Loaded.Where(n => n.Name is not null))
+        {
+            versions.TryAdd(loaded.Name!, loaded.Version);
         }
 
         return versions;

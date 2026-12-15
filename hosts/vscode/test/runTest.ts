@@ -10,11 +10,11 @@ import { runTests } from '@vscode/test-electron';
 
 // Runs the extension's tests in a real VS Code (downloaded once into .vscode-test/). On Linux without a display, run
 // under xvfb (`xvfb-run -a npm test`). MAUINT_DESIGNER_SERVER points at the built MauiNT.Designer.Server.dll; without it
-// the tests use the servers bundled in server/ (`npm run package`), which tests the package as shipped.
+// the tests use the server bundled in server/ (`npm run package`), which tests the package as shipped.
 async function main(): Promise<void> {
   const root = resolve(__dirname, '..', '..');
   const server = process.env.MAUINT_DESIGNER_SERVER;
-  if (!server && !['net10.0', 'net11.0'].every(f => existsSync(join(root, 'server', f, 'MauiNT.Designer.Server.dll')))) {
+  if (!server && !['net10.0'].every(f => existsSync(join(root, 'server', f, 'MauiNT.Designer.Server.dll')))) {
     throw new Error('Set MAUINT_DESIGNER_SERVER to the built MauiNT.Designer.Server.dll, or bundle it with npm run package.');
   }
 

@@ -4,7 +4,7 @@
 # Release (docs/CI.md): builds every package of the designer with one version and attaches them to a GitHub Release
 # v<version>, made the latest release (also for a -preview.N or -rc.N version) so that
 # https://github.com/<this repository>/releases/latest/download/<name> serves the IDE extensions under fixed names:
-#   mauint-designer-server-<version>-net10.0.zip, -net11.0.zip   the designer server (framework-dependent, every OS)
+#   mauint-designer-server-<version>-net10.0.zip               the designer server (framework-dependent, every OS)
 #                                                                with its surface host and web client
 #   maui-nt-designer-vscode.vsix                                 VS Code (package.json 0.1.0, --pre-release)
 #   maui-nt-designer-rider.zip                                   Rider
@@ -121,11 +121,11 @@ jobs:
         working-directory: designer/shared
         run: npm ci && npm run -s build
 
-      - name: Publish the server (net10.0, net11.0)
+      - name: Publish the server (net10.0)
         run: |
           eng/publish-server.sh "$RUNNER_TEMP/designer-server"
           mkdir -p "$RUNNER_TEMP/release"
-          for tfm in net10.0 net11.0; do
+          for tfm in net10.0; do
             (cd "$RUNNER_TEMP/designer-server/$tfm" && zip -qr "$RUNNER_TEMP/release/mauint-designer-server-$MAUINT_DESIGNER_VERSION-$tfm.zip" .)
           done
           # The host jobs bundle the folder; a tarball keeps its file modes.

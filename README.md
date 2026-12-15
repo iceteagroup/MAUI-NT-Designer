@@ -66,7 +66,7 @@ referencing the `IceTeaGroup.MAUI-NT` package; in source mode it is built like M
 (samples/ has its own Directory.Build.* and nuget.config for that). Build it once (`dotnet build samples/MauiNtApp`) before the tests; then:
 
 ```bash
-dotnet src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll \
+dotnet src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll \
   --project samples/MauiNtApp/MauiNtApp.csproj --file samples/MauiNtApp/MainPage.xaml
 ```
 
@@ -74,17 +74,19 @@ Documents are designed with their project's App.xaml resources (from the manifes
 nearest project file), loaded into the designer's own application without running the project's App class.
 
 The server and the surface host are two processes: the server starts the host built for its own
-framework from `surface-host/` next to it, or from `MAUINT_DESIGNER_SURFACE_HOST`. Only the host loads MAUI NT.
+framework from `surface-host/` next to it, or from `MAUINT_DESIGNER_SURFACE_HOST`. Only the host loads MAUI NT: the designer ships none, and the
+published host loads the MAUI NT of the project being designed (its copy-local files), so a XAML file outside a MAUI NT
+project is not designed.
 
 ```bash
-dotnet src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll --file sample:basic   # or a .xaml file
-dotnet src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll --file View.xaml --render-out view.png
+dotnet src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll --file sample:basic   # or a .xaml file
+dotnet src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll --file View.xaml --render-out view.png
 ```
 
 End-to-end tests (Playwright, after a Release build):
 
 ```bash
-cd shared && DESIGNER_SERVER=$PWD/../src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll \
+cd shared && DESIGNER_SERVER=$PWD/../src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll \
   npx playwright test web-client/e2e/rendering.spec.ts web-client/e2e/zoom.spec.ts web-client/e2e/standalone.spec.ts --workers=1
 ```
 
@@ -100,7 +102,7 @@ eng/shared-manifest.sh   # after any change under shared/
 Protocol changes: edit src/MauiNT.Designer.Protocol, then
 
 ```bash
-dotnet run --project tools/MauiNT.Designer.ProtocolTsGen -f net11.0 -- shared/protocol-ts/src/protocol.ts
+dotnet run --project tools/MauiNT.Designer.ProtocolTsGen -- shared/protocol-ts/src/protocol.ts
 MAUINT_UPDATE_GOLDEN=1 dotnet test tests/MauiNT.Designer.Protocol.Tests   # rewrite fixtures, review the diff
 ```
 

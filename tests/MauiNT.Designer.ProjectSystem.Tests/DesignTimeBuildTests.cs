@@ -20,7 +20,7 @@ public sealed class DesignTimeBuildTests
         ProjectInfo info = result.Project;
         Assert.Equal("MauiNtApp", info.AssemblyName);
         Assert.Equal("MauiNtApp.dll", Path.GetFileName(info.TargetPath));
-        // The sample targets net10.0 and net11.0: the framework of the running .NET is designed.
+        // The sample targets net10.0, the framework of the running .NET.
         Assert.Equal($"net{Environment.Version.Major}.0", info.TargetFramework);
         Assert.Contains("Debug", info.TargetPath, StringComparison.Ordinal);
 

@@ -81,14 +81,14 @@ describe('MAUI NT projects', () => {
     const all = (): boolean => true;
     const only10 = (m: number): boolean => m === 10;
     const none = (): boolean => false;
-    assert.deepEqual(targetFrameworks('<Project Sdk="MAUI-NT/0.1.0"></Project>'), ['net11.0']);
-    assert.deepEqual(targetFrameworks('<Project Sdk="IceTeaGroup.MAUI-NT/1.0.0"></Project>'), ['net11.0']);
-    assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', all), 'net11.0');
+    assert.deepEqual(targetFrameworks('<Project Sdk="MAUI-NT/0.1.0"></Project>'), ['net10.0']);
+    assert.deepEqual(targetFrameworks('<Project Sdk="IceTeaGroup.MAUI-NT/1.0.0"></Project>'), ['net10.0']);
+    assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', all), 'net10.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>', all), 'net10.0');
-    assert.equal(serverFramework('<Project><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>', all), 'net11.0');
+    assert.equal(serverFramework('<Project><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>', all), 'net10.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFrameworks>net10.0-android;net10.0</TargetFrameworks></PropertyGroup></Project>', all), 'net10.0');
-    assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>net12.0</TargetFramework></PropertyGroup></Project>', all), 'net11.0');
-    assert.equal(serverFramework(undefined, all), 'net11.0');
+    assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>net12.0</TargetFramework></PropertyGroup></Project>', all), 'net10.0');
+    assert.equal(serverFramework(undefined, all), 'net10.0');
     // Only .NET 10 installed: the targeted framework that runs, else the installed one, never a server that cannot start.
     assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', only10), 'net10.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>', only10), 'net10.0');
@@ -96,7 +96,7 @@ describe('MAUI NT projects', () => {
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>$(Tfm)</TargetFramework></PropertyGroup></Project>', only10), 'net10.0');
     assert.equal(serverFramework(undefined, only10), 'net10.0');
     // No runtime found: the project's framework.
-    assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', none), 'net11.0');
+    assert.equal(serverFramework('<Project Sdk="MAUI-NT/0.1.0"></Project>', none), 'net10.0');
     assert.equal(serverFramework('<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>', none), 'net10.0');
   });
 
@@ -135,15 +135,16 @@ describe('MAUI NT projects', () => {
     const server = join(root, 'server');
     assert.equal(bundledServer(server, undefined, () => true), undefined);
     const net10 = write('server/net10.0/MauiNT.Designer.Server.dll', '');
-    const net11 = write('server/net11.0/MauiNT.Designer.Server.dll', '');
     const project10 = write('p10/App.csproj', '<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>');
-    const project11 = write('p11/App.csproj', '<Project Sdk="MAUI-NT/0.1.0"></Project>');
+    const sdkProject = write('p11/App.csproj', '<Project Sdk="MAUI-NT/0.1.0"></Project>');
+    // The designer is built for net10.0 only (MAUI NT's framework): its server designs every project.
     assert.equal(bundledServer(server, project10, () => true), net10);
-    assert.equal(bundledServer(server, project11, () => true), net11);
-    assert.equal(bundledServer(server, undefined, () => true), net11);
+    assert.equal(bundledServer(server, sdkProject, () => true), net10);
+    assert.equal(bundledServer(server, undefined, () => true), net10);
     assert.equal(bundledServer(server, undefined, m => m === 10), net10);
-    unlinkSync(net11);
-    assert.equal(bundledServer(server, project11, () => true), net10);
+    unlinkSync(net10);
+    const flat = write('server/MauiNT.Designer.Server.dll', '');
+    assert.equal(bundledServer(server, sdkProject, () => true), flat);
     const output = 'Microsoft.AspNetCore.App 11.0.1 [/d]\nMicrosoft.NETCore.App 10.0.2 [/d]\n';
     // The server needs ASP.NET Core's runtime as well.
     assert.ok(!listsRuntime(output, 10));

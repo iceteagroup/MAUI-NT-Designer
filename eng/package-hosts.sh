@@ -2,7 +2,7 @@
 # Copyright (c) Ice Tea Group LLC.
 # Licensed under the MIT license.
 #
-# Builds the IDE packages (M7), each with the designer server for net10.0 and net11.0 (its surface host and web client
+# Builds the IDE packages (M7), each with the designer server for net10.0 (its surface host and web client
 # included; eng/publish-server.sh) bundled as server/:
 #   vscode        hosts/vscode: mauint-designer-<version>.vsix (vsce; a prerelease is packaged with --pre-release)
 #   rider         hosts/rider: mauint-designer-rider-<version>.zip (./gradlew buildPlugin; Java 25)
@@ -32,7 +32,7 @@ if [ -z "$server" ]; then
   server="$root/artifacts/designer-server"
   "$root/eng/publish-server.sh" "$server"
 fi
-for tfm in net10.0 net11.0; do
+for tfm in net10.0; do
   test -f "$server/$tfm/MauiNT.Designer.Server.dll" || { echo "$server/$tfm has no published server." >&2; exit 1; }
 done
 export MAUINT_SERVER_PUBLISH="$server"
@@ -55,9 +55,8 @@ for host in "${hosts[@]}"; do
       test -f "$zip" || { echo "$zip was not built." >&2; exit 1; }
       # The listing first: grep -q stops reading early, and pipefail would take unzip's SIGPIPE for a failure.
       listing="$(unzip -l "$zip")"
-      if ! grep -q 'server/net11.0/MauiNT.Designer.Server.dll' <<< "$listing" \
-        || ! grep -q 'server/net10.0/MauiNT.Designer.Server.dll' <<< "$listing"; then
-        echo "$zip does not bundle the server for both frameworks." >&2
+      if ! grep -q 'server/net10.0/MauiNT.Designer.Server.dll' <<< "$listing"; then
+        echo "$zip does not bundle the server." >&2
         exit 1
       fi
       cp "$zip" "$out/"

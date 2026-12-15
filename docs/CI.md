@@ -56,13 +56,13 @@ reaches the designer's next run without a designer commit; to hold the designer 
 
 | Job | Runner | What it does |
 | --- | --- | --- |
-| `dotnet` | ubuntu-24.04 | web client build (the server serves it), `dotnet build MauiNT.Designer.slnx -c Release`, `dotnet test` for net10.0 and net11.0; TRX results uploaded on failure |
+| `dotnet` | ubuntu-24.04 | web client build (the server serves it), `dotnet build MauiNT.Designer.slnx -c Release`, `dotnet test` (net10.0); TRX results uploaded on failure |
 | `web` | ubuntu-24.04 | `shared/`: typecheck, build, vitest; `eng/shared-manifest.sh --check`; `eng/version.sh --check`. Needs no MAUI-NT |
 | `e2e` | ubuntu-24.04 | the solution, Chromium (`npx playwright install --with-deps chromium`), the Playwright suite against the built server (`DESIGNER_SERVER`); the HTML report and traces uploaded on failure |
 | `vscode` | ubuntu-24.04 | the server, the extension (`npm run pretest`), its @vscode/test-electron suite under `xvfb-run` (`MAUINT_DESIGNER_SERVER`); VS Code's download is cached |
 | `rider` | ubuntu-24.04 | Java 25 (Temurin), `./gradlew test` in hosts/rider (rd model, ReSharper backend, Kotlin frontend). Needs no MAUI-NT; Gradle and the Rider platform are cached by `gradle/actions/setup-gradle` |
 | `windows` | windows-latest | the solution, the Visual Studio VSIX (MSBuild with Microsoft.VSSDK.BuildTools), `dotnet test` for both frameworks: the named-pipe channel between the server and the surface host, Windows paths |
-| `macos` | macos-latest | the solution, the surface host's and the server's tests (net11.0): the Unix socket channel on macOS |
+| `macos` | macos-latest | the solution, the surface host's and the server's tests: the Unix socket channel on macOS |
 
 Rider's Gradle build reaches Maven Central directly; `eng/gradle-central-mirror.gradle` is only for proxies that
 answer Central with 429 and is not used in CI.
@@ -79,7 +79,7 @@ optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 | Package | `1.0.0-preview.1` becomes | Why |
 | --- | --- | --- |
 | .NET assemblies (server, surface host, the hosts' backends) | Version and InformationalVersion `1.0.0-preview.1`, AssemblyVersion and FileVersion `1.0.0.0` | |
-| Server zips | `mauint-designer-server-1.0.0-preview.1-net10.0.zip`, `-net11.0.zip` | |
+| Server zips | `mauint-designer-server-1.0.0-preview.1-net10.0.zip` | |
 | NuGet `IceTeaGroup.MAUI-NT.Designer.Extensibility` | `1.0.0-preview.1` | the API keeps its own 1.x version (docs/EXTENSIBILITY.md); a designer prerelease adds its suffix. AssemblyVersion stays `1.0.0.0`, FileVersion `1.0.0.0` |
 | VS Code | package.json `1.0.0`, packaged with `vsce --pre-release`, file `mauint-designer-1.0.0-preview.1.vsix` | `vsce package` (4.1) accepts a prerelease tag in `version`, but `vsce publish` refuses it ("The VS Marketplace doesn't support prerelease versions"); pre-release is a flag instead; the Marketplace takes one upload per `MAJOR.MINOR.PATCH`, so a second preview there needs a new patch number |
 | Visual Studio | manifest `1.0.0.1`, file `MauiNT.Designer.VisualStudio-1.0.0-preview.1.vsix`; Help > About shows `1.0.0-preview.1` | the manifest takes four numbers: `preview.N` is `N`, `rc.N` is `500 + N`, a release is `1000` (`1.0.0` is `1.0.0.1000`), so every later build has a higher version |
@@ -107,7 +107,7 @@ own, so the release's tag does not run the workflow again.
 | Job | Runner | Output |
 | --- | --- | --- |
 | `version` | ubuntu-24.04 | the version from the tag or the input (else `VERSION`), validated; whether `v<version>` is released already |
-| `server` | ubuntu-24.04 | `eng/publish-server.sh` (framework-dependent, one build for every OS; net10.0 and net11.0, each with its surface host and web client), zipped per framework; `dotnet pack` of the Extensibility API; MAUI NT from the package on nuget.org |
+| `server` | ubuntu-24.04 | `eng/publish-server.sh` (framework-dependent, one build for every OS; net10.0, with its surface host and web client), zipped; `dotnet pack` of the Extensibility API; MAUI NT from the package on nuget.org |
 | `vscode` | ubuntu-24.04 | `eng/package-hosts.sh … vscode` with the published server bundled |
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
 | `visualstudio` | windows-latest | `eng/package-hosts.sh … visualstudio` (MSBuild, VSSDK) |

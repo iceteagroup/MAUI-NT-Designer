@@ -70,7 +70,7 @@ public sealed class DesignerServerHost
         }
     }
 
-    // The server to start: the configured one, or of the plugin's bundled servers (a folder with net10.0/ and net11.0/)
+    // The server to start: the configured one, or of the plugin's bundled servers (a folder with net10.0/)
     // the one of the project's framework (M7, MauiNtProjects in hosts/common), with the runtimes of the dotnet that runs it.
     private static string ServerPath(string configured, string? project, string dotnet) =>
         System.IO.Directory.Exists(configured)

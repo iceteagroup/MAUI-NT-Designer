@@ -57,12 +57,11 @@ new server starts with the snapping options, Apply sends them to the running ser
 is written back to the settings and passed on to the other servers (`SnapSync`).
 
 The designer server is found through that setting, else `MAUINT_DESIGNER_SERVER`, else the server bundled in the plugin
-(`server/net10.0`, `server/net11.0`): the backend starts the one of the project's target framework, the newest the
-project targets (an IceTeaGroup.MAUI-NT SDK project without one: net11.0; no project: the newest installed .NET runtime). To bundle
-them:
+(`server/net10.0`). To bundle
+it:
 
 ```bash
-eng/publish-server.sh /tmp/designer-server          # from the repository root: net10.0 and net11.0
+eng/publish-server.sh /tmp/designer-server          # from the repository root: net10.0
 cd hosts/rider && MAUINT_SERVER_PUBLISH=/tmp/designer-server ./gradlew buildPlugin
 ```
 

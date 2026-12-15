@@ -52,7 +52,7 @@ internal static class TestProjects
     /// </summary>
     public static async Task BuildAsync(string project, bool referencesBuilt = false)
     {
-        // One build at a time across test processes: the net10.0 and net11.0 runs of these tests go in parallel, and
+        // One build at a time across test processes: test assemblies run in parallel, and
         // two builds of MAUI-NT's projects into the same output folders wait on each other's files for many minutes.
         using FileStream gate = await LockAsync(Path.Combine(Golden.RepoRoot, "artifacts", "test-projects", ".build.lock"));
 

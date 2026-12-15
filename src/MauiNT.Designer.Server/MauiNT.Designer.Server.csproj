@@ -39,12 +39,12 @@
     </ItemGroup>
     <Copy SourceFiles="@(_SurfaceHostFiles)" DestinationFiles="@(_SurfaceHostFiles->'$(OutDir)surface-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
-  <!-- A published server starts the host from its publish folder too. -->
+  <!--
+    A published server starts the host from its publish folder too: the host published (not its build folder), so without
+    MAUI NT, which it loads from the project it designs (Directory.Build.targets).
+  -->
   <Target Name="PublishSurfaceHost" AfterTargets="Publish" Condition="'$(TargetFramework)' != ''">
-    <ItemGroup>
-      <_PublishedSurfaceHostFiles Include="$(MSBuildThisFileDirectory)../MauiNT.Designer.SurfaceHost/bin/$(Configuration)/$(TargetFramework)/**" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_PublishedSurfaceHostFiles)" DestinationFiles="@(_PublishedSurfaceHostFiles->'$(PublishDir)surface-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <MSBuild Projects="../MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" Targets="Publish" Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework);PublishDir=$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(PublishDir)surface-host'))'))" />
   </Target>
   <ItemGroup>
     <InternalsVisibleTo Include="MauiNT.Designer.Server.Tests" />

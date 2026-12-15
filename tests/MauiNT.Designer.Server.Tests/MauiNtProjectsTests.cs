@@ -75,14 +75,14 @@ public sealed class MauiNtProjectsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"></Project>", "net11.0")]
-    [InlineData("<Project Sdk=\"IceTeaGroup.MAUI-NT/1.0.0\"></Project>", "net11.0")]
+    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"></Project>", "net10.0")]
+    [InlineData("<Project Sdk=\"IceTeaGroup.MAUI-NT/1.0.0\"></Project>", "net10.0")]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>", "net10.0")]
-    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>", "net11.0")]
+    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"><PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks></PropertyGroup></Project>", "net10.0")]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0-android;net10.0</TargetFrameworks></PropertyGroup></Project>", "net10.0")]
-    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net12.0</TargetFramework></PropertyGroup></Project>", "net11.0")]
-    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup></Project>", "net11.0")]
-    [InlineData(null, "net11.0")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net12.0</TargetFramework></PropertyGroup></Project>", "net10.0")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup></Project>", "net10.0")]
+    [InlineData(null, "net10.0")]
     public void ChoosesTheServerOfTheProjectsFramework(string? project, string expected) =>
         Assert.Equal(expected, MauiNtProjects.ServerFramework(project, _ => true));
 
@@ -100,9 +100,9 @@ public sealed class MauiNtProjectsTests : IDisposable
 
     // No runtime found: the project's framework.
     [Theory]
-    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"></Project>", "net11.0")]
+    [InlineData("<Project Sdk=\"MAUI-NT/0.1.0\"></Project>", "net10.0")]
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>", "net10.0")]
-    [InlineData(null, "net11.0")]
+    [InlineData(null, "net10.0")]
     public void ChoosesTheProjectsServerWithNoRuntimeFound(string? project, string expected) =>
         Assert.Equal(expected, MauiNtProjects.ServerFramework(project, _ => false));
 
@@ -149,18 +149,19 @@ public sealed class MauiNtProjectsTests : IDisposable
         string server = Path.Combine(folder, "server");
         Assert.Null(MauiNtProjects.BundledServer(server, null, _ => true));
         string net10 = Write("server/net10.0/MauiNT.Designer.Server.dll", string.Empty);
-        string net11 = Write("server/net11.0/MauiNT.Designer.Server.dll", string.Empty);
         string project10 = Write("p10/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
-        string project11 = Write("p11/App.csproj", "<Project Sdk=\"MAUI-NT/0.1.0\"></Project>");
+        string sdkProject = Write("p11/App.csproj", "<Project Sdk=\"MAUI-NT/0.1.0\"></Project>");
 
+        // The designer is built for net10.0 only (MAUI NT's framework): its server designs every project.
         Assert.Equal(net10, MauiNtProjects.BundledServer(server, project10, _ => true));
-        Assert.Equal(net11, MauiNtProjects.BundledServer(server, project11, _ => true));
-        Assert.Equal(net11, MauiNtProjects.BundledServer(server, null, _ => true));
+        Assert.Equal(net10, MauiNtProjects.BundledServer(server, sdkProject, _ => true));
+        Assert.Equal(net10, MauiNtProjects.BundledServer(server, null, _ => true));
         Assert.Equal(net10, MauiNtProjects.BundledServer(server, null, major => major == 10));
 
-        // A package with one framework's server uses it for every project.
-        File.Delete(net11);
-        Assert.Equal(net10, MauiNtProjects.BundledServer(server, project11, _ => true));
+        // A server directly in the folder (no framework folder).
+        File.Delete(net10);
+        string flat = Write("server/MauiNT.Designer.Server.dll", string.Empty);
+        Assert.Equal(flat, MauiNtProjects.BundledServer(server, sdkProject, _ => true));
     }
 
     [Fact]

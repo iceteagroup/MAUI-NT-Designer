@@ -4,7 +4,7 @@
 # The designer's CI (docs/CI.md). Every job that builds the designer does so in package mode (eng/MauiNt.props): MAUI NT
 # is the IceTeaGroup.MAUI-NT package from nuget.org, the newest version (not pinned), else the maui-nt-version input or the
 # MAUINT_VERSION repository variable; .github/actions/setup-designer resolves it.
-#   dotnet         Linux: the solution (Release) and its tests for net10.0 and net11.0
+#   dotnet         Linux: the solution (Release) and its tests (net10.0)
 #   web            the web client: typecheck, build, vitest; shared.sha256 and the packages' versions are current
 #   e2e            Linux: the Playwright tests against the built server (Chromium); the report is uploaded on failure
 #   vscode         Linux: the VS Code extension's tests (@vscode/test-electron, under xvfb) against the built server
@@ -70,7 +70,7 @@ jobs:
           # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
           dotnet build samples/MauiNtApp -c Release -nologo -v:q
 
-      - name: Test (net10.0 and net11.0)
+      - name: Test
         run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
 
       - uses: actions/upload-artifact@v4
@@ -140,7 +140,7 @@ jobs:
       - name: Playwright
         working-directory: designer/shared
         env:
-          DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll
+          DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll
           PLAYWRIGHT_HTML_OPEN: never
         run: npx playwright test -c web-client/playwright.config.ts --workers=1 --reporter=line,html --trace retain-on-failure
 
@@ -194,7 +194,7 @@ jobs:
       - name: Test (xvfb)
         working-directory: designer/hosts/vscode
         env:
-          MAUINT_DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll
+          MAUINT_DESIGNER_SERVER: ${{ github.workspace }}/designer/src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll
         run: xvfb-run -a node out/test/runTest.js
 
   rider:
@@ -294,7 +294,7 @@ jobs:
           $reader = New-Object System.IO.StreamReader($entry.Open()); $templates = $reader.ReadToEnd(); $reader.Dispose(); $zip.Dispose()
           if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\IceTeaGroup.MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register IceTeaGroup.MAUI-NT.Templates $version." }
 
-      - name: Test (net10.0 and net11.0)
+      - name: Test
         run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
 
       - uses: actions/upload-artifact@v4
@@ -331,7 +331,7 @@ jobs:
           # The project-system and surface host tests open samples/MauiNtApp (README, Build and test).
           dotnet build samples/MauiNtApp -c Release -nologo -v:q
 
-      - name: Test the surface host and the server (net11.0)
+      - name: Test the surface host and the server
         run: |
-          dotnet test tests/MauiNT.Designer.SurfaceHost.Tests -c Release --no-build -f net11.0
-          dotnet test tests/MauiNT.Designer.Server.Tests -c Release --no-build -f net11.0
+          dotnet test tests/MauiNT.Designer.SurfaceHost.Tests -c Release --no-build
+          dotnet test tests/MauiNT.Designer.Server.Tests -c Release --no-build

@@ -28,7 +28,7 @@ public static class MauiNtProjects
     public const string MauiGlobalNamespace = "http://schemas.microsoft.com/dotnet/maui/global";
 
     /// <summary>The frameworks the designer is built for, newest first: each has its own server in a package.</summary>
-    public static readonly IReadOnlyList<string> ServerFrameworks = ["net11.0", "net10.0"];
+    public static readonly IReadOnlyList<string> ServerFrameworks = ["net10.0"];
 
     private static readonly Regex Comments = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.CultureInvariant);
     private static readonly Regex RootTag = new(@"<(?![?!])([\w.:-]+)((?:[^>""']|""[^""]*""|'[^']*')*)>?", RegexOptions.CultureInvariant);
@@ -266,7 +266,7 @@ public static class MauiNtProjects
 
     /// <summary>
     /// The project's target frameworks (TargetFramework or TargetFrameworks, outside comments); the MAUI-NT SDK's
-    /// net11.0 when the project names neither and uses that SDK; else none.
+    /// net10.0 when the project names neither and uses that SDK; else none.
     /// </summary>
     public static IReadOnlyList<string> TargetFrameworks(string project)
     {
@@ -279,7 +279,7 @@ public static class MauiNtProjects
             .ToList();
         if (frameworks.Count == 0 && Regex.IsMatch(text, @"Sdk\s*=\s*[""'](IceTeaGroup\.)?MAUI-NT", RegexOptions.IgnoreCase))
         {
-            frameworks.Add("net11.0");
+            frameworks.Add("net10.0");
         }
 
         return frameworks;

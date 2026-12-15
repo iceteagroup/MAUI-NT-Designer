@@ -34,7 +34,7 @@ object DesignerSettings {
     }
 
     /**
-     * The servers bundled in the plugin (`server/`, with a server for each framework, `net10.0/` and `net11.0/`), when
+     * The servers bundled in the plugin (`server/`, with the server in `net10.0/`), when
      * the plugin was built with them: the backend starts the one of the project's framework (hosts/common/MauiNtProjects.cs).
      */
     fun bundledServer(): String? = PluginManagerCore.getPlugin(PluginId.getId("com.icetea.mauint.designer"))
@@ -42,7 +42,7 @@ object DesignerSettings {
 
     /** Whether a folder has a server of a framework (`<framework>/MauiNT.Designer.Server.dll`) or one directly. */
     fun bundlesServer(folder: File): Boolean =
-        listOf("net11.0/", "net10.0/", "").any { File(folder, "${it}MauiNT.Designer.Server.dll").isFile }
+        listOf("net10.0/", "").any { File(folder, "${it}MauiNT.Designer.Server.dll").isFile }
 
     fun dotnetPath(): String = PropertiesComponent.getInstance().getValue(DOTNET_PATH_KEY, "dotnet")
 

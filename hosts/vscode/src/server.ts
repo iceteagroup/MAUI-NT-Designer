@@ -201,7 +201,7 @@ export class ServerManager implements vscode.Disposable {
 
 /**
  * The configured server, else MAUINT_DESIGNER_SERVER (tests, development), else the server bundled in `server/` for the
- * project's framework (`server/net11.0/` or `server/net10.0/`, projects.ts).
+ * project's framework (`server/net10.0/`, projects.ts).
  */
 export function resolveServerPath(configured: string, extensionPath: string, project?: string, dotnet = 'dotnet'): string {
   const found = [configured, process.env.MAUINT_DESIGNER_SERVER ?? ''].find(c => c && existsSync(c))

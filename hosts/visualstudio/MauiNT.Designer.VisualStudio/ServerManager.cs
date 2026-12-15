@@ -13,7 +13,7 @@ namespace MauiNT.Designer.VisualStudio;
 /// <summary>
 /// One designer server per project, started with <see cref="ServerLauncher"/> (<c>--host vs</c>, <c>--parent-pid</c>
 /// of devenv, so closing Visual Studio stops it). The server is MAUINT_DESIGNER_SERVER, else the one bundled in the
-/// extension for the project's framework (<c>server\net11.0\</c>, <c>server\net10.0\</c>).
+/// extension for the project's framework (<c>server\net10.0\</c>).
 /// </summary>
 internal sealed class ServerManager : IDisposable
 {
@@ -58,7 +58,7 @@ internal sealed class ServerManager : IDisposable
 
     /// <summary>
     /// The server for a project: MAUINT_DESIGNER_SERVER, else the one the VSIX bundles for the project's framework
-    /// (<c>server\net11.0\</c> or <c>server\net10.0\</c>, <see cref="MauiNtProjects.BundledServer"/>).
+    /// (<c>server\net10.0\</c>, <see cref="MauiNtProjects.BundledServer"/>).
     /// </summary>
     public static string ServerPath(string? project)
     {

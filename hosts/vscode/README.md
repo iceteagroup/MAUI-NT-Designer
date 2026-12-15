@@ -19,9 +19,7 @@ by file watchers). The command run on other XAML asks first ("Open Anyway").
 - `DesignerEditorProvider` (`src/designer.ts`) is a `CustomTextEditorProvider`: the file stays a VS Code
   `TextDocument`, so undo, redo, dirty state, save and git are VS Code's.
 - `ServerManager` (`src/server.ts`) starts one designer server per project (the nearest `*.csproj` above the file),
-  of the project's framework (the package bundles `server/net10.0/` and `server/net11.0/`: a net10.0-only project gets
-  the .NET 10 server, others the .NET 11 one, as long as its runtime and ASP.NET Core's are installed, else the newest
-  installed one's; with no project or no framework named, the newest installed),
+  (the one the package bundles in `server/net10.0/`; it needs the .NET 10 and ASP.NET Core 10 runtimes),
   with `dotnet MauiNT.Designer.Server.dll --host vscode --port 0 --parent-pid <VS Code's extension host>` and a random
   token in `MAUINT_DESIGNER_TOKEN`. Its log goes to the "MAUI NT Designer" output channel: its stderr until it is
   up, then the entries of a `log/subscribe` connection of the extension's own at `mauiNT.designer.logLevel`
@@ -64,14 +62,14 @@ change of a setting reaches the running servers, and a button writes its new val
 cd shared && npm ci && npm run build && cd ..          # the web client
 dotnet build MauiNT.Designer.slnx -c Release             # the server
 cd hosts/vscode && npm ci && npm run typecheck && npm run pretest
-MAUINT_DESIGNER_SERVER=$PWD/../../src/MauiNT.Designer.Server/bin/Release/net11.0/MauiNT.Designer.Server.dll xvfb-run -a npm test
+MAUINT_DESIGNER_SERVER=$PWD/../../src/MauiNT.Designer.Server/bin/Release/net10.0/MauiNT.Designer.Server.dll xvfb-run -a npm test
 ```
 
 Package (`.vsix` with a server for each .NET version the designer targets, each with its surface host and the web
 client; needs one of those .NET runtimes on the user's machine):
 
 ```bash
-eng/publish-server.sh /tmp/designer-server                       # from the repository root: net10.0/ and net11.0/
+eng/publish-server.sh /tmp/designer-server                       # from the repository root: net10.0/
 cd hosts/vscode && MAUINT_SERVER_PUBLISH=/tmp/designer-server npm run package   # mauint-designer.vsix
 xvfb-run -a node out/test/runTest.js                             # the tests again, against the bundled servers
 ```

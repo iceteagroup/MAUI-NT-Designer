@@ -15,8 +15,8 @@ Outline** and **MAUI NT Toolbox** tool windows open with the first designer (and
   posts messages with `chrome.webview.postMessage`; theme changes go to `designerHostApi.setTheme(theme, colors)`.
 - `ServerManager` starts one server per project (`EnvDTE` finds the project) with the shared `ServerLauncher`
   (`hosts/common`), `--parent-pid` of devenv, so closing Visual Studio stops it. The server is
-  `MAUINT_DESIGNER_SERVER`, else the one bundled in the VSIX for the project's framework (`server\net10.0`,
-  `server\net11.0`: the newest the project targets; `MauiNtProjects.BundledServer`, hosts/common). Its log goes to the "MAUI NT Designer" output
+  `MAUINT_DESIGNER_SERVER`, else the one bundled in the VSIX (`server\net10.0`;
+  `MauiNtProjects.BundledServer`, hosts/common). Its log goes to the "MAUI NT Designer" output
   pane: its stderr until it is up, then its warnings and errors from a `log/subscribe` connection of the extension's
   own (`HostLog`, hosts/common; Phase 16r). Not tried in Visual Studio: type-checked on Linux only.
 - `BufferSync` keeps the text buffer and the server equal: designer edits become one text edit each in the
@@ -30,7 +30,7 @@ Outline** and **MAUI NT Toolbox** tool windows open with the first designer (and
 The C# compiles on any OS against the VS SDK reference assemblies (`dotnet build`); the VSIX itself (pkgdef,
 `.vsct`, packaging) needs Windows, where `Microsoft.VSSDK.BuildTools` runs:
 
-The servers (net10.0 and net11.0), from the repository root in Git Bash (in WSL the folder is `/mnt/c/temp/designer-server`):
+The server (net10.0), from the repository root in Git Bash (in WSL the folder is `/mnt/c/temp/designer-server`):
 
 ```bash
 eng/publish-server.sh /c/temp/designer-server
