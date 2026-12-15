@@ -20,7 +20,7 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 `samples/MauiNt.Source.targets` swaps that for MAUI-NT's in-tree references. The designer's own projects
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
-MAUI-NT's workflow `publish-package.yml` publishes the package, when run by hand, to iceteagroup's GitHub
+MAUI-NT's workflow `publish.yml` publishes the package, when run by hand, to iceteagroup's GitHub
 Packages feed, `https://nuget.pkg.github.com/iceteagroup/index.json`, as the run's version input for a release
 (`1.0.0-preview.1`, `1.0.0-preview.2`, ...), else `<MAUI-NT's eng/NT/sdk/VERSION>-ci.<run number>` (`1.0.0-ci.1`, ...). `nuget.config` has the feed as the source `maui-nt`, with package
 source mapping: only `MAUI-NT` comes from it, everything else from nuget.org, so a source-mode build never asks it for
