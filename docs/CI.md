@@ -22,7 +22,7 @@ The designer gets MAUI NT in one of two modes (`eng/MauiNt.props`):
 (`UsesMauiNt=true`) take the package's assemblies only, not its application build files.
 
 MAUI-NT's workflow `publish.yml` pushes the package to nuget.org when run by hand with a release version and
-"nuget.org" checked (`1.0.0-preview.1`, `1.0.0-preview.2`, ...); its other runs push nothing and leave the package as
+"nuget.org" checked (`1.0.0-preview.1`, `1.0.0-preview.2`, ...), or on a pushed tag `v<version>`; its other runs push nothing and leave the package as
 the run's artifact. There is no private feed: `nuget.config` has nuget.org only, and no credentials or
 `packages` permissions are needed. Before building, `.github/actions/setup-designer` reads MAUI-NT's versions from
 nuget.org (`https://api.nuget.org/v3-flatcontainer/iceteagroup.maui-nt/index.json`); when nuget.org has no IceTeaGroup.MAUI-NT yet the job
@@ -127,7 +127,8 @@ MAUINT_SERVER_PUBLISH=/tmp/designer-server eng/package-hosts.sh /tmp/release vsc
 ## nuget.org (`publish.yml`)
 
 `IceTeaGroup.MAUI-NT.Designer.Extensibility` goes to nuget.org from `publish.yml` only, run by hand (Actions > Publish > Run
-workflow), with trusted publishing: no API key; the NuGet/login action trades the run's OIDC token for a short-lived
+workflow) or by a pushed `v*` tag (the same that starts `release.yml`; the tag's prerelease part is the suffix, `none`
+without one), with trusted publishing: no API key; the NuGet/login action trades the run's OIDC token for a short-lived
 key. nuget.org's trusted publishing policy for this repository names the workflow file `publish.yml` and the
 environment `nuget`; the repository variable `NUGET_USER` is the nuget.org account that owns the policy. Its inputs:
 `version-suffix` (empty for the `VERSION` file's suffix, as the release has; `none` for a release version) and

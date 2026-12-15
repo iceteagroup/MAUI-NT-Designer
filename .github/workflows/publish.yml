@@ -9,11 +9,15 @@
 # (IceTeaGroup.WinForms-NT.Designer.Extensibility, IceTeaGroup.WPF-NT.Designer.Extensibility) with a publish.yml of the same shape. release.yml
 # still attaches the package to the GitHub Release.
 #
-# Runs only by hand (Actions > Publish > Run workflow); nothing starts it on a push. "Pack only" builds and uploads the
-# package as an artifact without pushing it.
+# Runs by hand (Actions > Publish > Run workflow) or on a pushed v* tag, the same tag that starts release.yml; branch
+# pushes start nothing. A tag push packs with the tag's prerelease part as the suffix (v1.0.0-preview.2: preview.2;
+# v1.0.0: none), as release.yml's copy of the package, and pushes; the base version is still the project's. "Pack only"
+# (manual runs) builds and uploads the package as an artifact without pushing it.
 name: Publish
 
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       version-suffix:
@@ -57,7 +61,12 @@ jobs:
       - name: Pack IceTeaGroup.MAUI-NT.Designer.Extensibility
         env:
           VERSION_SUFFIX: ${{ inputs.version-suffix }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
         run: |
+          # A tag push has no inputs: the suffix is the tag's prerelease part, "none" for a tag without one.
+          if [ -n "$TAG" ]; then
+            case "$TAG" in *-*) VERSION_SUFFIX="${TAG#*-}" ;; *) VERSION_SUFFIX=none ;; esac
+          fi
           suffix=()
           if [ "$VERSION_SUFFIX" = none ]; then suffix=("-p:MauiNtDesignerVersionSuffix="); elif [ -n "$VERSION_SUFFIX" ]; then suffix=("-p:MauiNtDesignerVersionSuffix=$VERSION_SUFFIX"); fi
           dotnet pack src/MauiNT.Designer.Extensibility/MauiNT.Designer.Extensibility.csproj -c Release -o "$RUNNER_TEMP/packages" "${suffix[@]}"
@@ -73,6 +82,7 @@ jobs:
   push:
     name: Push to nuget.org
     needs: pack
+    # A tag push has no inputs: inputs.pack-only is null there, so !inputs.pack-only is true and the tag pushes.
     if: ${{ !inputs.pack-only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
