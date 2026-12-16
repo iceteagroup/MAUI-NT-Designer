@@ -19,7 +19,7 @@ public sealed class FrameStreamerTests
     // The producer is the real one (it runs in the surface host); only the renderer and the socket are fakes.
     private FrameStreamer Create()
     {
-        var producer = new FrameProducer(7, allowCompression: true);
+        var producer = new FrameProducer(7);
         return new FrameStreamer(
             7,
             (v, full) =>
@@ -28,7 +28,7 @@ public sealed class FrameStreamerTests
                 byte[] pixels = new byte[v.DeviceWidth * v.DeviceHeight * 4];
                 Array.Fill(pixels, (byte)255);
                 pixels[0] = shade; // the top-left pixel changes with "edits"
-                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full));
+                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full, allowCompression: true));
             },
             bytes =>
             {
@@ -146,7 +146,7 @@ public sealed class FrameStreamerTests
     [Fact]
     public async Task AFailedRenderIsSentAtTheNextChangeInFull()
     {
-        var producer = new FrameProducer(7, allowCompression: true);
+        var producer = new FrameProducer(7);
         bool fail = true;
         var frames = new List<Frame>();
         var streamer = new FrameStreamer(
@@ -159,7 +159,7 @@ public sealed class FrameStreamerTests
                 }
 
                 byte[] pixels = new byte[v.DeviceWidth * v.DeviceHeight * 4];
-                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full));
+                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full, allowCompression: true));
             },
             bytes =>
             {
@@ -183,7 +183,7 @@ public sealed class FrameStreamerTests
     [Fact]
     public async Task AFailedSendDoesNotHoldTheWindow()
     {
-        var producer = new FrameProducer(7, allowCompression: true);
+        var producer = new FrameProducer(7);
         int failures = 2;
         var frames = new List<Frame>();
         byte shade = 1;
@@ -193,7 +193,7 @@ public sealed class FrameStreamerTests
             {
                 byte[] pixels = new byte[v.DeviceWidth * v.DeviceHeight * 4];
                 pixels[0] = shade++;
-                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full));
+                return Task.FromResult(producer.Produce(new PixelBuffer(v.DeviceWidth, v.DeviceHeight, pixels), v, full, allowCompression: true));
             },
             bytes =>
             {

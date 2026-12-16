@@ -116,13 +116,13 @@ internal static class SurfaceHostMain
                         case HostOperation.RenderFrame when editors.TryGetValue(request.DocumentId ?? 0, out EditorSurface? shown) && request.Viewport is not null:
                             if (!producers.TryGetValue(request.DocumentId!.Value, out FrameProducer? editorProducer))
                             {
-                                editorProducer = new FrameProducer(request.FrameDocumentId, request.Compression);
+                                editorProducer = new FrameProducer(request.FrameDocumentId);
                                 producers[request.DocumentId.Value] = editorProducer;
                             }
 
                             PixelBuffer? editorReuse = editorProducer.Spare;
                             PixelBuffer editorPixels = await ui.InvokeAsync(() => shown.Renderer.Render(request.Viewport, editorReuse));
-                            byte[]? editorFrame = editorProducer.Produce(editorPixels, request.Viewport, request.Full);
+                            byte[]? editorFrame = editorProducer.Produce(editorPixels, request.Viewport, request.Full, request.Compression);
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true }, editorFrame ?? ReadOnlyMemory<byte>.Empty);
                             break;
                         case HostOperation.RenderFrame:
@@ -134,7 +134,7 @@ internal static class SurfaceHostMain
 
                             if (!producers.TryGetValue(request.DocumentId!.Value, out FrameProducer? producer))
                             {
-                                producer = new FrameProducer(request.FrameDocumentId, request.Compression);
+                                producer = new FrameProducer(request.FrameDocumentId);
                                 producers[request.DocumentId.Value] = producer;
                             }
 
@@ -147,7 +147,7 @@ internal static class SurfaceHostMain
                                 DesignEffects.Apply(surface.Load.Page, drawEffects);
                                 return surface.Renderer.Render(request.Viewport, reuse);
                             });
-                            byte[]? frame = producer.Produce(rendered, request.Viewport, request.Full);
+                            byte[]? frame = producer.Produce(rendered, request.Viewport, request.Full, request.Compression);
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true }, frame ?? ReadOnlyMemory<byte>.Empty);
                             break;
                         case HostOperation.Layout when editors.ContainsKey(request.DocumentId ?? 0):
