@@ -9,11 +9,12 @@ namespace MauiNT.Designer.Server.Editing;
 /// <summary>
 /// The toolbox. Nothing in it is listed here: it is what the opened project uses, as the surface host reads it from the
 /// assemblies it loads (the server does not load MAUI): the controls of MAUI's XAML namespace (MAUI's and MAUI NT's,
-/// from the MAUI NT the project restores), the elements the document's root takes besides views (a Shell's items, a
-/// page's bar items; M6), the project's own controls (Phase 9c) and those of its references (its packages and the
-/// projects it references). Their categories and descriptions come from the types; the size a drop without one gives
-/// them, from what they are (<see cref="HostToolboxKinds"/>). What a new control looks like comes from its default
-/// initializers (MauiNT.Designer.Design).
+/// from the MAUI NT the project restores), the elements of page roots (a Shell's items, a page's bar items; M6), the
+/// project's own controls (Phase 9c) and those of its references (its packages and the projects it references). As in
+/// Visual Studio, a type's [ToolboxItem] says whether it is an item, and its [ToolboxItemFilter]s which documents offer
+/// it (the host matches them against the root's). Their categories and descriptions come from the types; the size a
+/// drop without one gives them, from what they are (<see cref="HostToolboxKinds"/>). What a new control looks like
+/// comes from its default initializers (MauiNT.Designer.Design).
 /// </summary>
 internal static class Toolbox
 {
@@ -87,13 +88,13 @@ internal static class Toolbox
     public const string ProjectCategory = "Project";
 
     /// <summary>
-    /// The catalog of the controls of MAUI's XAML namespace, the project's references and the document root's elements,
-    /// as the surface host lists them.
+    /// The catalog of the toolbox items of MAUI's XAML namespace and of the project's references that the document's
+    /// designer supports, as the surface host lists them: controls, and elements of page roots (a Shell's items, a
+    /// page's bar items; M6), which go where an element takes them.
     /// </summary>
-    /// <param name="maui">The controls of MAUI's XAML namespace.</param>
-    /// <param name="referenced">The controls of the project's references.</param>
-    /// <param name="pageRoot">The elements the document's root takes besides views.</param>
-    public static Catalog CatalogOf(IEnumerable<HostToolboxType> maui, IEnumerable<HostToolboxType> referenced, IEnumerable<HostToolboxType> pageRoot)
+    /// <param name="maui">The toolbox items of MAUI's XAML namespace.</param>
+    /// <param name="referenced">The toolbox items of the project's references.</param>
+    public static Catalog CatalogOf(IEnumerable<HostToolboxType> maui, IEnumerable<HostToolboxType> referenced)
     {
         IEnumerable<Item> builtIn = maui.Select(t => Sized(
             new Item(MauiPrefix + NameOf(t.FullName), NameOf(t.FullName), t.Category ?? t.Assembly, NameOf(t.FullName), 0, 0)
@@ -111,20 +112,15 @@ internal static class Toolbox
                 Origin = new Provenance(t.FullName, t.Assembly, t.Version, $"Reference ({t.FileName ?? t.Assembly + ".dll"})"),
             },
             t.Kind));
-        IEnumerable<Item> elements = pageRoot.Select(t =>
-            new Item(MauiPrefix + NameOf(t.FullName), NameOf(t.FullName), t.Category ?? t.Assembly, NameOf(t.FullName), 0, 0)
-            {
-                Description = t.Description,
-                Origin = new Provenance(t.FullName, t.Assembly, t.Version, BuiltInSource),
-                IsPageRoot = true,
-            });
-        return new Catalog(builtIn.Concat(references).DistinctBy(i => i.Id).Concat(elements.DistinctBy(i => i.Id)));
+        Item[] items = [.. builtIn.Concat(references).DistinctBy(i => i.Id)];
+        return new Catalog(items.Where(i => !i.IsPageRoot).Concat(items.Where(i => i.IsPageRoot)));
     }
 
     // The size a drop without one gives a control, from what it is: a container, a view of items and a shape have no
     // size of their own; a control keeps its natural size (as a project control does, as in Visual Studio).
     private static Item Sized(Item item, string? kind) => kind switch
     {
+        HostToolboxKinds.PageRoot => item with { IsPageRoot = true, Sizing = null },
         HostToolboxKinds.Container => item with { Width = 200, Height = 200 },
         HostToolboxKinds.Items => item with { Width = 240, Height = 200 },
         HostToolboxKinds.Shape => item with { Width = 100, Height = 100 },

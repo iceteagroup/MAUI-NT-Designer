@@ -73,7 +73,45 @@ const ICONS: Record<string, string> = {
   custom: '<path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path class="a" d="M2 5l6 3.5L14 5M8 8.5v6"/>',
   element: '<path d="m5.5 4-4 4 4 4"/><path class="a" d="m10.5 4 4 4-4 4"/>',
   datacontext: '<ellipse class="a" cx="8" cy="3.5" rx="5.5" ry="2"/><path d="M2.5 3.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/>',
+  // MAUI NT's modern controls (MauiNt.Modern), each its own drawing.
+  actioncard: '<rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M4 5h8M4 7.5h5"/><rect class="a" x="8" y="10" width="4.5" height="2" rx=".8"/>',
+  activitytimeline: '<path d="M4 2.5v11"/><circle class="a" cx="4" cy="4" r="1.3" fill="currentColor"/><circle cx="4" cy="8" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3"/><path d="M7 4h6M7 8h5M7 12h4"/>',
+  approvaltrail: '<path d="M5.5 8h1M9.5 8h1"/><circle class="a" cx="3.5" cy="8" r="2"/><path class="a" d="m2.6 8 .7.7 1.2-1.3"/><circle cx="8" cy="8" r="1.5"/><circle cx="12.5" cy="8" r="2"/>',
+  autosuggestbox: '<rect x="1.5" y="2" width="13" height="5" rx="1"/><path class="a" d="M4 4.5h4"/><rect x="1.5" y="8.5" width="13" height="5.5" rx=".5"/><path d="M4 11.2h7"/>',
+  avatar: '<circle cx="8" cy="8" r="6.5"/><circle class="a" cx="8" cy="6.5" r="2"/><path class="a" d="M4.5 12.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>',
+  avatargroup: '<circle cx="4.5" cy="8" r="3"/><circle class="a" cx="8" cy="8" r="3"/><circle cx="11.5" cy="8" r="3"/>',
+  chartview: '<path d="M2 2v12h12"/><rect class="a" x="4.5" y="8" width="2" height="5" fill="currentColor" stroke="none"/><rect x="8" y="5" width="2" height="8"/><rect x="11.5" y="9.5" width="2" height="3.5"/>',
+  chipgroup: '<rect x="1.5" y="2.5" width="6" height="4" rx="2"/><rect class="a" x="8.5" y="2.5" width="6" height="4" rx="2"/><rect x="1.5" y="9.5" width="8" height="4" rx="2"/>',
+  chiplabel: '<rect x="1.5" y="5" width="13" height="6" rx="3"/><circle class="a" cx="4.5" cy="8" r="1" fill="currentColor"/><path d="m10.3 6.8 2.4 2.4m0-2.4-2.4 2.4"/>',
+  colorpicker: '<rect x="1.5" y="1.5" width="10" height="10" rx="1"/><path d="M1.5 11.5 11.5 1.5"/><path d="M13.5 1.5v10"/><circle class="a" cx="5" cy="14" r="1.2" fill="currentColor"/><path class="a" d="M7.5 14h6"/>',
+  diffviewer: '<rect x="1.5" y="2" width="6" height="12" rx=".5"/><rect x="8.5" y="2" width="6" height="12" rx=".5"/><path d="M3 5h3M10 5h3M3 9h3"/><path class="a" d="M11.5 7.5v3M10 9h3"/>',
+  dropzone: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke-dasharray="2 1.5"/><path class="a" d="M8 4.5v6M5.5 8 8 10.5 10.5 8"/>',
+  emptystate: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke-dasharray="2 1.5"/><circle class="a" cx="8" cy="7" r="2"/><path d="M5.5 11h5"/>',
+  ganttview: '<path d="M2 2v12"/><rect x="3.5" y="3" width="5" height="2.5"/><rect class="a" x="6" y="6.8" width="6" height="2.5" fill="currentColor" stroke="none"/><rect x="9" y="10.5" width="5" height="2.5"/>',
+  heatmapcalendar: '<rect x="1.5" y="1.5" width="3.5" height="3.5"/><rect class="a" x="6.25" y="1.5" width="3.5" height="3.5" fill="currentColor"/><rect x="11" y="1.5" width="3.5" height="3.5"/><rect class="a" x="1.5" y="6.25" width="3.5" height="3.5" fill="currentColor"/><rect x="6.25" y="6.25" width="3.5" height="3.5"/><rect x="11" y="6.25" width="3.5" height="3.5" fill="currentColor"/><rect x="1.5" y="11" width="3.5" height="3.5"/><rect x="6.25" y="11" width="3.5" height="3.5"/><rect class="a" x="11" y="11" width="3.5" height="3.5" fill="currentColor"/>',
+  infobar: '<rect x="1.5" y="4.5" width="13" height="7" rx="1"/><path class="a" d="M4.5 7.6v2.4M4.5 6.2v.01"/><path d="M7 8h5"/>',
+  kanbanboard: '<path d="M5.5 2v12M10.5 2v12"/><rect x="1.5" y="3" width="3" height="2.5"/><rect x="1.5" y="6.5" width="3" height="2.5"/><rect class="a" x="6.5" y="3" width="3" height="2.5"/><rect x="11.5" y="3" width="3" height="2.5"/><rect x="11.5" y="6.5" width="3" height="2.5"/>',
+  kpipanel: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M4 6h5" stroke-width="2"/><path class="a" d="m4 11 2.5-2 2 1.5L12 7"/>',
+  mapview: '<path d="m1.5 4 4-1.5 5 1.5 4-1.5V12l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2.5V12M10.5 4v9.5"/><path class="a" d="M8 10S6.2 8.3 6.2 7.1a1.8 1.8 0 0 1 3.6 0C9.8 8.3 8 10 8 10z"/>',
+  meterbar: '<rect x="1.5" y="6" width="13" height="4" rx="2"/><path class="a" d="M3.5 8h6" stroke-width="2"/><path d="M11.5 4.5v7"/>',
+  numericupdown: '<rect x="1.5" y="4.5" width="13" height="7" rx="1"/><path d="M10.5 4.5v7M4 8h3"/><path class="a" d="m11.6 7 .9-1 .9 1m-1.8 2 .9 1 .9-1"/>',
+  orgchart: '<rect class="a" x="6" y="1.5" width="4" height="3"/><rect x="1.5" y="11" width="4" height="3"/><rect x="10.5" y="11" width="4" height="3"/><path d="M8 4.5v3M3.5 11V7.5h9V11"/>',
+  progressstepper: '<path d="M4.5 8h2M9.5 8h2"/><circle class="a" cx="3" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/>',
+  querybuilder: '<path d="M2 2.5h12L9.5 8v4.5l-3 1.5V8z"/><path class="a" d="M4.5 5h7"/>',
+  radialgauge: '<path d="M2.5 11.5a5.5 5.5 0 1 1 11 0"/><path class="a" d="m8 11.5 3-4"/><circle cx="8" cy="11.5" r=".9" fill="currentColor"/>',
+  ratingcontrol: '<path class="a" d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
+  schedulerview: '<rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 5.5h13M6 5.5v9M10.5 5.5v9"/><rect class="a" x="6.5" y="7.5" width="3.5" height="3" fill="currentColor" stroke="none"/>',
+  segmentedbutton: '<rect x="1.5" y="4.5" width="13" height="7" rx="1.5"/><path d="M5.8 4.5v7M10.2 4.5v7"/><rect class="a" x="6.3" y="5.5" width="3.4" height="5" fill="currentColor" stroke="none"/>',
+  sparkline: '<path class="a" d="m1.5 11 3-4 3 3 3-6 3 3"/><circle cx="13.5" cy="7" r="1" fill="currentColor"/>',
 };
+
+/** MAUI NT's modern controls (MauiNt.Modern) that the toolbox offers: each has an icon of its own above, or one alias. */
+export const MODERN_CONTROLS: readonly string[] = [
+  'ActionCard', 'ActivityTimeline', 'ApprovalTrail', 'AutoSuggestBox', 'Avatar', 'AvatarGroup', 'ChartView', 'ChipGroup', 'ChipLabel',
+  'ColorPicker', 'DiffViewer', 'DropZone', 'EmptyState', 'GanttView', 'HeatmapCalendar', 'InfoBar', 'KanbanBoard', 'KpiPanel', 'MapView',
+  'MeterBar', 'NumericUpDown', 'OrgChart', 'ProgressStepper', 'QueryBuilder', 'RadialGauge', 'RatingControl', 'SchedulerView',
+  'SegmentedButton', 'Sparkline', 'WrapLayout',
+];
 
 /** Which icon a type name gets: its own, a family's (definitions, items) or the generic one. */
 /** MAUI types drawn with the icon of the WPF type that plays the same part. */
@@ -114,26 +152,10 @@ const ALIASES: Record<string, string> = {
   swipeview: 'contentcontrol',
   refreshview: 'contentcontrol',
   radiobutton: 'radiobutton',
-  // MAUI NT's modern controls (MauiNt.Modern).
-  chiplabel: 'label',
-  chipgroup: 'wrappanel',
-  avatar: 'usercontrol',
-  avatargroup: 'stackpanel',
-  segmentedbutton: 'togglebutton',
-  meterbar: 'progressbar',
-  radialgauge: 'progressbar',
-  sparkline: 'polyline',
-  kpipanel: 'border',
-  chartview: 'polyline',
-  heatmapcalendar: 'datepicker',
-  emptystate: 'usercontrol',
-  progressstepper: 'progressbar',
-  activitytimeline: 'listview',
-  infobar: 'label',
-  ratingcontrol: 'slider',
-  numericupdown: 'textbox',
-  colorpicker: 'combobox',
-  autosuggestbox: 'combobox',
+  hybridwebview: 'frame',
+  menuflyoutseparator: 'separator',
+  // MAUI NT's modern WrapLayout is WPF's WrapPanel.
+  wraplayout: 'wrappanel',
 };
 
 export function iconKey(typeName: string): string {

@@ -834,8 +834,7 @@ internal sealed partial class DesignerSession
     {
         HostToolboxType[] maui = await ToolboxTypesAsync(document, "maui", cancellationToken);
         HostToolboxType[] referenced = await ToolboxTypesAsync(document, "references", cancellationToken);
-        HostToolboxType[] pageRoot = await ToolboxTypesAsync(document, "pageRoot", cancellationToken);
-        Toolbox.Catalog catalog = Toolbox.CatalogOf(maui, referenced, pageRoot);
+        Toolbox.Catalog catalog = Toolbox.CatalogOf(maui, referenced);
         if (document.Editor is { } editor)
         {
             editor.ToolboxCatalog = catalog;

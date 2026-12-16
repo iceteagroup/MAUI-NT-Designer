@@ -43,10 +43,11 @@ public sealed class ModernToolboxTests : IAsyncLifetime
     {
         JsonElement[] items = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("items").EnumerateArray()];
 
-        // MAUI NT's modern controls are under their assembly's name, all of them (a Kanban board too).
-        JsonElement[] modern = [.. items.Where(i => i.GetProperty("category").GetString() == "MauiNt.Modern")];
+        // MAUI NT's modern controls are under their [Category("Modern")], all of them (a Kanban board too), not their parts.
+        JsonElement[] modern = [.. items.Where(i => i.GetProperty("category").GetString() == "Modern")];
         Assert.Contains(modern, i => i.GetProperty("id").GetString() == "maui:KpiPanel");
         Assert.Contains(modern, i => i.GetProperty("id").GetString() == "maui:KanbanBoard");
+        Assert.DoesNotContain(items, i => i.GetProperty("id").GetString() == "maui:SuggestionList");
         Assert.All(modern, i => Assert.Equal("MauiNt.Modern", i.GetProperty("assemblyName").GetString()));
         Assert.Equal("MauiNt.Modern.ChartView", modern.Single(i => i.GetProperty("displayName").GetString() == "ChartView").GetProperty("typeName").GetString());
 

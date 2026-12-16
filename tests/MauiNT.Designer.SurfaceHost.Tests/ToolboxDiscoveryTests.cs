@@ -1,6 +1,7 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
+using System.ComponentModel;
 using System.Xml.Linq;
 using MauiNT.Designer.Core.Hosting;
 using Microsoft.Maui.Controls;
@@ -9,28 +10,71 @@ using Microsoft.Maui.Controls.Shapes;
 namespace MauiNT.Designer.SurfaceHost.Tests;
 
 /// <summary>
-/// The toolbox from the assemblies: the controls of MAUI's XAML namespace (MAUI's and MAUI NT's, by their
-/// <c>[XmlnsDefinition]</c>), what each is (the size a drop gives it), and the elements a page root takes.
+/// The toolbox from the assemblies: the items of MAUI's XAML namespace (MAUI's and MAUI NT's, by their
+/// <c>[XmlnsDefinition]</c>), which types are items (<c>[ToolboxItem]</c>), where (<c>[ToolboxItemFilter]</c>, as Visual
+/// Studio matches them) and what each is (the size a drop gives it).
 /// </summary>
 public sealed class ToolboxDiscoveryTests
 {
     // The test's folder has MAUI NT, as the host's build folder does.
-    private static readonly Type[] Elements = ProjectToolbox.MauiElementTypes(Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll"));
+    private static readonly ToolboxEntry[] Maui = ProjectToolbox.MauiTypes(ProjectToolbox.MauiElementTypes(Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")));
 
     [Fact]
-    public void MauisXamlNamespaceHasMauisAndMauiNtsControlsAndNoOthers()
+    public void MauisXamlNamespaceOffersTheControlsThatSayTheyAreToolboxItems()
     {
-        HostToolboxType[] controls = ProjectToolbox.MauiTypes(Elements);
-        HostToolboxType Control(string name) => Assert.Single(controls, c => c.FullName.EndsWith("." + name, StringComparison.Ordinal));
+        HostToolboxType Item(string name) => Assert.Single(Maui, e => e.Type.Name == name).Item;
 
-        Assert.Equal(("Microsoft.Maui.Controls.Button", "Microsoft.Maui.Controls", "Common"), (Control("Button").FullName, Control("Button").Assembly, Control("Button").Category));
-        Assert.Equal(("MauiNt.Modern.KpiPanel", "MauiNt.Modern"), (Control("KpiPanel").FullName, Control("KpiPanel").Category));
-        Assert.Equal("Microsoft.Maui.Controls.Shapes.Ellipse", Control("Ellipse").FullName);
+        Assert.Equal(("Microsoft.Maui.Controls.Button", "Microsoft.Maui.Controls", "Common"), (Item("Button").FullName, Item("Button").Assembly, Item("Button").Category));
+        Assert.Equal(("MauiNt.Modern.KpiPanel", "Modern"), (Item("KpiPanel").FullName, Item("KpiPanel").Category));
+        Assert.Equal("Microsoft.Maui.Controls.Shapes.Ellipse", Item("Ellipse").FullName);
+        Assert.Equal(("Shell", HostToolboxKinds.PageRoot), (Item("FlyoutItem").Category, Item("FlyoutItem").Kind));
 
-        // Not abstract, generic, hidden, a page or a view without a public constructor; not another XAML namespace's.
-        Assert.DoesNotContain(controls, c => c.FullName is "Microsoft.Maui.Controls.View" or "Microsoft.Maui.Controls.ContentPage" or "Microsoft.Maui.Controls.ItemsView");
-        Assert.All(controls, c => Assert.True(c.Assembly is "Microsoft.Maui.Controls" or "MauiNt.Modern", c.FullName));
-        Assert.Equal(controls.Length, controls.Select(c => c.FullName[(c.FullName.LastIndexOf('.') + 1)..]).Distinct().Count());
+        // [ToolboxItem(false)] (template parts, base classes, a control's own parts), and elements that do not say they
+        // are items; abstract, obsolete and hidden types.
+        Assert.DoesNotContain(Maui, e => e.Type.Name is "ContentPresenter" or "TemplatedView" or "SwipeItemView" or "SelectableItemsView" or "SuggestionList"
+            or "Span" or "GradientStop" or "TapGestureRecognizer" or "ShellItem" or "MenuItem" or "SwipeItem" or "View" or "ListView" or "Frame");
+        Assert.All(Maui, e => Assert.True(e.Item.Assembly is "Microsoft.Maui.Controls" or "MauiNt.Modern", e.Item.FullName));
+        Assert.Equal(Maui.Length, Maui.Select(e => e.Type.Name).Distinct().Count());
+    }
+
+    [Fact]
+    public void ToolboxItemDecidesWithInheritance()
+    {
+        // A view without the attribute is an item (a third-party or project control); [ToolboxItem(false)] hides it and
+        // what derives from it, unless that says [ToolboxItem(true)].
+        Assert.True(ToolboxRules.InToolbox(typeof(Plain)));
+        Assert.False(ToolboxRules.InToolbox(typeof(Hidden)));
+        Assert.False(ToolboxRules.InToolbox(typeof(FromHidden)));
+        Assert.True(ToolboxRules.InToolbox(typeof(ShownAgain)));
+
+        // Any other element only when it says it is one.
+        Assert.False(ToolboxRules.InToolbox(typeof(Span)));
+        Assert.True(ToolboxRules.InToolbox(typeof(DeclaredElement)));
+    }
+
+    [Fact]
+    public void FiltersAreMatchedAsVisualStudioDoes()
+    {
+        // MAUI's: Shell's items in a Shell, a page's bar items on any page (a Shell is one), controls everywhere.
+        Assert.True(ToolboxRules.Supported(typeof(FlyoutItem), typeof(Shell)));
+        Assert.False(ToolboxRules.Supported(typeof(FlyoutItem), typeof(ContentPage)));
+        Assert.True(ToolboxRules.Supported(typeof(ToolbarItem), typeof(ContentPage)));
+        Assert.True(ToolboxRules.Supported(typeof(ToolbarItem), typeof(Shell)));
+        Assert.False(ToolboxRules.Supported(typeof(ToolbarItem), typeof(VerticalStackLayout)));
+        Assert.True(ToolboxRules.Supported(typeof(Button), typeof(ContentPage)));
+        Assert.True(ToolboxRules.Supported(typeof(Button), typeof(Shell)));
+        Assert.True(ToolboxRules.Supported(typeof(FlyoutItem), null));
+
+        // A designer's Require needs the string on the item; a Prevent on either side excludes it.
+        Assert.False(ToolboxRules.Supported(typeof(Plain), typeof(RequiringRoot)));
+        Assert.True(ToolboxRules.Supported(typeof(Tagged), typeof(RequiringRoot)));
+        Assert.False(ToolboxRules.Supported(typeof(Tagged), typeof(PreventingRoot)));
+        Assert.False(ToolboxRules.Supported(typeof(Preventing), typeof(RequiringRoot)));
+
+        // Custom: the designer decides.
+        Assert.True(ToolboxRules.Supported(typeof(Plain), typeof(CustomRoot), _ => true));
+        Assert.False(ToolboxRules.Supported(typeof(Plain), typeof(CustomRoot), _ => false));
+        Assert.True(ToolboxRules.Supported(typeof(Plain), typeof(RequiringRoot.Allowing), _ => false));
     }
 
     [Fact]
@@ -43,27 +87,10 @@ public sealed class ToolboxDiscoveryTests
         Assert.Equal(HostToolboxKinds.Container, ProjectToolbox.KindOf(typeof(ScrollView)));
         Assert.Equal(HostToolboxKinds.Items, ProjectToolbox.KindOf(typeof(CollectionView)));
         Assert.Equal(HostToolboxKinds.Shape, ProjectToolbox.KindOf(typeof(Ellipse)));
+        Assert.Equal(HostToolboxKinds.PageRoot, ProjectToolbox.KindOf(typeof(ToolbarItem)));
 
         // A content view that builds its content has a size of its own.
         Assert.Equal(HostToolboxKinds.Control, ProjectToolbox.KindOf(typeof(Filled)));
-    }
-
-    [Fact]
-    public void APageRootOffersTheElementsItsCollectionsTake()
-    {
-        static string[] Names(HostToolboxType[] types, string category) =>
-            [.. types.Where(t => t.Category == category).Select(t => t.FullName[(t.FullName.LastIndexOf('.') + 1)..])];
-
-        HostToolboxType[] shell = ProjectToolbox.PageRootTypes(typeof(Shell), Elements);
-        Assert.Equal(["FlyoutItem", "TabBar", "Tab", "ShellContent"], Names(shell, "Shell"));
-        Assert.Contains("ToolbarItem", Names(shell, "Page"));
-        Assert.All(shell, t => Assert.Equal(HostToolboxKinds.PageRoot, t.Kind));
-
-        Assert.Contains("ContentPage", Names(ProjectToolbox.PageRootTypes(typeof(TabbedPage), Elements), "MultiPage"));
-        Assert.DoesNotContain(ProjectToolbox.PageRootTypes(typeof(ContentPage), Elements), t => t.FullName.EndsWith(".ContentPage", StringComparison.Ordinal));
-
-        // A view's collections (its children, its gesture recognizers) take no toolbox elements besides views.
-        Assert.Empty(ProjectToolbox.PageRootTypes(typeof(VerticalStackLayout), Elements));
     }
 
     [Fact]
@@ -82,4 +109,36 @@ public sealed class ToolboxDiscoveryTests
     {
         public Filled() => Content = new Label { Text = "Filled" };
     }
+
+    private class Plain : View;
+
+    [ToolboxItem(false)]
+    private class Hidden : View;
+
+    private class FromHidden : Hidden;
+
+    [ToolboxItem(true)]
+    private sealed class ShownAgain : Hidden;
+
+    [ToolboxItem(true)]
+    private sealed class DeclaredElement : Element;
+
+    [ToolboxItemFilter("Test.Tag", ToolboxItemFilterType.Allow)]
+    private sealed class Tagged : View;
+
+    [ToolboxItemFilter("Test.Tag", ToolboxItemFilterType.Prevent)]
+    private sealed class Preventing : View;
+
+    [ToolboxItemFilter("Test.Tag", ToolboxItemFilterType.Require)]
+    private sealed class RequiringRoot : ContentPage
+    {
+        [ToolboxItemFilter("Test.Other", ToolboxItemFilterType.Allow)]
+        internal sealed class Allowing : ContentPage;
+    }
+
+    [ToolboxItemFilter("Test.Tag", ToolboxItemFilterType.Prevent)]
+    private sealed class PreventingRoot : ContentPage;
+
+    [ToolboxItemFilter("Test.Custom", ToolboxItemFilterType.Custom)]
+    private sealed class CustomRoot : ContentPage;
 }

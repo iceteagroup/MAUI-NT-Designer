@@ -12,10 +12,11 @@ namespace MauiNT.Designer.SurfaceHost;
 internal static class ProjectToolbox
 {
     /// <summary>
-    /// The public, concrete views of the project's assembly with a public parameterless constructor, except pages and
-    /// the class of the document being designed (a view cannot contain itself).
+    /// The public, concrete views of the project's assembly with a public parameterless constructor that are toolbox
+    /// items (<see cref="ToolboxRules"/>) and that <paramref name="supported"/> takes, except pages and the class of the
+    /// document being designed (a view cannot contain itself).
     /// </summary>
-    public static HostToolboxType[] Types(Assembly? main, string? exceptClass, IReadOnlyList<Assembly>? designAssemblies = null)
+    public static HostToolboxType[] Types(Assembly? main, string? exceptClass, IReadOnlyList<Assembly>? designAssemblies = null, Func<Type, bool>? supported = null)
     {
         if (main is null)
         {
@@ -40,7 +41,9 @@ internal static class ProjectToolbox
                 && typeof(View).IsAssignableFrom(t)
                 && !typeof(Page).IsAssignableFrom(t)
                 && !string.Equals(t.FullName, exceptClass, StringComparison.Ordinal)
-                && t.GetConstructor(Type.EmptyTypes) is not null)
+                && t.GetConstructor(Type.EmptyTypes) is not null
+                && ToolboxRules.InToolbox(t)
+                && (supported?.Invoke(t) ?? true))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .Select(t => new HostToolboxType(assembly, t.FullName!, name.Version?.ToString(), file, t.GetCustomAttribute<DescriptionAttribute>()?.Description, ToolboxIcons.For(t, designAssemblies ?? [])))];
     }
@@ -78,23 +81,23 @@ internal static class ProjectToolbox
     }
 
     /// <summary>
-    /// The controls of MAUI's XAML namespace, the toolbox's own: the public, concrete views with a public parameterless
-    /// constructor that are not obsolete or hidden from the editor, of every assembly that maps a CLR namespace into
-    /// MAUI's XAML namespace (<c>[XmlnsDefinition]</c>: MAUI's, and MAUI NT's modern controls). The assemblies are the
-    /// ones the host has loaded and the project's copy-local files that use MAUI (MAUI NT itself comes from the
-    /// project). One control per name, MAUI's first.
+    /// The toolbox items of MAUI's XAML namespace, the toolbox's own: of the elements XAML creates there
+    /// (<see cref="MauiElementTypes"/>), those that are toolbox items by their <c>[ToolboxItem]</c>
+    /// (<see cref="ToolboxRules.InToolbox"/>): MAUI's and MAUI NT's controls, and the elements of page roots (a Shell's
+    /// items, a page's bar items) that say they are. Which of them a document offers is for its filters
+    /// (<see cref="ToolboxRules.Supported"/>).
     /// </summary>
     /// <param name="files">The assembly files to look in besides the loaded ones: the project's copy-local files.</param>
     /// <param name="designAssemblies">The project's design assemblies, whose embedded <c>Namespace.Type.Icon.*</c> are toolbox icons too.</param>
-    public static HostToolboxType[] MauiTypes(IEnumerable<string> files, IReadOnlyList<Assembly>? designAssemblies = null) =>
+    public static ToolboxEntry[] MauiTypes(IEnumerable<string> files, IReadOnlyList<Assembly>? designAssemblies = null) =>
         MauiTypes(MauiElementTypes(files), designAssemblies);
 
-    /// <summary>The views of <paramref name="elements"/> (<see cref="MauiElementTypes"/>) as toolbox controls, except pages.</summary>
-    public static HostToolboxType[] MauiTypes(IEnumerable<Type> elements, IReadOnlyList<Assembly>? designAssemblies = null) =>
+    /// <summary>The toolbox items of <paramref name="elements"/> (<see cref="MauiElementTypes"/>).</summary>
+    public static ToolboxEntry[] MauiTypes(IEnumerable<Type> elements, IReadOnlyList<Assembly>? designAssemblies = null) =>
         [.. elements
-            .Where(t => typeof(View).IsAssignableFrom(t) && !typeof(Page).IsAssignableFrom(t))
-            .Select(t => Describe(t, t.Assembly.Location, designAssemblies))
-            .OrderBy(t => t.FullName[(t.FullName.LastIndexOf('.') + 1)..], StringComparer.Ordinal)];
+            .Where(ToolboxRules.InToolbox)
+            .Select(t => new ToolboxEntry(t, Describe(t, t.Assembly.Location, designAssemblies)))
+            .OrderBy(e => e.Type.Name, StringComparer.Ordinal)];
 
     /// <summary>
     /// The elements XAML can create in MAUI's XAML namespace: the public, concrete, non-generic, top-level elements with
@@ -132,87 +135,6 @@ internal static class ProjectToolbox
         return [.. result];
     }
 
-    /// <summary>
-    /// The elements a document whose root is a page <paramref name="root"/> takes besides views (M6: a Shell's items, sections
-    /// and contents, a TabbedPage's pages, a page's toolbar and menu bar items): those of <paramref name="elements"/>
-    /// that its collection properties take (<c>IList&lt;T&gt;</c> of a type a view is not, or the type being such a
-    /// list itself), and the children those take in turn (their content property's or their own list's), nearest first.
-    /// Each is under the name of the type that declares the root's collection it is reached from.
-    /// </summary>
-    public static HostToolboxType[] PageRootTypes(Type root, IEnumerable<Type> elements)
-    {
-        if (!typeof(Page).IsAssignableFrom(root))
-        {
-            // A view's collections (its gesture recognizers) are its properties, not toolbox items.
-            return [];
-        }
-
-        Type[] candidates = [.. elements.Where(t => !typeof(View).IsAssignableFrom(t))];
-        var found = new Dictionary<Type, string>();
-        var order = new List<Type>();
-        var level = new List<(Type Type, string? Category)> { (root, null) };
-        var seen = new HashSet<Type> { root };
-        while (level.Count > 0)
-        {
-            var next = new List<(Type, string?)>();
-            foreach ((Type type, string? category) in level)
-            {
-                foreach ((Type item, string declaring) in Collections(type))
-                {
-                    foreach (Type candidate in candidates.Where(c => item.IsAssignableFrom(c)))
-                    {
-                        string reached = category ?? declaring;
-                        if (seen.Add(candidate))
-                        {
-                            found[candidate] = reached;
-                            order.Add(candidate);
-                            next.Add((candidate, reached));
-                        }
-                    }
-                }
-            }
-
-            level = next;
-        }
-
-        return [.. order.Select(t => Describe(t, t.Assembly.Location, null) with { Category = found[t], Kind = HostToolboxKinds.PageRoot })];
-
-        // The item types of a type's collections, with the type that declares each: the root's collection properties,
-        // and below it the children XAML writes in an element (its content property's, or its own when it is a list).
-        IEnumerable<(Type Item, string Declaring)> Collections(Type type)
-        {
-            if (ListItem(type) is { } own)
-            {
-                yield return (own, PlainName(type));
-            }
-
-            string? content = null;
-            for (Type? b = type; b is not null && content is null; b = b.BaseType)
-            {
-                content = b.GetCustomAttribute<ContentPropertyAttribute>(inherit: false)?.Name;
-            }
-
-            foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.GetMethod is { IsPublic: true } && p.GetIndexParameters().Length == 0 && (type == root || p.Name == content)))
-            {
-                if (ListItem(property.PropertyType) is { } item)
-                {
-                    yield return (item, PlainName(property.DeclaringType!));
-                }
-            }
-        }
-
-        // The T of IList<T>, unless a view is one (a layout's children are the toolbox's views).
-        static Type? ListItem(Type type)
-        {
-            Type? list = type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IList<>) ? type
-                : type.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IList<>));
-            Type? item = list?.GetGenericArguments()[0];
-            return item is null || item == typeof(object) || item.IsAssignableFrom(typeof(View)) ? null : item;
-        }
-
-        static string PlainName(Type type) => type.Name.Split('`')[0];
-    }
 
     // The CLR namespaces an assembly maps into MAUI's XAML namespace.
     private static HashSet<string?> MauiNamespaces(Assembly assembly)
@@ -310,15 +232,22 @@ internal static class ProjectToolbox
         HostToolboxKinds.Container => "Layouts",
         HostToolboxKinds.Items => "Items",
         HostToolboxKinds.Shape => "Shapes",
+        HostToolboxKinds.PageRoot => "Elements",
         _ => "Common",
     };
 
     /// <summary>
-    /// What a control is (<see cref="HostToolboxKinds"/>): a shape, a view of items, a container (a layout, or a view
+    /// What a toolbox item is (<see cref="HostToolboxKinds"/>): an element that is not a view (it goes where an element
+    /// takes it), a shape, a view of items, a container (a layout, or a view
     /// whose content property takes a view and is empty when it is created), or a control with a size of its own.
     /// </summary>
     internal static string KindOf(Type type)
     {
+        if (!typeof(View).IsAssignableFrom(type))
+        {
+            return HostToolboxKinds.PageRoot;
+        }
+
         if (typeof(Microsoft.Maui.Controls.Shapes.Shape).IsAssignableFrom(type))
         {
             return HostToolboxKinds.Shape;
@@ -363,16 +292,17 @@ internal static class ProjectToolbox
 
     /// <summary>
     /// The controls of the project's referenced assemblies (its packages, references and the projects it references):
-    /// the public, concrete views with a public parameterless constructor that are not obsolete or hidden from the
-    /// editor, of each runtime file the project copies locally that uses MAUI, except the runtime's, MAUI's, MAUI NT's
-    /// and the project's own assembly. Each is under its assembly's name. A reference that cannot be loaded offers nothing.
+    /// the public, concrete elements with a public parameterless constructor that are not obsolete or hidden from the
+    /// editor and are toolbox items (<see cref="ToolboxRules.InToolbox"/>), of each runtime file the project copies
+    /// locally that uses MAUI, except the runtime's, MAUI's, MAUI NT's and the project's own assembly. Each is under its
+    /// <c>[Category]</c>, else its assembly's name. A reference that cannot be loaded offers nothing.
     /// </summary>
     /// <param name="main">The project's assembly.</param>
     /// <param name="copyLocal">The project's runtime files.</param>
     /// <param name="designAssemblies">The project's design assemblies, whose embedded <c>Namespace.Type.Icon.*</c> are toolbox icons too.</param>
-    public static HostToolboxType[] ReferencedTypes(Assembly? main, IEnumerable<string> copyLocal, IReadOnlyList<Assembly>? designAssemblies = null)
+    public static ToolboxEntry[] ReferencedTypes(Assembly? main, IEnumerable<string> copyLocal, IReadOnlyList<Assembly>? designAssemblies = null)
     {
-        var result = new List<HostToolboxType>();
+        var result = new List<ToolboxEntry>();
         foreach (string path in copyLocal.Distinct(StringComparer.Ordinal))
         {
             string assemblyName = Path.GetFileNameWithoutExtension(path);
@@ -395,30 +325,26 @@ internal static class ProjectToolbox
 
             // The controls it puts in MAUI's XAML namespace are MAUI's own (MauiTypes).
             HashSet<string?> mauiNamespaces = MauiNamespaces(assembly);
-            Type[] views;
+            Type[] items;
             try
             {
-                views = [.. Views(assembly).Where(t => !mauiNamespaces.Contains(t.Namespace) && Browsable(t))];
+                items = [.. Creatable(assembly).Where(t => typeof(Element).IsAssignableFrom(t) && !mauiNamespaces.Contains(t.Namespace) && Browsable(t) && ToolboxRules.InToolbox(t))];
             }
             catch (Exception e) when (e is FileNotFoundException or FileLoadException or TypeLoadException)
             {
                 continue; // A reference whose own references are missing offers nothing.
             }
 
-            result.AddRange(views.Select(t => Describe(t, path, designAssemblies)));
+            result.AddRange(items.Select(t => new ToolboxEntry(t, Describe(t, path, designAssemblies))));
         }
 
-        return [.. result.OrderBy(t => t.Assembly, StringComparer.Ordinal).ThenBy(t => t.FullName, StringComparer.Ordinal)];
+        return [.. result.OrderBy(e => e.Item.Assembly, StringComparer.Ordinal).ThenBy(e => e.Item.FullName, StringComparer.Ordinal)];
     }
 
     // Assemblies that are not the user's: the runtime's, MAUI's and MAUI NT's.
     internal static bool IsFramework(string assemblyName) =>
         assemblyName.StartsWith("System", StringComparison.Ordinal) || assemblyName.StartsWith("Microsoft.", StringComparison.Ordinal)
         || assemblyName.StartsWith("MauiNt", StringComparison.Ordinal) || assemblyName is "mscorlib" or "netstandard" or "WindowsBase";
-
-    // The public, concrete, non-generic, top-level views of an assembly with a public parameterless constructor (not pages).
-    private static IEnumerable<Type> Views(Assembly assembly) =>
-        Creatable(assembly).Where(t => typeof(View).IsAssignableFrom(t) && !typeof(Page).IsAssignableFrom(t));
 
     // The public, concrete, non-generic, top-level classes of an assembly with a public parameterless constructor.
     private static IEnumerable<Type> Creatable(Assembly assembly)

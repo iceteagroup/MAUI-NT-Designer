@@ -74,12 +74,13 @@ public sealed class ShellDesignTests : IAsyncLifetime
     {
         JsonElement[] items = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("items").EnumerateArray()];
         string[] shell = [.. items.Where(i => i.GetProperty("category").GetString() == "Shell").Select(i => i.GetProperty("displayName").GetString()!)];
-        Assert.Equal(["FlyoutItem", "TabBar", "Tab", "ShellContent"], shell);
-        // A page's bar items, from the collections Shell has as a page.
+        Assert.Equal(["FlyoutItem", "ShellContent", "Tab", "TabBar"], shell.Order(StringComparer.Ordinal));
+        // A page's bar items ([ToolboxItemFilter] Require Page: a Shell is a page); pages are no toolbox items.
         string[] page = [.. items.Where(i => i.GetProperty("category").GetString() == "Page").Select(i => i.GetProperty("displayName").GetString()!)];
         Assert.Contains("ToolbarItem", page);
         Assert.Contains("MenuBarItem", page);
         Assert.Contains("MenuFlyoutItem", page);
+        Assert.DoesNotContain("ContentPage", page);
 
         // Another document's toolbox has none of them.
         string view = Path.Combine(dir, "View.xaml");

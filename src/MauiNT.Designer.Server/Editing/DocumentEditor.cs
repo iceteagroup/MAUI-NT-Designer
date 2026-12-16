@@ -476,7 +476,7 @@ internal sealed class DocumentEditor
                 Kind = HostEditKind.Add,
                 Target = parentIndex,
                 Items = [new HostPlacement(-1, box.X, box.Y, box.W, box.H)],
-                TypeNamespace = MauiNamespace,
+                TypeNamespace = item.TypeNamespace ?? MauiNamespace,
                 TypeName = item.TypeName,
                 Position = index,
                 NoPlacement = true,

@@ -84,10 +84,10 @@ public sealed class ToolboxChooseTests : IClassFixture<ToolboxChooseTests.BuiltP
             // MAUI's controls and the referenced library's, all chosen; not the project's own (always in its toolbox).
             JsonElement[] offered = await ChoicesAsync(designer, documentId, "{}");
             Assert.True(Choice(offered, "maui:Button").GetProperty("chosen").GetBoolean());
-            JsonElement presenter = Choice(offered, "maui:ContentPresenter");
-            Assert.True(presenter.GetProperty("chosen").GetBoolean());
-            Assert.Equal("Microsoft.Maui.Controls.ContentPresenter", presenter.GetProperty("typeName").GetString());
-            Assert.DoesNotContain(offered, c => c.GetProperty("id").GetString() is "maui:ContentPage" or "maui:View" or "maui:Map");
+            JsonElement boxView = Choice(offered, "maui:BoxView");
+            Assert.True(boxView.GetProperty("chosen").GetBoolean());
+            Assert.Equal("Microsoft.Maui.Controls.BoxView", boxView.GetProperty("typeName").GetString());
+            Assert.DoesNotContain(offered, c => c.GetProperty("id").GetString() is "maui:ContentPage" or "maui:View" or "maui:Map" or "maui:ContentPresenter" or "maui:TemplatedView");
             JsonElement gizmo = Choice(offered, Gizmo);
             Assert.Equal("Vendor", gizmo.GetProperty("assemblyName").GetString());
             Assert.True(gizmo.GetProperty("chosen").GetBoolean());
@@ -116,16 +116,16 @@ public sealed class ToolboxChooseTests : IClassFixture<ToolboxChooseTests.BuiltP
             int documentId = await OpenAsync(designer);
             JsonElement[] items = await ListAsync(designer, documentId);
             Assert.DoesNotContain(items, i => i.GetProperty("id").GetString() is "maui:Button" or Gizmo);
-            Assert.Single(items, i => i.GetProperty("id").GetString() == "maui:ContentPresenter");
+            Assert.Single(items, i => i.GetProperty("id").GetString() == "maui:BoxView");
 
             JsonElement[] reset = await ChoicesAsync(designer, documentId, $$$"""{"add":["maui:Button","{{{Gizmo}}}"]}""");
             Assert.True(Choice(reset, "maui:Button").GetProperty("chosen").GetBoolean());
             Assert.True(Choice(reset, Gizmo).GetProperty("chosen").GetBoolean());
 
-            await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"maui:ContentPresenter","parentId":"e0","bounds":{"x":20,"y":30,"width":0,"height":0}}""");
+            await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"maui:BoxView","parentId":"e0","bounds":{"x":20,"y":30,"width":0,"height":0}}""");
             await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"{{{Gizmo}}}","parentId":"e0","bounds":{"x":20,"y":130,"width":0,"height":0}}""");
             string text = (await designer.Request("document/text", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("text").GetString()!;
-            Assert.Contains("<ContentPresenter AbsoluteLayout.LayoutBounds=\"20,30,", text, StringComparison.Ordinal);
+            Assert.Matches("<BoxView [^>]*AbsoluteLayout.LayoutBounds=\"20,30,", text);
             // The vendor's control under a prefix declared for its clr-namespace.
             System.Text.RegularExpressions.Match declared = System.Text.RegularExpressions.Regex.Match(text, "xmlns:(\\w+)=\"clr-namespace:Vendor;assembly=Vendor\"");
             Assert.True(declared.Success, text);

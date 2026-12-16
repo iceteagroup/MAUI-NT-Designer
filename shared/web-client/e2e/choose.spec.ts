@@ -86,17 +86,17 @@ test('Choose Items from the toolbox\'s context menu removes controls and puts th
 
   // Every control of the project's assemblies is checked; the filter narrows the list.
   await expect(dialog.locator('tr[data-choice="maui:Button"] input')).toBeChecked();
-  await expect(dialog.locator('tr[data-choice="maui:ContentPresenter"] input')).toBeChecked();
+  await expect(dialog.locator('tr[data-choice="maui:BoxView"] input')).toBeChecked();
   await expect(dialog.locator('tr[data-choice="maui:Map"]')).toHaveCount(0);
-  await page.fill('#choose-filter', 'ContentPresenter');
+  await page.fill('#choose-filter', 'BoxView');
   await expect(dialog.locator('table')).toHaveAttribute('data-shown', '1');
-  await dialog.locator('tr[data-choice="maui:ContentPresenter"] input').uncheck();
+  await dialog.locator('tr[data-choice="maui:BoxView"] input').uncheck();
   await page.fill('#choose-filter', '');
   await dialog.locator('tr[data-choice="maui:Button"] input').uncheck();
   await page.click('#choose-ok');
   await expect(dialog).toHaveCount(0);
 
-  await expect(page.locator('.toolbox-item[data-item="maui:ContentPresenter"]')).toHaveCount(0);
+  await expect(page.locator('.toolbox-item[data-item="maui:BoxView"]')).toHaveCount(0);
   await expect(page.locator('.toolbox-item[data-item="maui:Button"]')).toHaveCount(0);
 
   // Cancel changes nothing.
