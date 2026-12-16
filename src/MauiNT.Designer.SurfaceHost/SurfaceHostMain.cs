@@ -453,25 +453,31 @@ internal static class SurfaceHostMain
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ViewChanged = shadowChanged }, default);
                             break;
                         case HostOperation.ToolboxTypes when request.Text == "references":
-                            // The references' controls the document's designer supports (its root's [ToolboxItemFilter]s).
-                            Func<Type, bool> referencesFilter = ToolboxFilter(documents, request.DocumentId);
+                            // The references' controls; where they are available is ToolboxSupport's.
                             HostToolboxType[] referenced = await ui.InvokeAsync(() => ReferencedToolbox.Get(Project, () => ProjectToolbox.ReferencedTypes(MauiXamlLoader.LocalAssembly, ProjectReferencePaths, DesignAssemblies))
-                                .Where(e => referencesFilter(e.Type)).Select(e => e.Item).ToArray());
+                                .Select(e => e.Item).ToArray());
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = referenced }, default);
                             break;
                         case HostOperation.ToolboxTypes when request.Text == "maui":
-                            // MAUI's and MAUI NT's toolbox items the document's designer supports: its controls, and the
-                            // elements of its root (a Shell's items, a page's bar items; M6).
-                            Func<Type, bool> mauiFilter = ToolboxFilter(documents, request.DocumentId);
+                            // MAUI's and MAUI NT's toolbox items: its controls, and the other elements that say they are
+                            // items (a Shell's items, a page's bar items; M6). Where they are available is ToolboxSupport's.
                             HostToolboxType[] maui = await ui.InvokeAsync(() => MauiToolbox.Get(Project, () => ProjectToolbox.MauiTypes(MauiElementTypes, DesignAssemblies))
-                                .Where(e => mauiFilter(e.Type)).Select(e => e.Item).ToArray());
+                                .Select(e => e.Item).ToArray());
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = maui }, default);
                             break;
                         case HostOperation.ToolboxTypes:
                             string? ownClass = documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? listing) ? ProjectToolbox.XClass(listing.Load.Document) : null;
-                            Func<Type, bool> ownFilter = ToolboxFilter(documents, request.DocumentId);
-                            HostToolboxType[] toolboxTypes = await ui.InvokeAsync(() => ProjectToolbox.Types(MauiXamlLoader.LocalAssembly, ownClass, DesignAssemblies, ownFilter));
+                            HostToolboxType[] toolboxTypes = await ui.InvokeAsync(() => ProjectToolbox.Types(MauiXamlLoader.LocalAssembly, ownClass, DesignAssemblies));
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = toolboxTypes }, default);
+                            break;
+                        case HostOperation.ToolboxSupport:
+                            // Which items the context element (Indexes[0]) takes, by their [ToolboxItemFilter]s (Visual Studio's rules).
+                            HostTypeRef[] candidates = request.Types ?? [];
+                            bool[] supported = await ui.InvokeAsync(() =>
+                                documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? context) && context.Design is { } contextDesign
+                                    ? contextDesign.ToolboxSupport(request.Indexes is [int at, ..] ? at : 0, candidates)
+                                    : [.. candidates.Select(_ => true)]);
+                            await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, Supported = supported }, default);
                             break;
                         case HostOperation.Binding when request.Text == "types":
                             HostToolboxType[] dataTypes = await ui.InvokeAsync(() => ProjectToolbox.DataTypes(MauiXamlLoader.LocalAssembly));
@@ -802,20 +808,6 @@ internal static class SurfaceHostMain
     // without a project the host's own folder (the designer's build, which has a MAUI NT).
     private static IEnumerable<string> MauiToolboxFiles =>
         Project is not null ? ProjectReferencePaths : Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll");
-
-    // Whether the designer of a document supports a toolbox item: the [ToolboxItemFilter]s of its root element's type
-    // against the item's (ToolboxRules.Supported); for a custom filter, whether the root takes the type. Everything
-    // without a document. Call the result on the UI thread.
-    private static Func<Type, bool> ToolboxFilter(Dictionary<int, HostSurface> documents, int? documentId)
-    {
-        if (documentId is not int id || !documents.TryGetValue(id, out HostSurface? surface) || surface.Load.Root is not { } root)
-        {
-            return _ => true;
-        }
-
-        HostDesign? design = surface.Design;
-        return type => ToolboxRules.Supported(type, root.GetType(), design is null ? null : t => design.Commands.CanParent(design.Model.Root, t));
-    }
 
     // The toolbox's controls, read once for the project's code that is loaded (the types do not change until it is).
     private static readonly ToolboxCache<ToolboxEntry[]> MauiToolbox = new();

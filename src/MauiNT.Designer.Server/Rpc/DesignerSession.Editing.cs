@@ -94,6 +94,7 @@ internal sealed partial class DesignerSession
         if (p.ToolboxItemId is not null)
         {
             await EnsureToolboxCatalogAsync(editor, cancellationToken);
+            await EnsureAvailableAsync(editor, p.ToolboxItemId, editor.Selection.Count > 0 ? editor.Selection[0] : null, cancellationToken);
         }
 
         return await Guarded(() => Json(editor.BeginDrag(p.Kind, p.Handle, [.. p.ComponentIds.Select(ComponentIds.Parse)], p.Pointer, registry.Settings.Current, p.ToolboxItemId), ProtocolJsonContext.Default.DragPackage));
@@ -119,6 +120,7 @@ internal sealed partial class DesignerSession
         var p = (ComponentAddParams)parameters;
         DocumentEditor editor = Editor(p.DocumentId);
         await EnsureToolboxCatalogAsync(editor, cancellationToken);
+        await EnsureAvailableAsync(editor, p.ToolboxItemId, ComponentIds.Parse(p.ParentId), cancellationToken);
         await ApplyAsync(editor, () => editor.AddAsync(p.ToolboxItemId, ComponentIds.Parse(p.ParentId), (p.Bounds.X, p.Bounds.Y, p.Bounds.Width, p.Bounds.Height), p.Index, p.Placed ?? true, Values(p.Properties), p.ReplaceContent == true), cancellationToken);
         return JsonSerializer.SerializeToElement(new ComponentAddResult { ComponentId = ComponentIds.Of(editor.Selection.FirstOrDefault()) }, ProtocolJsonContext.Default.ComponentAddResult);
     }
@@ -766,7 +768,58 @@ internal sealed partial class DesignerSession
         }
 
         (Toolbox.Catalog catalog, IEnumerable<Toolbox.Item> project, ToolboxSelection selection) = await ToolboxSourcesAsync(document, cancellationToken);
-        return JsonSerializer.SerializeToElement(Toolbox.List(catalog, project, selection), ProtocolJsonContext.Default.ToolboxListResult);
+        Toolbox.Item[] items = Toolbox.Listed(catalog, project, selection);
+        bool[]? supported = null;
+        if (document?.Editor is { } editor && items.Length > 0)
+        {
+            // What the selection's context takes (Visual Studio's [ToolboxItemFilter] matching): the rest is disabled.
+            supported = await ToolboxSupportAsync(document, ToolboxContext(editor, p.ComponentId is null ? null : ComponentIds.Parse(p.ComponentId)), items, cancellationToken);
+        }
+
+        return JsonSerializer.SerializeToElement(Toolbox.List(items, supported), ProtocolJsonContext.Default.ToolboxListResult);
+    }
+
+    // The element toolbox items would be added to for a component: the component when it takes children, else the
+    // nearest element around it that does; the root without one. (Elements other than views go into the root's
+    // collections; the surface host matches those against the root.)
+    private static int ToolboxContext(DocumentEditor editor, int? component)
+    {
+        for (int i = component ?? -1; i >= 0 && editor.Layout[i] is { } element; i = element.ParentIndex)
+        {
+            if (element.AcceptsChildren)
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    // Whether the element at a context index takes each item, by their [ToolboxItemFilter]s (the surface host has the types).
+    private async Task<bool[]?> ToolboxSupportAsync(SurfaceDocument document, int context, IReadOnlyList<Toolbox.Item> items, CancellationToken cancellationToken)
+    {
+        HostResponse response = await hosts.QueryAsync(document.Host, new HostRequest
+        {
+            Id = 0,
+            Operation = HostOperation.ToolboxSupport,
+            Indexes = [context],
+            Types = [.. items.Select(Toolbox.TypeRef)],
+        }, cancellationToken);
+        return response.Supported is { } supported && supported.Length == items.Count ? supported : null;
+    }
+
+    // Refuses adding or dragging in an item the context does not take (what the toolbox shows disabled).
+    private async Task EnsureAvailableAsync(DocumentEditor editor, string toolboxItemId, int? component, CancellationToken cancellationToken)
+    {
+        if (Toolbox.Find(editor.ToolboxCatalog, toolboxItemId) is not { } item)
+        {
+            return;
+        }
+
+        if (await ToolboxSupportAsync(DocumentOf(editor), ToolboxContext(editor, component), [item], cancellationToken) is [false])
+        {
+            throw new RpcException(RpcErrorCodes.InvalidParams, $"{item.DisplayName} is not available here (its [ToolboxItemFilter] does not match).");
+        }
     }
 
     // What a document's toolbox is made of: its catalog (the controls of MAUI's XAML namespace, of the project's

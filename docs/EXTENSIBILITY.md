@@ -125,13 +125,18 @@ win over earlier ones (the built-ins).
 The toolbox is what the project uses: the controls of MAUI's XAML namespace (MAUI's and MAUI NT's, by the
 assemblies' `[XmlnsDefinition]`), the controls of the project's references (its packages and the projects it
 references) under their assembly's name, and the project's own controls. As in WinForms and WPF, a type's
-`[ToolboxItem]` (System.ComponentModel's, read with inheritance) decides: `[ToolboxItem(false)]` hides a type and what
-derives from it; a view without the attribute is an item (a third-party or project control), any other element (a Shell
-item, a toolbar item) only with `[ToolboxItem(true)]`. Abstract, non-creatable, `[Obsolete]` and
-`[EditorBrowsable(Never)]` types are never items. A type's `[ToolboxItemFilter]`s are matched against the document root's
-as Visual Studio's toolbox does (Require, Prevent, Allow; Custom asks the root's designer whether it takes the type):
-MAUI's Shell items require `Microsoft.Maui.Controls.Shell` and a page's toolbar and menu bar items
-`Microsoft.Maui.Controls.Page`, which Shell and Page allow. A control's category is its `[Category]` (MAUI NT's modern
+`[ToolboxItem]` (System.ComponentModel's) decides: the nearest declaration on the type or a base type;
+`[ToolboxItem(false)]` hides, except one inherited from another assembly (MAUI hides TemplatedView, not the controls
+others derive from it). Without one a view is an item (a third-party or project control), any other element (a Shell
+item, a toolbar item) only with `[ToolboxItem(true)]`. Abstract and non-creatable types, and those that declare
+`[Obsolete]`, `[Browsable(false)]`, `[EditorBrowsable(Never)]` or `[DesignTimeVisible(false)]`, are never items. A
+type's `[ToolboxItemFilter]`s are matched as Visual Studio's toolbox does (Require, Prevent, Allow; Custom asks the
+designer whether the context takes the type) against the context's: the selected element if it takes children, else
+the nearest element around it that does, else the root; for elements other than views, which go into the root's
+collections, the root. Items the context refuses are listed disabled (greyed, not added or dragged; the server refuses
+them too), and the toolbox lists again when the selection changes. MAUI's Shell items require
+`Microsoft.Maui.Controls.Shell` and a page's toolbar and menu bar items `Microsoft.Maui.Controls.Page`, which Shell
+and Page allow. A control's category is its `[Category]` (MAUI NT's modern
 controls say Modern), else its assembly's name (MAUI's own by what they are: Common, Layouts, Items, Shapes); its description is its
 `[Description]`, else the summary of its XML documentation. Choose Items (the toolbox's "Choose Items…") takes controls
 out of a project's toolbox and puts them back. A control's toolbox icon is, in this order: its `[ToolboxBitmap]`

@@ -47,9 +47,29 @@ public sealed class ToolboxDiscoveryTests
         Assert.False(ToolboxRules.InToolbox(typeof(FromHidden)));
         Assert.True(ToolboxRules.InToolbox(typeof(ShownAgain)));
 
+        // A [ToolboxItem(false)] inherited from another assembly does not hide: MAUI hides TemplatedView and
+        // ContentPresenter, not the controls others derive from them. Another element still needs [ToolboxItem(true)].
+        Assert.False(ToolboxRules.InToolbox(typeof(TemplatedView)));
+        Assert.True(ToolboxRules.InToolbox(typeof(FromTemplatedView)));
+        Assert.True(ToolboxRules.InToolbox(typeof(FromContentPresenter)));
+        Assert.False(ToolboxRules.InToolbox(typeof(FromMenuItem)));
+
         // Any other element only when it says it is one.
         Assert.False(ToolboxRules.InToolbox(typeof(Span)));
         Assert.True(ToolboxRules.InToolbox(typeof(DeclaredElement)));
+    }
+
+    [Fact]
+    public void ObsoleteBrowsableEditorBrowsableAndDesignTimeVisibleHideATypeThatDeclaresThem()
+    {
+        Assert.False(ToolboxRules.Hidden(typeof(Plain)));
+        Assert.True(ToolboxRules.Hidden(typeof(NotBrowsable)));
+        Assert.True(ToolboxRules.Hidden(typeof(NotDesignTimeVisible)));
+        Assert.True(ToolboxRules.Hidden(typeof(NeverBrowsable)));
+#pragma warning disable CS0618 // The type is obsolete: that is what is tested.
+        Assert.True(ToolboxRules.Hidden(typeof(Old)));
+#pragma warning restore CS0618
+        Assert.False(ToolboxRules.Hidden(typeof(FromNotBrowsable)));
     }
 
     [Fact]
@@ -122,6 +142,26 @@ public sealed class ToolboxDiscoveryTests
 
     [ToolboxItem(true)]
     private sealed class DeclaredElement : Element;
+
+    private sealed class FromTemplatedView : TemplatedView;
+
+    private sealed class FromContentPresenter : ContentPresenter;
+
+    private sealed class FromMenuItem : MenuItem;
+
+    [Browsable(false)]
+    private class NotBrowsable : View;
+
+    private sealed class FromNotBrowsable : NotBrowsable;
+
+    [DesignTimeVisible(false)]
+    private sealed class NotDesignTimeVisible : View;
+
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    private sealed class NeverBrowsable : View;
+
+    [Obsolete("Test")]
+    private sealed class Old : View;
 
     [ToolboxItemFilter("Test.Tag", ToolboxItemFilterType.Allow)]
     private sealed class Tagged : View;

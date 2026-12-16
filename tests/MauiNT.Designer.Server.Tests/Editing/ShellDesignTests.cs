@@ -82,12 +82,21 @@ public sealed class ShellDesignTests : IAsyncLifetime
         Assert.Contains("MenuFlyoutItem", page);
         Assert.DoesNotContain("ContentPage", page);
 
-        // Another document's toolbox has none of them.
+        Assert.All(items, i => Assert.False(i.TryGetProperty("disabled", out JsonElement d) && d.GetBoolean(), i.GetProperty("id").GetString()));
+
+        // Another document's toolbox lists them disabled (as Visual Studio greys what the designer does not take), and
+        // the server refuses adding them there.
         string view = Path.Combine(dir, "View.xaml");
         await File.WriteAllTextAsync(view, """<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"/>""");
         int other = (await designer.Request("document/open", $$$"""{"path":{{{JsonSerializer.Serialize(view)}}}}""")).GetProperty("documentId").GetInt32();
         JsonElement[] plain = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{other}}}}""")).GetProperty("items").EnumerateArray()];
-        Assert.DoesNotContain(plain, i => i.GetProperty("category").GetString() is "Shell" or "Page");
+        Assert.All(plain.Where(i => i.GetProperty("category").GetString() is "Shell" or "Page"), i => Assert.True(i.GetProperty("disabled").GetBoolean()));
+        Assert.False(plain.Single(i => i.GetProperty("displayName").GetString() == "Button").TryGetProperty("disabled", out _));
+        // With the selection (its context: the root here), the same.
+        JsonElement[] selected = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{other}}},"componentId":"e0"}""")).GetProperty("items").EnumerateArray()];
+        Assert.True(selected.Single(i => i.GetProperty("displayName").GetString() == "FlyoutItem").GetProperty("disabled").GetBoolean());
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => designer.Request("component/add", $$$"""{"documentId":{{{other}}},"toolboxItemId":"maui:FlyoutItem","parentId":"e0","bounds":{"x":0,"y":0,"width":0,"height":0}}"""));
+        Assert.Contains("not available here", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

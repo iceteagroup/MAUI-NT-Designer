@@ -458,6 +458,33 @@ internal sealed partial class HostDesign
 
     private static Placement[] Placements(HostEdit edit) => [.. edit.Items.Select(p => new Placement(p.Index, new Rect(p.X, p.Y, p.Width, p.Height)))];
 
+    /// <summary>
+    /// Whether the element at <paramref name="index"/> takes each toolbox item: the items' <c>[ToolboxItemFilter]</c>s
+    /// against the element's (ToolboxRules.Supported); where a <c>Custom</c> filter leaves it to the designer, whether
+    /// the element can parent the type. Elements other than views (a Shell's items, a page's bar items) go into the
+    /// root's collections wherever they are dropped (DesignCommands.Add), so the root is their context. A type that does
+    /// not resolve is not refused here.
+    /// </summary>
+    public bool[] ToolboxSupport(int index, HostTypeRef[] types)
+    {
+        XamlModelItem context = Model.ItemAt(Math.Clamp(index, 0, Model.Document.Elements.Count - 1));
+        return [.. types.Select(t =>
+        {
+            Type type;
+            try
+            {
+                type = ResolveType(t.Namespace, t.Name);
+            }
+            catch (ArgumentException)
+            {
+                return true;
+            }
+
+            XamlModelItem into = typeof(View).IsAssignableFrom(type) ? context : (XamlModelItem)Model.Root;
+            return ToolboxRules.Supported(type, into.ItemType, item => Commands.CanParent(into, item));
+        })];
+    }
+
     private static Type ResolveType(string? ns, string? name)
     {
         if (string.IsNullOrEmpty(name))

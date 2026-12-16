@@ -186,11 +186,22 @@ internal static class Toolbox
     /// The toolbox of a document: its catalog's controls the project did not remove with Choose Items, the elements of
     /// its root (M6), then the project's own controls.
     /// </summary>
-    public static ToolboxListResult List(Catalog catalog, IEnumerable<Item> project, ToolboxSelection selection)
+    public static ToolboxListResult List(Catalog catalog, IEnumerable<Item> project, ToolboxSelection selection) =>
+        List(Listed(catalog, project, selection), null);
+
+    /// <summary>The items of <see cref="List(Catalog, IEnumerable{Item}, ToolboxSelection)"/>, in its order.</summary>
+    public static Item[] Listed(Catalog catalog, IEnumerable<Item> project, ToolboxSelection selection)
     {
         Item[] own = [.. project];
-        return new() { Items = [.. Controls(catalog, own, selection).Concat(catalog.Items.Where(i => i.IsPageRoot)).Concat(own).Select(Describe)] };
+        return [.. Controls(catalog, own, selection).Concat(catalog.Items.Where(i => i.IsPageRoot)).Concat(own)];
     }
+
+    /// <summary>
+    /// The toolbox of <paramref name="items"/>, those the context does not take (<paramref name="supported"/>, one per
+    /// item: their <c>[ToolboxItemFilter]</c>s, as in Visual Studio) disabled: listed, but not added or dragged.
+    /// </summary>
+    public static ToolboxListResult List(IReadOnlyList<Item> items, IReadOnlyList<bool>? supported) =>
+        new() { Items = [.. items.Select((item, i) => supported is not null && i < supported.Count && !supported[i] ? Describe(item) with { Disabled = true } : Describe(item))] };
 
     /// <summary>The controls of <see cref="List"/>, without the elements of the root (XAML completion and editors use their types; Phase 16e, 16f).</summary>
     public static IEnumerable<Item> Entries(Catalog catalog, IEnumerable<Item> project, ToolboxSelection selection)

@@ -1147,10 +1147,12 @@ export interface ToolboxItem {
   assemblyName?: string;
   assemblyVersion?: string;
   source?: string;
+  disabled?: boolean;
 }
 
 export interface ToolboxListParams {
   documentId?: number;
+  componentId?: string;
 }
 
 export interface ToolboxListResult {
@@ -2330,9 +2332,11 @@ export const schema: Readonly<Record<string, Readonly<Record<string, FieldSchema
     assemblyName: { kind: 'string', optional: true },
     assemblyVersion: { kind: 'string', optional: true },
     source: { kind: 'string', optional: true },
+    disabled: { kind: 'boolean', optional: true },
   },
   ToolboxListParams: {
     documentId: { kind: 'integer', optional: true },
+    componentId: { kind: 'string', optional: true },
   },
   ToolboxListResult: {
     items: { kind: 'array', items: { kind: 'object', type: 'ToolboxItem' } },

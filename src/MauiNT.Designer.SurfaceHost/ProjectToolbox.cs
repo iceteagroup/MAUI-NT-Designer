@@ -13,10 +13,10 @@ internal static class ProjectToolbox
 {
     /// <summary>
     /// The public, concrete views of the project's assembly with a public parameterless constructor that are toolbox
-    /// items (<see cref="ToolboxRules"/>) and that <paramref name="supported"/> takes, except pages and the class of the
+    /// items (<see cref="ToolboxRules"/>), except pages and the class of the
     /// document being designed (a view cannot contain itself).
     /// </summary>
-    public static HostToolboxType[] Types(Assembly? main, string? exceptClass, IReadOnlyList<Assembly>? designAssemblies = null, Func<Type, bool>? supported = null)
+    public static HostToolboxType[] Types(Assembly? main, string? exceptClass, IReadOnlyList<Assembly>? designAssemblies = null)
     {
         if (main is null)
         {
@@ -42,8 +42,8 @@ internal static class ProjectToolbox
                 && !typeof(Page).IsAssignableFrom(t)
                 && !string.Equals(t.FullName, exceptClass, StringComparison.Ordinal)
                 && t.GetConstructor(Type.EmptyTypes) is not null
-                && ToolboxRules.InToolbox(t)
-                && (supported?.Invoke(t) ?? true))
+                && !ToolboxRules.Hidden(t)
+                && ToolboxRules.InToolbox(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .Select(t => new HostToolboxType(assembly, t.FullName!, name.Version?.ToString(), file, t.GetCustomAttribute<DescriptionAttribute>()?.Description, ToolboxIcons.For(t, designAssemblies ?? [])))];
     }
@@ -122,7 +122,7 @@ internal static class ProjectToolbox
             Type[] elements;
             try
             {
-                elements = [.. Creatable(assembly).Where(t => typeof(Element).IsAssignableFrom(t) && namespaces.Contains(t.Namespace) && Browsable(t))];
+                elements = [.. Creatable(assembly).Where(t => typeof(Element).IsAssignableFrom(t) && namespaces.Contains(t.Namespace) && !ToolboxRules.Hidden(t))];
             }
             catch (Exception e) when (e is FileNotFoundException or FileLoadException or TypeLoadException)
             {
@@ -150,11 +150,6 @@ internal static class ProjectToolbox
             return [];
         }
     }
-
-    // Neither obsolete nor hidden from the editor.
-    private static bool Browsable(Type type) =>
-        type.GetCustomAttribute<ObsoleteAttribute>() is null
-        && type.GetCustomAttribute<EditorBrowsableAttribute>() is not { State: EditorBrowsableState.Never };
 
     // The loaded assemblies, and those of the files that reference MAUI (read without loading them), loaded.
     private static IEnumerable<Assembly> UsingMaui(IEnumerable<string> files)
@@ -328,7 +323,7 @@ internal static class ProjectToolbox
             Type[] items;
             try
             {
-                items = [.. Creatable(assembly).Where(t => typeof(Element).IsAssignableFrom(t) && !mauiNamespaces.Contains(t.Namespace) && Browsable(t) && ToolboxRules.InToolbox(t))];
+                items = [.. Creatable(assembly).Where(t => typeof(Element).IsAssignableFrom(t) && !mauiNamespaces.Contains(t.Namespace) && !ToolboxRules.Hidden(t) && ToolboxRules.InToolbox(t))];
             }
             catch (Exception e) when (e is FileNotFoundException or FileLoadException or TypeLoadException)
             {
