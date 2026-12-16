@@ -6,9 +6,10 @@ using System.Text.Json;
 namespace MauiNT.Designer.Server.Tests.Editing;
 
 /// <summary>
-/// Phase 16o: Choose Items (<c>toolbox/choose</c>) for MAUI. It offers MAUI's own controls (the built-in items chosen,
-/// the others not) and the controls of the project's referenced assemblies: a copy of samples/CustomControls that
-/// references a library with a view. A choice is kept in the designer's settings, and a chosen control drops.
+/// Phase 16o: Choose Items (<c>toolbox/choose</c>) for MAUI. The toolbox is what the project uses, every control of it
+/// chosen until the project removes it: MAUI's and MAUI NT's controls and those of the project's references (a copy of
+/// samples/CustomControls that references a library with a view). A removal is kept in the designer's settings, and a
+/// control put back drops again.
 /// </summary>
 public sealed class ToolboxChooseTests : IClassFixture<ToolboxChooseTests.BuiltProject>, IAsyncLifetime
 {
@@ -80,39 +81,46 @@ public sealed class ToolboxChooseTests : IClassFixture<ToolboxChooseTests.BuiltP
             using Peer designer = await Peer.ConnectAsync(server);
             int documentId = await OpenAsync(designer);
 
-            // MAUI's controls (the built-in items chosen) and the referenced library's, not the project's own.
+            // MAUI's controls and the referenced library's, all chosen; not the project's own (always in its toolbox).
             JsonElement[] offered = await ChoicesAsync(designer, documentId, "{}");
             Assert.True(Choice(offered, "maui:Button").GetProperty("chosen").GetBoolean());
             JsonElement presenter = Choice(offered, "maui:ContentPresenter");
-            Assert.False(presenter.GetProperty("chosen").GetBoolean());
+            Assert.True(presenter.GetProperty("chosen").GetBoolean());
             Assert.Equal("Microsoft.Maui.Controls.ContentPresenter", presenter.GetProperty("typeName").GetString());
             Assert.DoesNotContain(offered, c => c.GetProperty("id").GetString() is "maui:ContentPage" or "maui:View" or "maui:Map");
             JsonElement gizmo = Choice(offered, Gizmo);
             Assert.Equal("Vendor", gizmo.GetProperty("assemblyName").GetString());
-            Assert.False(gizmo.GetProperty("chosen").GetBoolean());
+            Assert.True(gizmo.GetProperty("chosen").GetBoolean());
             Assert.DoesNotContain(offered, c => c.GetProperty("id").GetString()!.StartsWith("project:CustomControls:", StringComparison.Ordinal));
-            // MAUI NT's own assemblies offer only their modern controls (M5), the toolbox's or the others.
+            // MAUI NT's own assemblies offer only the controls they put in MAUI's XAML namespace: the modern ones (M5).
             Assert.DoesNotContain(offered, c => c.GetProperty("assemblyName").GetString()!.StartsWith("MauiNt", StringComparison.Ordinal) && c.GetProperty("assemblyName").GetString() != "MauiNt.Modern");
             Assert.Equal("MauiNt.Modern", Choice(offered, "maui:KanbanBoard").GetProperty("assemblyName").GetString());
 
-            // Add a MAUI control and the vendor's, remove a built-in.
-            JsonElement[] chosen = await ChoicesAsync(designer, documentId, $$$"""{"add":["maui:ContentPresenter","{{{Gizmo}}}"],"remove":["maui:Button"]}""");
-            Assert.True(Choice(chosen, "maui:ContentPresenter").GetProperty("chosen").GetBoolean());
-            Assert.False(Choice(chosen, "maui:Button").GetProperty("chosen").GetBoolean());
+            // The referenced library's control is in the toolbox under its assembly's name.
             JsonElement[] items = await ListAsync(designer, documentId);
-            Assert.Equal("Chosen items", Assert.Single(items, i => i.GetProperty("id").GetString() == "maui:ContentPresenter").GetProperty("category").GetString());
-            Assert.Equal("Reference (Vendor.dll)", Assert.Single(items, i => i.GetProperty("id").GetString() == Gizmo).GetProperty("source").GetString());
-            Assert.DoesNotContain(items, i => i.GetProperty("id").GetString() == "maui:Button");
+            JsonElement listed = Assert.Single(items, i => i.GetProperty("id").GetString() == Gizmo);
+            Assert.Equal(("Vendor", "Reference (Vendor.dll)"), (listed.GetProperty("category").GetString(), listed.GetProperty("source").GetString()));
+
+            // Remove a MAUI control and the vendor's.
+            JsonElement[] chosen = await ChoicesAsync(designer, documentId, $$$"""{"remove":["maui:Button","{{{Gizmo}}}"]}""");
+            Assert.False(Choice(chosen, "maui:Button").GetProperty("chosen").GetBoolean());
+            Assert.False(Choice(chosen, Gizmo).GetProperty("chosen").GetBoolean());
+            items = await ListAsync(designer, documentId);
+            Assert.DoesNotContain(items, i => i.GetProperty("id").GetString() is "maui:Button" or Gizmo);
         }
 
-        // A new server for the same project: the choices are still there, and the chosen controls drop.
+        // A new server for the same project: the removals are still there, and the controls put back drop.
         await using (TestServer server = await TestServer.StartAsync(built.Project, settingsDir: settings))
         {
             using Peer designer = await Peer.ConnectAsync(server);
             int documentId = await OpenAsync(designer);
             JsonElement[] items = await ListAsync(designer, documentId);
+            Assert.DoesNotContain(items, i => i.GetProperty("id").GetString() is "maui:Button" or Gizmo);
             Assert.Single(items, i => i.GetProperty("id").GetString() == "maui:ContentPresenter");
-            Assert.Single(items, i => i.GetProperty("id").GetString() == Gizmo);
+
+            JsonElement[] reset = await ChoicesAsync(designer, documentId, $$$"""{"add":["maui:Button","{{{Gizmo}}}"]}""");
+            Assert.True(Choice(reset, "maui:Button").GetProperty("chosen").GetBoolean());
+            Assert.True(Choice(reset, Gizmo).GetProperty("chosen").GetBoolean());
 
             await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"maui:ContentPresenter","parentId":"e0","bounds":{"x":20,"y":30,"width":0,"height":0}}""");
             await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"{{{Gizmo}}}","parentId":"e0","bounds":{"x":20,"y":130,"width":0,"height":0}}""");
@@ -122,10 +130,6 @@ public sealed class ToolboxChooseTests : IClassFixture<ToolboxChooseTests.BuiltP
             System.Text.RegularExpressions.Match declared = System.Text.RegularExpressions.Regex.Match(text, "xmlns:(\\w+)=\"clr-namespace:Vendor;assembly=Vendor\"");
             Assert.True(declared.Success, text);
             Assert.Contains($"<{declared.Groups[1].Value}:Gizmo AbsoluteLayout.LayoutBounds=\"20,130,", text, StringComparison.Ordinal);
-
-            JsonElement[] reset = await ChoicesAsync(designer, documentId, $$$"""{"add":["maui:Button"],"remove":["maui:ContentPresenter","{{{Gizmo}}}"]}""");
-            Assert.True(Choice(reset, "maui:Button").GetProperty("chosen").GetBoolean());
-            Assert.False(Choice(reset, Gizmo).GetProperty("chosen").GetBoolean());
         }
     }
 

@@ -158,7 +158,7 @@ test('a modern control from the toolbox is written without a prefix and drawn', 
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   await page.keyboard.press('Control+S');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'false');
-  expect(readFileSync(file, 'utf8')).toMatch(/<MeterBar Value="60" AbsoluteLayout.LayoutBounds="40,40,200,24"\/>/);
+  expect(readFileSync(file, 'utf8')).toMatch(/<MeterBar Value="60" AbsoluteLayout.LayoutBounds="40,40,AutoSize,AutoSize"\/>/);
 
   // Drawn by MAUI NT: the bar's filled part is not the white background.
   await expect.poll(async () => {

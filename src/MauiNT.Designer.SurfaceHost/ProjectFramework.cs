@@ -47,6 +47,9 @@ internal static class ProjectFramework
     public static bool HasMauiNt =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, "MauiNt.dll")) || files.ContainsKey("MauiNt");
 
+    /// <summary>The project's copy-local file of an assembly (where the package or reference has it, its XML documentation beside it), or null.</summary>
+    public static string? FileOf(string assemblyName) => files.GetValueOrDefault(assemblyName);
+
     /// <summary>The project is loaded: its shadow copies resolve the assemblies not loaded yet (ProjectAssemblies).</summary>
     public static void HandOver() => handedOver = true;
 

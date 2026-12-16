@@ -244,15 +244,21 @@ internal sealed class DocumentEditor
 
     // ---------------------------------------------------------------- drags
 
+    /// <summary>
+    /// Gets or sets the document's toolbox before the project's own controls (the session reads it from the surface
+    /// host before toolbox drags and drops): what toolbox ids create.
+    /// </summary>
+    public Toolbox.Catalog ToolboxCatalog { get; set; } = Toolbox.Catalog.Empty;
+
     // The elements whose children are their tabs (or flyout rows), in a Shell or a TabbedPage.
     private static readonly HashSet<string> TabParents = new(StringComparer.Ordinal) { "Shell", "ShellItem", "FlyoutItem", "TabBar", "ShellSection", "Tab", "TabbedPage" };
 
     public DragPackage BeginDrag(DragKind kind, string? handle, IReadOnlyList<int> components, Point pointer, DesignerOptions? options = null, string? toolboxItemId = null)
     {
         // An inline (a Hyperlink; Phase 16r) is dropped into text: only the inline hosts are targets.
-        bool inline = kind == DragKind.Create && toolboxItemId is not null && Toolbox.Find(toolboxItemId)?.IsInline == true;
+        bool inline = kind == DragKind.Create && toolboxItemId is not null && Toolbox.Find(ToolboxCatalog, toolboxItemId)?.IsInline == true;
         // Shell's elements and pages' bar items (M6) are dropped on any element: the host finds where they go.
-        bool pageRoot = kind == DragKind.Create && toolboxItemId is not null && Toolbox.Find(toolboxItemId) is { } found && Toolbox.IsPageRootItem(found);
+        bool pageRoot = kind == DragKind.Create && toolboxItemId is not null && Toolbox.Find(ToolboxCatalog, toolboxItemId) is { } found && found.IsPageRoot;
         options ??= DesignerSettings.Defaults;
         int[] dragged = kind == DragKind.Create ? [] : [.. components.Where(i => Layout[i] is not null)];
         if (kind != DragKind.Create && dragged.Length == 0)
@@ -283,7 +289,7 @@ internal sealed class DocumentEditor
         double left = dragged.Length == 0 ? pointer.X : dragged.Min(i => Layout[i]!.X);
         double top = dragged.Length == 0 ? pointer.Y : dragged.Min(i => Layout[i]!.Y);
         // A new element's preview has the toolbox item's default size: the client draws it as a ghost.
-        Toolbox.Item? created = kind == DragKind.Create && toolboxItemId is not null ? Toolbox.Find(toolboxItemId) : null;
+        Toolbox.Item? created = kind == DragKind.Create && toolboxItemId is not null ? Toolbox.Find(ToolboxCatalog, toolboxItemId) : null;
         double right = dragged.Length == 0 ? pointer.X + (created?.Width ?? 0) : dragged.Max(i => Layout[i]!.X + Layout[i]!.Width);
         double bottom = dragged.Length == 0 ? pointer.Y + (created?.Height ?? 0) : dragged.Max(i => Layout[i]!.Y + Layout[i]!.Height);
         string[] handles = anchor is null ? [] : anchor.ParentIndex < 0
@@ -459,9 +465,9 @@ internal sealed class DocumentEditor
             });
         }
 
-        Toolbox.Item item = Toolbox.Find(toolboxItemId) ?? throw new EditException($"Unknown toolbox item '{toolboxItemId}'.");
+        Toolbox.Item item = Toolbox.Find(ToolboxCatalog, toolboxItemId) ?? throw new EditException($"Unknown toolbox item '{toolboxItemId}'.");
         HostElementLayout parent = Layout[parentIndex] ?? throw new EditException("The parent is not on the surface.");
-        if (Toolbox.IsPageRootItem(item))
+        if (item.IsPageRoot)
         {
             // Shell's elements and pages' bar items (M6): the surface host finds where they go from the drop point's
             // element (the nearest element around it that takes them, or the page's collection).

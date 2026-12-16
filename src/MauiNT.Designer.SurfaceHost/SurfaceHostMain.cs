@@ -453,12 +453,18 @@ internal static class SurfaceHostMain
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ViewChanged = shadowChanged }, default);
                             break;
                         case HostOperation.ToolboxTypes when request.Text == "references":
-                            HostToolboxType[] referenced = await ui.InvokeAsync(() => ProjectToolbox.ReferencedTypes(MauiXamlLoader.LocalAssembly, ProjectReferencePaths, DesignAssemblies));
+                            HostToolboxType[] referenced = await ui.InvokeAsync(() => ReferencedToolbox.Get(Project, () => ProjectToolbox.ReferencedTypes(MauiXamlLoader.LocalAssembly, ProjectReferencePaths, DesignAssemblies)));
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = referenced }, default);
                             break;
                         case HostOperation.ToolboxTypes when request.Text == "maui":
-                            HostToolboxType[] maui = await ui.InvokeAsync(ProjectToolbox.MauiTypes);
+                            HostToolboxType[] maui = await ui.InvokeAsync(() => MauiToolbox.Get(Project, () => ProjectToolbox.MauiTypes(MauiElementTypes, DesignAssemblies)));
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = maui }, default);
+                            break;
+                        case HostOperation.ToolboxTypes when request.Text == "pageRoot":
+                            // The elements the document's root takes besides views (M6).
+                            Type? rootType = documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? rooted) ? rooted.Load.Root?.GetType() : null;
+                            HostToolboxType[] pageRoot = rootType is null ? [] : await ui.InvokeAsync(() => ProjectToolbox.PageRootTypes(rootType, MauiElementTypes));
+                            await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ToolboxTypes = pageRoot }, default);
                             break;
                         case HostOperation.ToolboxTypes:
                             string? ownClass = documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? listing) ? ProjectToolbox.XClass(listing.Load.Document) : null;
@@ -787,8 +793,39 @@ internal static class SurfaceHostMain
     // The project's design assemblies, loaded (their toolbox icons).
     internal static Assembly[] DesignAssemblies { get; private set; } = [];
 
-    // The shadow copies of the project's references, for Choose Items.
+    // The shadow copies of the project's references, for the toolbox.
     private static IEnumerable<string> ProjectReferencePaths => Project?.ReferencePaths ?? [];
+
+    // Where MAUI's XAML namespace's controls are looked for besides the loaded assemblies: the project's references, or
+    // without a project the host's own folder (the designer's build, which has a MAUI NT).
+    private static IEnumerable<string> MauiToolboxFiles =>
+        Project is not null ? ProjectReferencePaths : Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll");
+
+    // The toolbox's controls, read once for the project's code that is loaded (the types do not change until it is).
+    private static readonly ToolboxCache<HostToolboxType[]> MauiToolbox = new();
+    private static readonly ToolboxCache<HostToolboxType[]> ReferencedToolbox = new();
+    private static readonly ToolboxCache<Type[]> MauiElements = new();
+
+    // The elements of MAUI's XAML namespace (its views and the elements of page roots). Call on the UI thread.
+    private static Type[] MauiElementTypes => MauiElements.Get(Project, () => ProjectToolbox.MauiElementTypes(MauiToolboxFiles));
+
+    private sealed class ToolboxCache<T>
+        where T : class
+    {
+        private object? key;
+        private T? value;
+
+        public T Get(object? project, Func<T> read)
+        {
+            if (value is null || !ReferenceEquals(key, project))
+            {
+                value = read();
+                key = project;
+            }
+
+            return value;
+        }
+    }
 
     /// <summary>
     /// Loads the project's code (shadow copies; the project's assembly names a clr-namespace without an assembly) and

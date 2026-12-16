@@ -152,14 +152,40 @@ public sealed record HostScroll(double DeltaX, double DeltaY);
 /// <param name="Name">The type name.</param>
 public sealed record HostNewType(string TypeId, string Name);
 
-/// <summary>A control of the project, offered in the toolbox.</summary>
+/// <summary>A control offered in the toolbox: one of the project's, of MAUI and MAUI NT, or of a referenced assembly.</summary>
 /// <param name="Assembly">The assembly's simple name.</param>
 /// <param name="FullName">The type's full name.</param>
 /// <param name="Version">The assembly's version, if any.</param>
 /// <param name="FileName">The assembly's file name, if any.</param>
-/// <param name="Description">The type's <c>[Description]</c>, if any.</param>
+/// <param name="Description">The type's <c>[Description]</c>, else the summary of its XML documentation, if any.</param>
 /// <param name="Icon">The control's toolbox icon as a <c>data:</c> URI (<c>[ToolboxBitmap]</c> or an embedded <c>Type.Icon.png</c>), if any.</param>
-public sealed record HostToolboxType(string Assembly, string FullName, string? Version = null, string? FileName = null, string? Description = null, string? Icon = null);
+public sealed record HostToolboxType(string Assembly, string FullName, string? Version = null, string? FileName = null, string? Description = null, string? Icon = null)
+{
+    /// <summary>Gets the toolbox category: the type's <c>[Category]</c>, else MAUI's controls by kind and the others by assembly.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>Gets what the control is, for the size a drop without one gives it (<see cref="HostToolboxKinds"/>).</summary>
+    public string? Kind { get; init; }
+}
+
+/// <summary>The kinds of toolbox controls (<see cref="HostToolboxType.Kind"/>), read from their types.</summary>
+public static class HostToolboxKinds
+{
+    /// <summary>A control that has a size of its own (its natural size).</summary>
+    public const string Control = "control";
+
+    /// <summary>A layout, or a view whose content is a view and is empty when it is created: it has no size of its own.</summary>
+    public const string Container = "container";
+
+    /// <summary>A view of items (an ItemsView), empty when it is created.</summary>
+    public const string Items = "items";
+
+    /// <summary>A shape, drawn in the size it is given.</summary>
+    public const string Shape = "shape";
+
+    /// <summary>An element of a page root that is not a view (M6: a Shell's items, a TabbedPage's pages, a page's bar items): it goes where an element takes it.</summary>
+    public const string PageRoot = "pageRoot";
+}
 
 /// <summary>A member of a data type (Phase 9d).</summary>
 /// <param name="Name">The property name.</param>

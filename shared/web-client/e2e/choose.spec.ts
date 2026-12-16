@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { startServer, type RunningServer } from './server';
 
-// Phase 16o: the rest of MAUI NT's controls in the toolbox (a DatePicker's drop into a Grid cell writes the cell, the
-// drop point as a top-left margin and the toolbox size) and Choose Items from the toolbox's context menu.
+// Phase 16o: the controls of the project's assemblies in the toolbox (a DatePicker's drop into a Grid cell writes the
+// cell and the drop point as a top-left margin; it keeps its natural size) and Choose Items from the toolbox's context
+// menu.
 const VIEW = `<AbsoluteLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
         xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
         WidthRequest="400" HeightRequest="300">
@@ -74,36 +75,42 @@ test('the toolbox lists the new controls, the filter finds DatePicker, and a Dat
 
   await page.mouse.up();
   const text = await saved(page);
-  expect(text).toContain('        </Grid.ColumnDefinitions>\n        <DatePicker Grid.Column="1" Margin="50,40,0,0" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="160" HeightRequest="40"/>\n    </Grid>');
+  expect(text).toContain('        </Grid.ColumnDefinitions>\n        <DatePicker Grid.Column="1" Margin="50,40,0,0" HorizontalOptions="Start" VerticalOptions="Start"/>\n    </Grid>');
 });
 
-test('Choose Items from the toolbox\'s context menu adds a MAUI NT control and removes a built-in', async ({ page }) => {
+test('Choose Items from the toolbox\'s context menu removes controls and puts them back', async ({ page }) => {
   await page.locator('.toolbox-item[data-item="maui:Button"]').click({ button: 'right' });
   await page.locator('.context-menu-item', { hasText: 'Choose Items...' }).click();
   const dialog = page.locator('#choose-dialog');
   await expect(dialog).toBeVisible();
 
-  // Built-ins are checked; the filter narrows the list.
+  // Every control of the project's assemblies is checked; the filter narrows the list.
   await expect(dialog.locator('tr[data-choice="maui:Button"] input')).toBeChecked();
-  await expect(dialog.locator('tr[data-choice="maui:ContentPresenter"] input')).not.toBeChecked();
+  await expect(dialog.locator('tr[data-choice="maui:ContentPresenter"] input')).toBeChecked();
   await expect(dialog.locator('tr[data-choice="maui:Map"]')).toHaveCount(0);
   await page.fill('#choose-filter', 'ContentPresenter');
   await expect(dialog.locator('table')).toHaveAttribute('data-shown', '1');
-  await dialog.locator('tr[data-choice="maui:ContentPresenter"] input').check();
+  await dialog.locator('tr[data-choice="maui:ContentPresenter"] input').uncheck();
   await page.fill('#choose-filter', '');
   await dialog.locator('tr[data-choice="maui:Button"] input').uncheck();
   await page.click('#choose-ok');
   await expect(dialog).toHaveCount(0);
 
-  await expect(page.locator('.toolbox-item[data-item="maui:ContentPresenter"]')).toHaveCount(1);
-  await expect(page.locator('h2.toolbox-category[data-category="Chosen items"]')).toHaveCount(1);
+  await expect(page.locator('.toolbox-item[data-item="maui:ContentPresenter"]')).toHaveCount(0);
   await expect(page.locator('.toolbox-item[data-item="maui:Button"]')).toHaveCount(0);
 
   // Cancel changes nothing.
-  await page.locator('.toolbox-item[data-item="maui:ContentPresenter"]').click({ button: 'right' });
+  await page.locator('.toolbox-item[data-item="maui:CheckBox"]').click({ button: 'right' });
   await page.locator('.context-menu-item', { hasText: 'Choose Items...' }).click();
-  await expect(dialog.locator('tr[data-choice="maui:ContentPresenter"] input')).toBeChecked();
-  await dialog.locator('tr[data-choice="maui:ContentPresenter"] input').uncheck();
+  await expect(dialog.locator('tr[data-choice="maui:Button"] input')).not.toBeChecked();
+  await dialog.locator('tr[data-choice="maui:Button"] input').check();
   await page.click('#choose-cancel');
-  await expect(page.locator('.toolbox-item[data-item="maui:ContentPresenter"]')).toHaveCount(1);
+  await expect(page.locator('.toolbox-item[data-item="maui:Button"]')).toHaveCount(0);
+
+  // A control put back is in the toolbox again.
+  await page.locator('.toolbox-item[data-item="maui:CheckBox"]').click({ button: 'right' });
+  await page.locator('.context-menu-item', { hasText: 'Choose Items...' }).click();
+  await dialog.locator('tr[data-choice="maui:Button"] input').check();
+  await page.click('#choose-ok');
+  await expect(page.locator('.toolbox-item[data-item="maui:Button"]')).toHaveCount(1);
 });

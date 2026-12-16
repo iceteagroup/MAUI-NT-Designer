@@ -120,7 +120,7 @@ public sealed record ToolboxItem
     /// <summary>Gets the version of that assembly, if known.</summary>
     public string? AssemblyVersion { get; init; }
 
-    /// <summary>Gets where the item comes from: <c>MAUI NT</c> for the built-in controls, <c>Project (file)</c> for the project's own.</summary>
+    /// <summary>Gets where the item comes from: <c>MAUI NT</c> for the controls of MAUI's XAML namespace, <c>Reference (file)</c> for a referenced assembly's, <c>Project (file)</c> for the project's own.</summary>
     public string? Source { get; init; }
 }
 

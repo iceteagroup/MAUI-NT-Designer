@@ -87,11 +87,16 @@ internal sealed partial class DesignerSession
         return Empty();
     }
 
-    private Task<JsonElement> BeginDragAsync(object parameters, CancellationToken cancellationToken)
+    private async Task<JsonElement> BeginDragAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (DragBeginParams)parameters;
         DocumentEditor editor = Editor(p.DocumentId);
-        return Guarded(() => Json(editor.BeginDrag(p.Kind, p.Handle, [.. p.ComponentIds.Select(ComponentIds.Parse)], p.Pointer, registry.Settings.Current, p.ToolboxItemId), ProtocolJsonContext.Default.DragPackage));
+        if (p.ToolboxItemId is not null)
+        {
+            await EnsureToolboxCatalogAsync(editor, cancellationToken);
+        }
+
+        return await Guarded(() => Json(editor.BeginDrag(p.Kind, p.Handle, [.. p.ComponentIds.Select(ComponentIds.Parse)], p.Pointer, registry.Settings.Current, p.ToolboxItemId), ProtocolJsonContext.Default.DragPackage));
     }
 
     private async Task<JsonElement> CommitDragAsync(object parameters, CancellationToken cancellationToken)
@@ -113,6 +118,7 @@ internal sealed partial class DesignerSession
     {
         var p = (ComponentAddParams)parameters;
         DocumentEditor editor = Editor(p.DocumentId);
+        await EnsureToolboxCatalogAsync(editor, cancellationToken);
         await ApplyAsync(editor, () => editor.AddAsync(p.ToolboxItemId, ComponentIds.Parse(p.ParentId), (p.Bounds.X, p.Bounds.Y, p.Bounds.Width, p.Bounds.Height), p.Index, p.Placed ?? true, Values(p.Properties), p.ReplaceContent == true), cancellationToken);
         return JsonSerializer.SerializeToElement(new ComponentAddResult { ComponentId = ComponentIds.Of(editor.Selection.FirstOrDefault()) }, ProtocolJsonContext.Default.ComponentAddResult);
     }
@@ -237,8 +243,8 @@ internal sealed partial class DesignerSession
     private async Task<JsonElement> OpenEditorSurfaceAsync(int documentId, DocumentEditor editor, int index, string name, EditorTheme? theme, CancellationToken cancellationToken, (string Property, string ComponentId)? dialog = null)
     {
         // "Add another item" (Phase 16e) offers the controls of this document's toolbox, with Choose Items' changes.
-        (IEnumerable<Toolbox.Item> project, ToolboxSelection selection, HostToolboxType[] referenced) = await ToolboxSourcesAsync(DocumentOf(editor), cancellationToken);
-        HostTypeRef[] toolbox = [.. Toolbox.Entries(project, selection, referenced).Select(Toolbox.TypeRef)];
+        (Toolbox.Catalog catalog, IEnumerable<Toolbox.Item> project, ToolboxSelection selection) = await ToolboxSourcesAsync(DocumentOf(editor), cancellationToken);
+        HostTypeRef[] toolbox = [.. Toolbox.Entries(catalog, project, selection).Select(Toolbox.TypeRef)];
         await hosts.QueryAsync(DocumentOf(editor).Host, new HostRequest { Id = 0, Operation = HostOperation.EditorTypes, Types = toolbox }, cancellationToken);
 
         int host = await hosts.HostIdAsync(DocumentOf(editor).Host, cancellationToken);
@@ -741,7 +747,7 @@ internal sealed partial class DesignerSession
         await document.SendFrame(frame);
     }
 
-    // The built-in controls and the project's own (listed by the surface host, which has the project's code).
+    // The toolbox: what the surface host reads from the project's assemblies (it has the project's code).
     private async Task<JsonElement> ListToolboxAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (ToolboxListParams)parameters;
@@ -752,61 +758,66 @@ internal sealed partial class DesignerSession
             {
                 documents.TryGetValue(id, out document);
             }
-        }
-
-        (IEnumerable<Toolbox.Item> project, ToolboxSelection selection, HostToolboxType[] referenced) = await ToolboxSourcesAsync(document, cancellationToken);
-        // Shell's elements and pages' bar items (M6) only in documents they go in.
-        IEnumerable<Toolbox.Item> pageRoot = Toolbox.PageRootItemsFor(document?.Editor?.Model.Root.LocalName);
-        return JsonSerializer.SerializeToElement(Toolbox.List(pageRoot.Concat(project), selection, referenced), ProtocolJsonContext.Default.ToolboxListResult);
-    }
-
-    // What a document's toolbox is made of: the project's controls, the project's Choose Items selection, and the
-    // referenced controls it chose (toolbox/list and XAML completion; Phase 16f).
-    private async Task<(IEnumerable<Toolbox.Item> Project, ToolboxSelection Selection, HostToolboxType[] Referenced)> ToolboxSourcesAsync(SurfaceDocument? document, CancellationToken cancellationToken)
-    {
-        IEnumerable<Toolbox.Item> project = [];
-        ToolboxSelection selection = server.Toolbox.For(hosts.ProjectPath ?? ToolboxSettings.NoProject);
-        HostToolboxType[] referenced = [];
-        if (document?.Editor is not null)
-        {
-            await MauiChoicesAsync(document, cancellationToken);
-            HostResponse response = await hosts.QueryAsync(document.Host, new HostRequest { Id = 0, Operation = HostOperation.ToolboxTypes }, cancellationToken);
-            project = Toolbox.ProjectItems(response.ToolboxTypes ?? []);
-            if (selection.Added.Any(id => id.StartsWith(Toolbox.ProjectPrefix, StringComparison.Ordinal)))
+            else
             {
-                referenced = await ReferencedToolboxTypesAsync(document, cancellationToken);
+                // Without a document, the toolbox of the first open document (its surface host reads the project's).
+                document = documents.OrderBy(d => d.Value.Editor is null).ThenBy(d => d.Key).Select(d => d.Value).FirstOrDefault();
             }
         }
 
-        return (project, selection, referenced);
+        (Toolbox.Catalog catalog, IEnumerable<Toolbox.Item> project, ToolboxSelection selection) = await ToolboxSourcesAsync(document, cancellationToken);
+        return JsonSerializer.SerializeToElement(Toolbox.List(catalog, project, selection), ProtocolJsonContext.Default.ToolboxListResult);
     }
 
-    // Choose Items (Phase 16o): adds and removes controls of the project's toolbox, kept in the designer's settings,
-    // and lists what can be chosen. The caller reads its toolbox again; other toolboxes show it on their next refresh.
+    // What a document's toolbox is made of: its catalog (the controls of MAUI's XAML namespace, of the project's
+    // references and its root's elements), the project's own controls and the project's Choose Items selection
+    // (toolbox/list, editors and XAML completion; Phase 16e, 16f).
+    private async Task<(Toolbox.Catalog Catalog, IEnumerable<Toolbox.Item> Project, ToolboxSelection Selection)> ToolboxSourcesAsync(SurfaceDocument? document, CancellationToken cancellationToken)
+    {
+        ToolboxSelection selection = server.Toolbox.For(hosts.ProjectPath ?? ToolboxSettings.NoProject);
+        if (document is null)
+        {
+            return (Toolbox.Catalog.Empty, [], selection);
+        }
+
+        // Any document's surface host has the project's assemblies; the project's own controls go in XAML documents.
+        Toolbox.Catalog catalog = await ToolboxCatalogAsync(document, cancellationToken);
+        if (document.Editor is null)
+        {
+            return (catalog, [], selection);
+        }
+
+        HostResponse response = await hosts.QueryAsync(document.Host, new HostRequest { Id = 0, Operation = HostOperation.ToolboxTypes }, cancellationToken);
+        return (catalog, Toolbox.ProjectItems(response.ToolboxTypes ?? []), selection);
+    }
+
+    // Choose Items (Phase 16o): takes controls out of the project's toolbox and puts them back, kept in the designer's
+    // settings, and lists what can be chosen. The caller reads its toolbox again; other toolboxes show it on their next
+    // refresh.
     private async Task<JsonElement> ChooseToolboxAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (ToolboxChooseParams)parameters;
         SurfaceDocument document = DocumentOf(Editor(p.DocumentId));
-        await MauiChoicesAsync(document, cancellationToken);
-        HostToolboxType[] referenced = await ReferencedToolboxTypesAsync(document, cancellationToken);
+        Toolbox.Catalog catalog = await ToolboxCatalogAsync(document, cancellationToken);
         string project = hosts.ProjectPath ?? ToolboxSettings.NoProject;
         ToolboxSelection selection = server.Toolbox.For(project);
         string[] add = p.Add ?? [];
         string[] remove = p.Remove ?? [];
         if (add.Length > 0 || remove.Length > 0)
         {
-            // Only offered controls can be added. A stored choice that is no longer offered (its assembly is not
-            // referenced any more) can still be removed.
-            HashSet<string> offered = [.. Toolbox.Choices(new ToolboxSelection(), referenced).Controls.Select(c => c.Id)];
-            HashSet<string> removable = [.. offered, .. selection.Added, .. selection.Removed];
-            if ((add.FirstOrDefault(id => !offered.Contains(id)) ?? remove.FirstOrDefault(id => !removable.Contains(id))) is { } unknown)
+            // Only offered controls can be removed. A stored removal of a control that is no longer offered (its
+            // assembly is not referenced any more) can still be put back.
+            HashSet<string> offered = [.. catalog.Controls.Select(i => i.Id)];
+            HashSet<string> restorable = [.. offered, .. selection.Added, .. selection.Removed];
+            if ((remove.FirstOrDefault(id => !offered.Contains(id)) ?? add.FirstOrDefault(id => !restorable.Contains(id))) is { } unknown)
             {
                 throw new RpcException(RpcErrorCodes.InvalidParams, $"'{unknown}' is not a control Choose Items offers.");
             }
 
             try
             {
-                selection = server.Toolbox.Change(project, add, remove, Toolbox.IsBuiltIn);
+                // Every control the project uses is in its toolbox until it is removed: a choice is a removal or its undoing.
+                selection = server.Toolbox.Change(project, add, remove, _ => true);
             }
             catch (ToolboxSettingsException e)
             {
@@ -814,24 +825,36 @@ internal sealed partial class DesignerSession
             }
         }
 
-        return JsonSerializer.SerializeToElement(Toolbox.Choices(selection, referenced), ProtocolJsonContext.Default.ToolboxChooseResult);
+        return JsonSerializer.SerializeToElement(Toolbox.Choices(catalog, selection), ProtocolJsonContext.Default.ToolboxChooseResult);
     }
 
-    // MAUI's controls Choose Items offers, from the surface host (the server does not load MAUI): asked once.
-    private async Task MauiChoicesAsync(SurfaceDocument document, CancellationToken cancellationToken)
+    // A document's toolbox catalog, from the surface host (the server does not load MAUI; the host reads the project's
+    // assemblies once), kept on its editor for the drops and drags that create its items.
+    private async Task<Toolbox.Catalog> ToolboxCatalogAsync(SurfaceDocument document, CancellationToken cancellationToken)
     {
-        if (Toolbox.MauiChoices.Count == 0)
+        HostToolboxType[] maui = await ToolboxTypesAsync(document, "maui", cancellationToken);
+        HostToolboxType[] referenced = await ToolboxTypesAsync(document, "references", cancellationToken);
+        HostToolboxType[] pageRoot = await ToolboxTypesAsync(document, "pageRoot", cancellationToken);
+        Toolbox.Catalog catalog = Toolbox.CatalogOf(maui, referenced, pageRoot);
+        if (document.Editor is { } editor)
         {
-            HostToolboxType[] maui = (await hosts.QueryAsync(document.Host, new HostRequest { Id = 0, Operation = HostOperation.ToolboxTypes, Text = "maui" }, cancellationToken)).ToolboxTypes ?? [];
-            Toolbox.MauiOrigins = maui
-                .GroupBy(t => t.FullName[(t.FullName.LastIndexOf('.') + 1)..], StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => new Toolbox.Provenance(g.First().FullName, g.First().Assembly, null, Toolbox.BuiltInSource), StringComparer.Ordinal);
-            Toolbox.MauiChoices = [.. maui.Select(t => t.FullName[(t.FullName.LastIndexOf('.') + 1)..]).Distinct(StringComparer.Ordinal)];
+            editor.ToolboxCatalog = catalog;
+        }
+
+        return catalog;
+    }
+
+    // The editor's catalog, read when the document's toolbox has not been yet (a drop by id, as MCP tools make).
+    private async Task EnsureToolboxCatalogAsync(DocumentEditor editor, CancellationToken cancellationToken)
+    {
+        if (editor.ToolboxCatalog.Items.Count == 0)
+        {
+            await ToolboxCatalogAsync(DocumentOf(editor), cancellationToken);
         }
     }
 
-    private async Task<HostToolboxType[]> ReferencedToolboxTypesAsync(SurfaceDocument document, CancellationToken cancellationToken) =>
-        (await hosts.QueryAsync(document.Host, new HostRequest { Id = 0, Operation = HostOperation.ToolboxTypes, Text = "references" }, cancellationToken)).ToolboxTypes ?? [];
+    private async Task<HostToolboxType[]> ToolboxTypesAsync(SurfaceDocument document, string which, CancellationToken cancellationToken) =>
+        (await hosts.QueryAsync(document.Host, new HostRequest { Id = 0, Operation = HostOperation.ToolboxTypes, Text = which }, cancellationToken)).ToolboxTypes ?? [];
 
     // ---------------------------------------------------------------- data binding (Phase 9d)
 
@@ -1116,8 +1139,8 @@ internal sealed partial class DesignerSession
         IEnumerable<Toolbox.Item> toolbox = [];
         if (context.Place == CompletionPlace.Element)
         {
-            (IEnumerable<Toolbox.Item> project, ToolboxSelection selection, HostToolboxType[] referenced) = await ToolboxSourcesAsync(document, cancellationToken);
-            toolbox = Toolbox.Entries(project, selection, referenced);
+            (Toolbox.Catalog catalog, IEnumerable<Toolbox.Item> project, ToolboxSelection selection) = await ToolboxSourcesAsync(document, cancellationToken);
+            toolbox = Toolbox.Entries(catalog, project, selection);
         }
 
         XamlCompleteResult result = await XamlCompletion.CompleteAsync(context, text, toolbox, async query =>

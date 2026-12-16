@@ -122,8 +122,12 @@ win over earlier ones (the built-ins).
 
 ## Toolbox items and icons
 
-A control of a referenced assembly is offered by Choose Items (the toolbox's "Choose Items…"); the project's own
-controls are in the toolbox anyway. A control's toolbox icon is, in this order: its `[ToolboxBitmap]`
+The toolbox is what the project uses: the controls of MAUI's XAML namespace (MAUI's and MAUI NT's, by the
+assemblies' `[XmlnsDefinition]`), the controls of the project's references (its packages and the projects it
+references) under their assembly's name, and the project's own controls. A control's category is its `[Category]`,
+else its assembly's name (MAUI's own by what they are: Common, Layouts, Items, Shapes); its description is its
+`[Description]`, else the summary of its XML documentation. Choose Items (the toolbox's "Choose Items…") takes controls
+out of a project's toolbox and puts them back. A control's toolbox icon is, in this order: its `[ToolboxBitmap]`
 (System.Drawing's attribute, read by name, so any assembly may define it); an embedded `Namespace.Type.Icon.svg`
 (or `.png`, `.bmp`, `.ico`; Visual Studio's convention) in the control's assembly **or in its design assembly**; the
 toolbox's generic icon. `samples/ThirdPartyControl/Vendor.Gauge.Design` embeds `Vendor.Gauge.Icon.svg`.

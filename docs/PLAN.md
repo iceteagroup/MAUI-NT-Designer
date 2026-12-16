@@ -55,7 +55,10 @@ and renders, a web client (shared/) that draws the surface, and IDE hosts.
    takes the same settings (`--device`, `--platform`, `--idiom`, `--app-theme`, `--nt-theme`): the screenshot matrix
    (Server.Tests' PreviewMatrixTests) renders a page on four devices in the six families, light and dark. The view
    options shadow `IsVisible` (show hidden elements, `d:IsVisible` first) and turn shadows off (effects rendering).
-   MAUI NT's modern controls (MauiNt.Modern) are loaded in the host and listed in the toolbox's Modern category.
+   MAUI NT's modern controls (MauiNt.Modern) are loaded in the host and listed in the toolbox under their assembly's
+   name: the toolbox is read from the project's assemblies (the controls of MAUI's XAML namespace by their
+   `[XmlnsDefinition]`, then the project's references and its own controls), with categories, descriptions (XML
+   documentation) and drop sizes from the types, never from a list in the designer.
 8. Page roots (M6): ContentPage, NavigationPage, TabbedPage, FlyoutPage and Shell (MAUI 10 has no CarouselPage) are
    laid out at the chrome MAUI NT draws for them (MAUI-NT's designer hooks: `MgTabBar.TabBounds`,
    `MgShellFlyoutList.RowBounds`, `MgNavigationBar.ToolbarItemView`, `MgMenuBarView.TitleBounds`): a Shell's items,

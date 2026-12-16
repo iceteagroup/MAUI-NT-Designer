@@ -80,7 +80,7 @@ test('the toolbar shows names or icons only, refreshes, and items say where they
 
   // The tooltip: name, description, type, assembly and version, source.
   const title = (await button.getAttribute('title'))!;
-  expect(title).toMatch(/^Button\nA button that raises Clicked when tapped\.\n\nType: Microsoft\.Maui\.Controls\.Button\nAssembly: Microsoft\.Maui\.Controls[ .\d]*\nSource: MAUI NT$/);
+  expect(title).toMatch(/^Button\nA button View that reacts to touch events\.\n\nType: Microsoft\.Maui\.Controls\.Button\nAssembly: Microsoft\.Maui\.Controls[ .\d]*\nSource: MAUI NT$/);
   await expect(button).toHaveAttribute('aria-label', 'Button');
 
   // Icons only: the names go, the icons stay, and the choice is remembered (the toolbox panel page uses it).

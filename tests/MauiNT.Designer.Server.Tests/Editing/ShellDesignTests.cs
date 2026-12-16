@@ -74,14 +74,19 @@ public sealed class ShellDesignTests : IAsyncLifetime
     {
         JsonElement[] items = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("items").EnumerateArray()];
         string[] shell = [.. items.Where(i => i.GetProperty("category").GetString() == "Shell").Select(i => i.GetProperty("displayName").GetString()!)];
-        Assert.Equal(["FlyoutItem", "TabBar", "Tab", "ShellContent", "MenuItem"], shell);
+        Assert.Equal(["FlyoutItem", "TabBar", "Tab", "ShellContent"], shell);
+        // A page's bar items, from the collections Shell has as a page.
+        string[] page = [.. items.Where(i => i.GetProperty("category").GetString() == "Page").Select(i => i.GetProperty("displayName").GetString()!)];
+        Assert.Contains("ToolbarItem", page);
+        Assert.Contains("MenuBarItem", page);
+        Assert.Contains("MenuFlyoutItem", page);
 
         // Another document's toolbox has none of them.
         string view = Path.Combine(dir, "View.xaml");
         await File.WriteAllTextAsync(view, """<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"/>""");
         int other = (await designer.Request("document/open", $$$"""{"path":{{{JsonSerializer.Serialize(view)}}}}""")).GetProperty("documentId").GetInt32();
         JsonElement[] plain = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{other}}}}""")).GetProperty("items").EnumerateArray()];
-        Assert.DoesNotContain(plain, i => i.GetProperty("category").GetString() is "Shell" or "Pages");
+        Assert.DoesNotContain(plain, i => i.GetProperty("category").GetString() is "Shell" or "Page");
     }
 
     [Fact]

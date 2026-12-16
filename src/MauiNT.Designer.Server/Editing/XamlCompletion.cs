@@ -342,7 +342,7 @@ internal static partial class XamlCompletion
                 if (SameNamespace(prefix.Value, ns))
                 {
                     string label = prefix.Key.Length == 0 ? name : $"{prefix.Key}:{name}";
-                    labels.TryAdd(label, new CompletionItem { Kind = CompletionItemKind.Element, Label = label, InsertText = label, Detail = item.Origin?.FullName ?? Toolbox.BuiltInOrigin(name)?.FullName });
+                    labels.TryAdd(label, new CompletionItem { Kind = CompletionItemKind.Element, Label = label, InsertText = label, Detail = item.Origin?.FullName });
                     break;
                 }
             }

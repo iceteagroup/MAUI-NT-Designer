@@ -376,7 +376,7 @@ e6bc1ad4d3fa0daab9cd560a885bcd842a1381edb050aa8d10784be03481ddea  shared/tsconfi
 d0b6a8b794b55ce3fddd02579d4f11fc3418330f9932b3daa84bd05f46ff2a2c  shared/vitest.config.ts
 edd988dea395db8ddb3753147d48a753d120c6a2f99f05257247e104f812b741  shared/web-client/build.mjs
 c2296edce99dc486f8731c58a58a2f7f66339aa488cbb8faac83c11eec36a128  shared/web-client/e2e-vs/drive.mjs
-3de3c4255545e0a99115f8100452d3feb8d0982652d6ee2fa310d6747071b881  shared/web-client/e2e/choose.spec.ts
+769cd97c03fabbecabaf9cb0cfcc6f8c0d8f6c3213b2bae28f2e7434f2f090d1  shared/web-client/e2e/choose.spec.ts
 06db367384090de6f2671642443e793b96db5ca3786ca842791f94269b2e6e3c  shared/web-client/e2e/collection.spec.ts
 f59132dbd464b5eb1947bfd24fcfde663f23a2388fccb5e913dffefbe2c765fb  shared/web-client/e2e/contextmenu.spec.ts
 d9021433abbc82950f97edcf25156d1a541e7eb31d0d229fff97e235118bca03  shared/web-client/e2e/databinding.spec.ts
@@ -422,7 +422,7 @@ d7a6cd5b4d90ca972fe45dd7d5955413ad6c3701e86b0e5a8297951a9279adb6  shared/web-cli
 b37c37f1804f1fb97fcad520d9e0a137bda6ad96ea131835230f2813c304a8db  shared/web-client/e2e/outline.spec.ts
 28741527553ab444e10e966fbdfc448e672c8ad2624a05ed765c70fb9e7d0b03  shared/web-client/e2e/panels.spec.ts
 7833d7379207738e73f832cd24811f6cf5e2e9710b7ce1bfcfe50a48fb476d36  shared/web-client/e2e/pointer.spec.ts
-17b41c52914e87fdf53f259853248751d8722ec6c5b87db49d393bf6ce893be3  shared/web-client/e2e/preview.spec.ts
+05bb4c6af41a9a6be7137726501bc400f5793a67b20e1a85edc5aad8e66e4fa9  shared/web-client/e2e/preview.spec.ts
 fd8b4d2a6b4d8d62d0f9baca9403ade5bb21109f0f2220598111bf80f2f30330  shared/web-client/e2e/problems.spec.ts
 1c069678c87828d82370be55aecd95cc8f7a9f133eaaa923d8c150702cbe4f4d  shared/web-client/e2e/properties.spec.ts
 d9df9b6e2b2da4d4fb0e2b331f7bda0d5e96ed7d2d40408bc017cfdf11c83d07  shared/web-client/e2e/propertyeditors.spec.ts
@@ -438,7 +438,7 @@ f9b09ffff61d6212ee713532caf01fb99e0ba5c6615f349a4b32b7da03d7a91c  shared/web-cli
 7250eed80418242127fc6377ecc6e538d09f074a996b8e4156aa498d6cfc51b5  shared/web-client/e2e/template.spec.ts
 6be245c1139775962200cd1847278ea11831637b16e655319af85d6d58e51d80  shared/web-client/e2e/templatescode.spec.ts
 ec1090afb740a16d12d362484b48d08460061afdc9fc20bff1b71526b6a8513f  shared/web-client/e2e/textcontent.spec.ts
-08c3b6886d6c0404ea7492edb36f8547015a354a5a670424a132b753266962d0  shared/web-client/e2e/toolbox.spec.ts
+aded92dbcd2290ba733d3b003e3d503f6854f1363a13f0859f01e99b1942fed4  shared/web-client/e2e/toolbox.spec.ts
 b58cc229abb3d9b2af33050b3a76f5a16649f4061ef914aa5d32b753eb5ccdad  shared/web-client/e2e/visibility.spec.ts
 0aa61afd5850b355a84751a55209996d7f68cbb6744d8369080f3ad7bd8f7425  shared/web-client/e2e/zoom.spec.ts
 57ac4c29ca3b4c42088178f6e1cd57499ec5cd51984173789ecb031bc41202e5  shared/web-client/index.html

@@ -9,7 +9,19 @@
     <UsesMauiNt>true</UsesMauiNt>
     <!-- MAUI's runtime XAML loader is reflection based; the host is never trimmed. -->
     <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
+    <!--
+      The toolbox describes controls with their XML documentation, beside their assemblies. A host started from its
+      build folder (the designer's own build and tests) has MAUI NT there, so its documentation too; the published host
+      reads the project's (ProjectFramework).
+    -->
+    <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
   </PropertyGroup>
+  <!-- The packages' documentation is the build folder's only: the published host ships none of it (nor MAUI NT's). -->
+  <Target Name="_NoPublishedPackageDocumentation" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.xml' and '$(NuGetPackageRoot)' != '' and $([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(NuGetPackageRoot)', StringComparison.OrdinalIgnoreCase))" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <ProjectReference Include="../MauiNT.Designer.Core/MauiNT.Designer.Core.csproj" />
     <ProjectReference Include="../MauiNT.Designer.Serialization/MauiNT.Designer.Serialization.csproj" />

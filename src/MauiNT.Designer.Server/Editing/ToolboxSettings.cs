@@ -9,8 +9,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace MauiNT.Designer.Server.Editing;
 
 /// <summary>
-/// What Choose Items changed in the toolbox (Phase 16o), per project: the items added (controls of the referenced
-/// assemblies or of MAUI NT that the toolbox does not list by itself) and the built-in items removed. Kept in the
+/// What Choose Items changed in the toolbox (Phase 16o), per project: the controls removed (the toolbox lists every
+/// control of the project's assemblies until it is), and the items added by earlier designers, which listed only some
+/// by themselves (every control a project uses is in its toolbox now, so these change nothing). Kept in the
 /// designer's settings folder (<c>--settings-dir</c>; by default the user's local application data), in
 /// <c>toolbox.json</c>, so the choice survives a restart of the server and is shared by every IDE on the machine.
 /// </summary>
@@ -56,7 +57,7 @@ internal sealed class ToolboxSettings(string directory, ILogger? logger = null)
 
     /// <summary>
     /// The choice of a project (its full path, or <see cref="NoProject"/>). A file that cannot be read (damaged,
-    /// locked, not allowed) gives no choice, so the toolbox still lists its built-in items.
+    /// locked, not allowed) gives no choice, so the toolbox lists every control.
     /// </summary>
     // Not behind the lock: the file is only ever replaced whole (a move), so a read sees the old file or the new one,
     // and the toolbox never waits for a writer.
@@ -220,10 +221,10 @@ internal sealed class ToolboxSettingsException(string message, Exception inner) 
 /// <summary>A project's changes to the toolbox.</summary>
 internal sealed record ToolboxSelection
 {
-    /// <summary>Gets the ids of the items added.</summary>
+    /// <summary>Gets the ids of the items added (by earlier designers; every control is listed now).</summary>
     public string[] Added { get; init; } = [];
 
-    /// <summary>Gets the ids of the built-in items removed.</summary>
+    /// <summary>Gets the ids of the controls removed.</summary>
     public string[] Removed { get; init; } = [];
 }
 
