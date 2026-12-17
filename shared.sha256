@@ -428,7 +428,7 @@ fd8b4d2a6b4d8d62d0f9baca9403ade5bb21109f0f2220598111bf80f2f30330  shared/web-cli
 d9df9b6e2b2da4d4fb0e2b331f7bda0d5e96ed7d2d40408bc017cfdf11c83d07  shared/web-client/e2e/propertyeditors.spec.ts
 af9dd74519f9ae44efe6f24edbd6eedba17b2f0e0827d147ef63fe50b0b3daa6  shared/web-client/e2e/rendering.spec.ts
 54accab77f81bb19da973060a6374228e0ea49cf1aed4bdf9692bfc486131c64  shared/web-client/e2e/resources.spec.ts
-f1cb08368e5102cb1c4b643e3feeebbacfbc12f713f8a2507a9194507c74c0f9  shared/web-client/e2e/riderhost.spec.ts
+948efeb994ca89041a66f75e2b16faa672d51fd5ba5ec5adee05f9682e9b6642  shared/web-client/e2e/riderhost.spec.ts
 47ae81809084e1b2723a94264a86c4128018346f4c6c19e296c85a0ac340c3e1  shared/web-client/e2e/server.ts
 167c7883cc90ab18e563ebee50b6d4e81d70a6c1c779e0b99424f45f20b4a57f  shared/web-client/e2e/shell.spec.ts
 79c75a47060763179c2bf938996467f7d772e909bb0e95f264e8d1cfa3867e4e  shared/web-client/e2e/shellpage.spec.ts
@@ -466,7 +466,7 @@ c4c4d459c154da92d753bfb27e1fbdd04e7e91150b4d3451c8ad717308a93a36  shared/web-cli
 27150773134644aee10b2ad08bc4750b60d0712501b6ec31a32f7cfc64fa637f  shared/web-client/src/host.ts
 50c68e1e233348038b166ae3c97a02f0d2c543c941a71e6c715620132955a240  shared/web-client/src/icons.ts
 fed4227aaaec075fa4c85409718dde81ac2d1cb263b46d2428dde7e976a38a56  shared/web-client/src/inlineeditors.ts
-c9a33a8f0b251818894e6929a30b8db46457bfe814d9266c6467cf9c632a78ee  shared/web-client/src/main.ts
+4f1e4718bea0df3063dc878e1b957974b2fedee6a7839d5c77ef53adeddd5ce3  shared/web-client/src/main.ts
 c767d7badc596a3ddd675bc55ae99cc6fa0d3642125b5076f56b33ea74de964a  shared/web-client/src/outline.ts
 2a2b8c32e3e26d689e8678ab2423881eea709e385df73ab14e899d7603bc4991  shared/web-client/src/overlay.ts
 8a2326a2db886344919b53548e7a3b23564a650d2ebe6d32a483fee4e1ac106f  shared/web-client/src/panels.ts

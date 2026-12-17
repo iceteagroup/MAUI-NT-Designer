@@ -1004,8 +1004,8 @@ async function attachShell(connection: DesignerConnection, documentId: number, e
   // The surface's context menu (Phase 15a), and F4 / Shift+F7 as in Visual Studio.
   const menu = new ContextMenu();
   const showProperties = (): void => {
-    if (hostKind === 'vs' || hostKind === 'vscode') {
-      // F4 brings up the IDE's Properties tool window, not a second grid in the page.
+    if (hostKind !== 'standalone') {
+      // F4 brings up the IDE's Properties tool window: the page has no grid of its own.
       postToHost({ type: 'command', name: 'properties' });
       return;
     }
@@ -1143,9 +1143,9 @@ async function attachShell(connection: DesignerConnection, documentId: number, e
   new ArtboardMenu(connection, element<HTMLButtonElement>('tb-artboard'), element('surface'), () => reloadDesigner(connection, documentId), message => setState('error', message));
   // The MAUI preview (M5): device, platform, idiom, app theme and MAUI NT theme.
   new PreviewMenu(connection, element<HTMLButtonElement>('tb-preview'), message => setState('error', message));
-  // VS Code has the toolbox, the document outline and the property grid as views of its own, which the user docks and
-  // sizes: the page shows none of them, and the toolbar has no buttons for them.
-  if (hostKind === 'vscode') for (const id of ['tb-toolbox', 'tb-outline', 'tb-properties']) element(id).remove();
+  // Every IDE has the toolbox, the document outline and the property grid as tool windows of its own, which the user
+  // docks and sizes: the page shows none of them, and the toolbar has no buttons for them.
+  if (hostKind !== 'standalone') for (const id of ['tb-toolbox', 'tb-outline', 'tb-properties']) element(id).remove();
   new Toolbar(toolbarElement, element('toolbar-commands'), element<HTMLButtonElement>('toolbar-more'), element('toolbar-menu'));
   showInfo();
   await refreshOutline();
