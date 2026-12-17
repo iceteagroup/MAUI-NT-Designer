@@ -1,6 +1,6 @@
 ---
 name: maui-nt
-description: Build, change, run and fix MAUI NT apps (.NET MAUI with every control drawn, on Windows, macOS, Linux, Android, iOS and the browser). Use for projects that reference IceTeaGroup.MAUI-NT, the maui-nt dotnet new templates, XAML pages open in the MAUI NT designer, themes, modern controls, fluent markup and the maui_ designer tools.
+description: Build, change, run and fix MAUI NT apps (.NET MAUI with every control drawn, on Windows, macOS, Linux, Android, iOS and the browser). Use for projects that reference IceTeaGroup.MAUI-NT, the maui-nt dotnet new templates, XAML pages open in the MAUI NT designer, themes, modern controls, fluent markup and the maui_ designer tools. Rule: do not edit the project's .xaml files with your file editing tools; change them with the maui_ designer MCP tools (maui_apply, or maui_write_source for markup, then maui_save).
 ---
 
 <!-- Installed by the MAUI NT designer, which replaces this file when it changes. To keep your own edits, copy the folder under another name. -->
@@ -59,9 +59,13 @@ The app includes `Properties/launchSettings.json` with the profiles "Headless (M
 
 ## The designer's files
 
-- The designer owns the XAML of the documents open in it. While a document is open, change it with the `maui_*`
-  tools, not by editing the .xaml file: the designer checks each edit against the live element tree and writes the
-  XAML itself; an edit to the file races the designer's.
+- The designer owns the XAML of the project's pages, views and resource dictionaries. Change a
+  .xaml file with the `maui_*` tools, not with your file editing tools, not even a one-line change: the designer checks
+  each edit against the live element tree and writes the XAML itself; an edit to the file races the designer's and is
+  overwritten on its next save.
+- A .xaml file that is not open: open it with `maui_open_document`, then change it. When the tools say no designer is
+  running, ask the user to open the file in the MAUI NT designer; do not fall back to editing the file. A new XAML file
+  comes from the item templates (`dotnet new`), then opens in the designer.
 - Call `maui_get_context` first when the user says "this", "here" or "the selected element". Elements are named by
   `x:Name` or outline id (`e3`); values are XAML attribute text.
 - Build a layout with `maui_apply` (many operations, one undo step, `$refs` to added elements), or
