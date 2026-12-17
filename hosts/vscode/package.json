@@ -18,7 +18,10 @@
     "workspace"
   ],
   "activationEvents": [
-    "workspaceContains:**/*.xaml"
+    "workspaceContains:**/*.xaml",
+    "onDebugResolve:maui-nt",
+    "onDebugDynamicConfigurations:maui-nt",
+    "onDebugInitialConfigurations"
   ],
   "contributes": {
     "colors": [
@@ -90,6 +93,16 @@
       {
         "command": "mauint.designer.templates.install",
         "title": "Install Templates",
+        "category": "MAUI NT"
+      },
+      {
+        "command": "mauint.designer.debug.start",
+        "title": "Start Debugging the Application",
+        "category": "MAUI NT"
+      },
+      {
+        "command": "mauint.designer.debug.run",
+        "title": "Run the Application Without Debugging",
         "category": "MAUI NT"
       }
     ],
@@ -259,7 +272,141 @@
       "explorer.fileNesting.patterns": {
         "*.xaml": "${capture}.xaml.cs"
       }
-    }
+    },
+    "debuggers": [
+      {
+        "type": "maui-nt",
+        "label": "MAUI NT",
+        "languages": [
+          "csharp",
+          "vb",
+          "xaml"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "target": {
+                "type": "string",
+                "enum": [
+                  "windows",
+                  "linux",
+                  "wsl",
+                  "browser",
+                  "headless",
+                  "macos"
+                ],
+                "enumDescriptions": [
+                  "The Windows desktop.",
+                  "The Linux desktop (X11 or Wayland).",
+                  "The Linux desktop through WSL 2 and WSLg, from Windows.",
+                  "The remote backend: the application in a browser page.",
+                  "No display: automated tests and AI agents (MCP on).",
+                  "The macOS desktop."
+                ],
+                "description": "Where the application runs.",
+                "default": "windows"
+              },
+              "project": {
+                "type": "string",
+                "description": "The .csproj or .vbproj to run. None: the active designer's or editor's project, else the workspace's application."
+              },
+              "mcp": {
+                "type": "boolean",
+                "description": "Whether the application's MCP server is on (on by default for headless)."
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "More environment variables for the application."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The application's arguments."
+              }
+            }
+          }
+        },
+        "configurationSnippets": [
+          {
+            "label": "MAUI NT: Windows",
+            "description": "Run the MAUI NT application: Windows.",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: Windows",
+              "target": "windows"
+            }
+          },
+          {
+            "label": "MAUI NT: Linux",
+            "description": "Run the MAUI NT application: Linux.",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: Linux",
+              "target": "linux"
+            }
+          },
+          {
+            "label": "MAUI NT: Linux (WSL)",
+            "description": "Run the MAUI NT application: Linux (WSL).",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: Linux (WSL)",
+              "target": "wsl"
+            }
+          },
+          {
+            "label": "MAUI NT: Browser",
+            "description": "Run the MAUI NT application: Browser.",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: Browser",
+              "target": "browser"
+            }
+          },
+          {
+            "label": "MAUI NT: Headless",
+            "description": "Run the MAUI NT application: Headless.",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: Headless",
+              "target": "headless"
+            }
+          },
+          {
+            "label": "MAUI NT: macOS",
+            "description": "Run the MAUI NT application: macOS.",
+            "body": {
+              "type": "maui-nt",
+              "request": "launch",
+              "name": "MAUI NT: macOS",
+              "target": "macos"
+            }
+          }
+        ]
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "mauint.designer.debug.start",
+        "key": "f5",
+        "when": "activeCustomEditorId == 'mauint.designer' && !inDebugMode"
+      },
+      {
+        "command": "mauint.designer.debug.run",
+        "key": "ctrl+f5",
+        "when": "activeCustomEditorId == 'mauint.designer' && !inDebugMode"
+      }
+    ]
   },
   "scripts": {
     "build": "node build.mjs",

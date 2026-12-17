@@ -39,6 +39,38 @@ by file watchers). The command run on other XAML asks first ("Open Anyway").
 - Ctrl+Z, Ctrl+Y and Ctrl+S pressed on the design surface are left to VS Code's keybindings (the webview passes them
   on), so they run VS Code's undo, redo and save on the buffer (tested with the key pressed in the webview, Phase 16j).
 
+## Running and debugging
+
+The extension designs, creates projects and gives Copilot its MCP tools. Building, running and debugging come from
+Microsoft's .NET tooling, which an extension cannot bundle:
+
+- **The .NET SDK, 10 or later** ([download](https://dotnet.microsoft.com/download)). At start the extension checks
+  `dotnet --list-sdks` and says when it is missing or older, with **Download .NET**.
+- **A C# extension**, for IntelliSense, code navigation and the debugger. At start the extension says when none is
+  installed, with **Install C#**: Microsoft's C# extension (`ms-dotnettools.csharp`) in VS Code, the open-source one
+  with netcoredbg (`muhammad-sammy.csharp`) in editors that use Open VSX (VSCodium, Cursor), where Microsoft's debugger
+  is not licensed. It is not a hard dependency, so the extension still installs there. C# Dev Kit is optional.
+
+**Run and Debug** lists the MAUI NT targets (no launch.json needed; **Add Configuration...** writes them into one):
+
+| Target | What runs |
+|---|---|
+| MAUI NT: Windows | The Windows desktop (on Windows) |
+| MAUI NT: Linux (WSL) | The Linux desktop through WSL 2 and WSLg (on Windows) |
+| MAUI NT: Linux | The Linux desktop, X11 or Wayland (on Linux) |
+| MAUI NT: macOS | The macOS desktop (on macOS) |
+| MAUI NT: Browser | The remote backend; the page opens in the browser once the application listens |
+| MAUI NT: Headless | No display, MCP on: automated tests and AI agents |
+
+A target builds the project (the active designer's or editor's, else the workspace's application; `"project"` in
+launch.json chooses one) with `dotnet build`, then starts it under the C# extension's debugger with the variable that
+picks the backend. `"mcp"`, `"env"` and `"args"` add to it. **F5** in a designer starts the selected launch.json
+configuration, or the system's own desktop when there is none; **Ctrl+F5** runs without debugging.
+
+Linux (WSL) runs the assembly built on Windows inside WSL, under the .NET debugger installed there. It checks WSL first and
+offers to install what is missing in a terminal: WSL itself (`wsl --install`), the .NET runtime in WSL (dotnet-install)
+and the debugger in WSL (`~/vsdbg`). Without WSLg it offers `wsl --update`.
+
 ## Templates
 
 The extension bundles the MAUI NT project and item templates (IceTeaGroup.MAUI-NT.Templates, the `dotnet new` templates) and installs them

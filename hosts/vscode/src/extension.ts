@@ -11,6 +11,7 @@ import { DesignableFiles } from './designable';
 import { affectsSnapping, SnapMirror, snapSettings, writeSnapSettings } from './snapping';
 import { XamlSymbolProvider } from './symbols';
 import { registerTemplates } from './templates';
+import { checkRequirements, registerDebugging, type DebuggingHost } from './debugging';
 
 /** What the extension's tests can inspect (exported only when VS Code runs the extension's tests). */
 export interface TestApi {
@@ -66,6 +67,16 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const channel = vscode.window.createOutputChannel('MAUI NT Designer');
   // The template pack: installed when missing or older, and the New Project and New Item commands.
   registerTemplates(context, channel, () => designerSetting<string>('dotnetPath', 'dotnet') || 'dotnet');
+  // The .NET SDK and a C# extension (the extension cannot bring them), the debug targets, and F5 in a designer.
+  const debuggingHost: DebuggingHost = {
+    dotnet: () => designerSetting<string>('dotnetPath', 'dotnet') || 'dotnet',
+    log: line => channel.appendLine(line),
+    viewType: DesignerEditorProvider.viewType,
+    commandPrefix: 'mauint.designer',
+    displayName: 'MAUI NT Designer',
+  };
+  void checkRequirements(context, debuggingHost);
+  context.subscriptions.push(...registerDebugging(context, debuggingHost));
   // What the channel shows, kept for the extension's tests only (its text cannot be read through VS Code's API).
   const logLines: string[] = [];
   const testing = context.extensionMode === vscode.ExtensionMode.Test;
