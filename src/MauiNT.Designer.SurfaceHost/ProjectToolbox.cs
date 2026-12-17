@@ -45,7 +45,7 @@ internal static class ProjectToolbox
                 && !ToolboxRules.Hidden(t)
                 && ToolboxRules.InToolbox(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
-            .Select(t => new HostToolboxType(assembly, t.FullName!, name.Version?.ToString(), file, t.GetCustomAttribute<DescriptionAttribute>()?.Description, ToolboxIcons.For(t, designAssemblies ?? [])))];
+            .Select(t => new HostToolboxType(assembly, t.FullName!, VersionOf(main), file, t.GetCustomAttribute<DescriptionAttribute>()?.Description, ToolboxIcons.For(t, designAssemblies ?? [])))];
     }
 
     /// <summary>
@@ -203,6 +203,23 @@ internal static class ProjectToolbox
         }
     }
 
+    /// <summary>
+    /// The version a toolbox item shows for its assembly: the product version (<c>[AssemblyInformationalVersion]</c>,
+    /// without its <c>+</c> build metadata), which is the package's version (MAUI NT's assemblies carry it; their
+    /// Microsoft.Maui.* assemblies keep upstream's assembly version), else the assembly version.
+    /// </summary>
+    internal static string? VersionOf(Assembly assembly)
+    {
+        string? product = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(product))
+        {
+            int metadata = product.IndexOf('+', StringComparison.Ordinal);
+            return metadata > 0 ? product[..metadata] : product;
+        }
+
+        return assembly.GetName().Version?.ToString();
+    }
+
     // A toolbox control from its type: its description, icon, category and kind.
     private static HostToolboxType Describe(Type type, string? path, IReadOnlyList<Assembly>? designAssemblies)
     {
@@ -211,7 +228,7 @@ internal static class ProjectToolbox
         return new HostToolboxType(
             name.Name ?? string.Empty,
             type.FullName!,
-            name.Version?.ToString(),
+            VersionOf(type.Assembly),
             string.IsNullOrEmpty(path) ? null : Path.GetFileName(path),
             type.GetCustomAttribute<DescriptionAttribute>()?.Description ?? XmlDocumentation.Summary(type),
             ToolboxIcons.For(type, designAssemblies ?? []))
@@ -391,7 +408,7 @@ internal static class ProjectToolbox
                 && !typeof(Exception).IsAssignableFrom(t)
                 && !typeof(Delegate).IsAssignableFrom(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
-            .Select(t => new HostToolboxType(assembly, t.FullName!, name.Version?.ToString(), null, t.GetCustomAttribute<DescriptionAttribute>()?.Description))];
+            .Select(t => new HostToolboxType(assembly, t.FullName!, VersionOf(main), null, t.GetCustomAttribute<DescriptionAttribute>()?.Description))];
     }
 
     /// <summary>The <c>x:Class</c> of a document's root (MAUI's or WPF's x: namespace), or null.</summary>
