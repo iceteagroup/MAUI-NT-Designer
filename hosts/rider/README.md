@@ -12,6 +12,17 @@ its project file (the `IceTeaGroup.MAUI-NT` SDK or package, or `MAUI-NT` before 
 `obj/project.assets.json`, and is not `UseWPF`. WPF and WinUI XAML, and the views of stock MAUI projects, keep their
 own designers (the WPF NT designer's plugin can be installed beside this one).
 
+## Templates
+
+The plugin bundles the MAUI NT project and item templates (IceTeaGroup.MAUI-NT.Templates, the `dotnet new` templates) and installs them when
+a project opens, once per IDE session, if no IceTeaGroup.MAUI-NT.Templates or an older one is installed (a notification says so). File > New
+Solution then lists the MAUI NT project templates, and the terminal has them all (`dotnet new maui-nt -n MyApp`). Tools >
+MAUI NT Designer > Install MAUI NT Templates installs the bundled pack again. Rider's Add > New File uses its own file templates,
+so the item templates (`dotnet new maui-nt-...`) are used from the terminal there.
+
+The pack is not in the repository: `python3 hosts/visualstudio/fetch-templates.py --out hosts/rider/templates` gets it
+(the newest on nuget.org) before `./gradlew buildPlugin`; CI does that.
+
 ## How it works
 
 - **Backend** (`src/dotnet/MauiNT.Designer.Rider`, ReSharper SDK, net472): `DesignerServerHost` answers the

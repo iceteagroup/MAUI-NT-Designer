@@ -45,16 +45,24 @@ for host in "${hosts[@]}"; do
       # carries the full version.
       pre=()
       if [ "$("$root/eng/version.sh" prerelease)" = true ]; then pre=(--pre-release); fi
+      # The template pack the extension installs (hosts/vscode/templates, src/templates.ts): the newest on nuget.org.
+      python3 "$root/hosts/visualstudio/fetch-templates.py" --out "$root/hosts/vscode/templates"
       (cd "$root/hosts/vscode" && { [ -d node_modules ] || npm ci; } && npm run -s package -- ${pre[@]+"${pre[@]}"})
       cp "$root/hosts/vscode/mauint-designer.vsix" "$out/mauint-designer-$version.vsix"
       ;;
     rider)
       # shellcheck disable=SC2086 # RIDER_GRADLE_ARGS is a list of arguments.
+      # The template pack the plugin installs (hosts/rider/templates, Templates.kt): the newest on nuget.org.
+      python3 "$root/hosts/visualstudio/fetch-templates.py" --out "$root/hosts/rider/templates"
       (cd "$root/hosts/rider" && ./gradlew buildPlugin --no-daemon --console=plain ${RIDER_GRADLE_ARGS:-})
       zip="$root/hosts/rider/build/distributions/mauint-designer-rider-$version.zip"
       test -f "$zip" || { echo "$zip was not built." >&2; exit 1; }
       # The listing first: grep -q stops reading early, and pipefail would take unzip's SIGPIPE for a failure.
       listing="$(unzip -l "$zip")"
+      if ! grep -q 'templates/IceTeaGroup.MAUI-NT.Templates\.' <<< "$listing"; then
+        echo "$zip does not bundle the template pack." >&2
+        exit 1
+      fi
       if ! grep -q 'server/net10.0/MauiNT.Designer.Server.dll' <<< "$listing"; then
         echo "$zip does not bundle the server." >&2
         exit 1

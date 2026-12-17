@@ -10,6 +10,7 @@ import { ViewDecorationProvider } from './decorations';
 import { DesignableFiles } from './designable';
 import { affectsSnapping, SnapMirror, snapSettings, writeSnapSettings } from './snapping';
 import { XamlSymbolProvider } from './symbols';
+import { registerTemplates } from './templates';
 
 /** What the extension's tests can inspect (exported only when VS Code runs the extension's tests). */
 export interface TestApi {
@@ -63,6 +64,8 @@ function currentMcpDefinitions(extensionPath: string): vscode.McpServerDefinitio
 
 export function activate(context: vscode.ExtensionContext): TestApi | undefined {
   const channel = vscode.window.createOutputChannel('MAUI NT Designer');
+  // The template pack: installed when missing or older, and the New Project and New Item commands.
+  registerTemplates(context, channel, () => designerSetting<string>('dotnetPath', 'dotnet') || 'dotnet');
   // What the channel shows, kept for the extension's tests only (its text cannot be read through VS Code's API).
   const logLines: string[] = [];
   const testing = context.extensionMode === vscode.ExtensionMode.Test;

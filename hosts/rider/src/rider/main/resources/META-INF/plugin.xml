@@ -35,6 +35,8 @@ Outline and Toolbox tool windows.</p>
     <notificationGroup id="MAUI NT Designer" displayType="BALLOON"/>
     <applicationConfigurable parentId="tools" instance="com.icetea.mauint.designer.DesignerConfigurable"
                              id="com.icetea.mauint.designer.settings" displayName="MAUI NT Designer"/>
+    <!-- The MAUI NT templates (dotnet new): the bundled pack, installed when missing or older (Templates.kt). -->
+    <postStartupActivity implementation="com.icetea.mauint.designer.TemplateInstallActivity"/>
   </extensions>
 
   <actions>
@@ -44,6 +46,8 @@ Outline and Toolbox tool windows.</p>
               text="Enable MCP Endpoint" description="Lets MCP clients (Copilot, AI Assistant) read and edit open designers"/>
       <action id="MauiNT.Designer.CopyMcpConfiguration" class="com.icetea.mauint.designer.CopyMcpConfigurationAction"
               text="Copy MAUI NT Designer MCP Configuration" description="Copies the MCP client configuration of the running designer server"/>
+      <action id="MauiNT.Designer.InstallTemplates" class="com.icetea.mauint.designer.InstallTemplatesAction" text="Install MAUI NT Templates"
+              description="Installs the MAUI NT project and item templates (dotnet new) the plugin bundles"/>
     </group>
   </actions>
 </idea-plugin>
