@@ -3,6 +3,7 @@
 
 import type { EventInfo, OutlineNode, PropertyCategory, PropertyInfo, PropertyLocateResult, ResourceInfo } from '../../protocol-ts/src/protocol';
 import type { DesignerConnection } from './connection';
+import { readOutline } from './outlineread';
 import { handlerLocation, type CodeLocation } from './host';
 import { createEditor, EDITOR_CLOSED, editorKind, type EditorState } from './editors';
 import { icon, iconKey, toolIcon } from './icons';
@@ -327,7 +328,7 @@ export class PropertiesPanel {
     const generation = ++this.componentGeneration;
     let nodes: OutlineNode[];
     try {
-      nodes = (await this.connection.request('document/outline', { documentId: this.documentId })).nodes;
+      nodes = (await readOutline(this.connection, this.documentId)).nodes;
     } catch {
       return; // the combo keeps the elements it lists
     }
