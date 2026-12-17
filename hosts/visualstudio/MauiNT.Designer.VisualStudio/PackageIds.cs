@@ -9,6 +9,7 @@ namespace MauiNT.Designer.VisualStudio;
 internal static class PackageIds
 {
     public const string PackageGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda01";
+    public const string XamlSelectedContextGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda0a";
     public const string EditorFactoryGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda02";
     public const string CommandSetGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda03";
     public const string PropertiesWindowGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda04";
