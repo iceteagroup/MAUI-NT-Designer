@@ -14,6 +14,43 @@ internal sealed partial class HostDesign
     /// both. Only the live view changes; the source and the property grid keep the written value. Returns whether
     /// anything changed.
     /// </summary>
+    // The elements a move hides (transparent) while it lasts, with the Opacity each had set (null: not set).
+    private readonly Dictionary<VisualElement, double?> dragHidden = [];
+
+    /// <summary>
+    /// Makes the elements a move drags transparent while it lasts, so they are not seen in their places as well as where
+    /// the client draws them (Opacity, not IsVisible: the layout stays as it is); first draws again those hidden before.
+    /// Returns whether the view changed.
+    /// </summary>
+    public bool HideForDrag(IReadOnlyList<int> indexes)
+    {
+        bool changed = dragHidden.Count > 0;
+        foreach ((VisualElement element, double? set) in dragHidden)
+        {
+            if (set is { } opacity)
+            {
+                element.Opacity = opacity;
+            }
+            else
+            {
+                element.ClearValue(VisualElement.OpacityProperty);
+            }
+        }
+
+        dragHidden.Clear();
+        foreach (int index in indexes)
+        {
+            if (load.Objects.TryGetValue(index, out object? instance) && instance is VisualElement element && !dragHidden.ContainsKey(element))
+            {
+                dragHidden[element] = element.IsSet(VisualElement.OpacityProperty) ? element.Opacity : null;
+                element.Opacity = 0;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     public bool ShowHidden(bool show)
     {
         if (load.Document is not { } document)

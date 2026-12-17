@@ -1,6 +1,7 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
+using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -97,22 +98,50 @@ internal sealed partial class DesignerSession
             await EnsureAvailableAsync(editor, p.ToolboxItemId, editor.Selection.Count > 0 ? editor.Selection[0] : null, cancellationToken);
         }
 
-        return await Guarded(() => Json(editor.BeginDrag(p.Kind, p.Handle, [.. p.ComponentIds.Select(ComponentIds.Parse)], p.Pointer, registry.Settings.Current, p.ToolboxItemId), ProtocolJsonContext.Default.DragPackage));
+        int[] indexes = [.. p.ComponentIds.Select(ComponentIds.Parse)];
+        JsonElement package = await Guarded(() => Json(editor.BeginDrag(p.Kind, p.Handle, indexes, p.Pointer, registry.Settings.Current, p.ToolboxItemId), ProtocolJsonContext.Default.DragPackage));
+        if (p.Kind == DragKind.Move && indexes.Length > 0)
+        {
+            // The moved elements are not drawn in their places while the drag lasts: the client draws their pictures
+            // (from the frame as the drag began) where they go, so they are not seen twice.
+            SurfaceDocument document = DocumentOf(editor);
+            hiddenDrags[package.GetProperty("sessionId").GetString()!] = document;
+            if (await hosts.HideForDragAsync(document.Host, indexes, cancellationToken))
+            {
+                document.Streamer.Invalidate();
+            }
+        }
+
+        return package;
+    }
+
+    // The moves whose elements the host hides while they last (drag session id → its document).
+    private readonly ConcurrentDictionary<string, SurfaceDocument> hiddenDrags = new(StringComparer.Ordinal);
+
+    // Draws again the elements a move hid, before its drop changes them or after its cancel.
+    private async Task ShowDraggedAsync(string sessionId, CancellationToken cancellationToken)
+    {
+        if (hiddenDrags.TryRemove(sessionId, out SurfaceDocument? document) && await hosts.HideForDragAsync(document.Host, [], cancellationToken))
+        {
+            document.Streamer.Invalidate();
+        }
     }
 
     private async Task<JsonElement> CommitDragAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (DragCommitParams)parameters;
         DocumentEditor editor = FindDragEditor(p.SessionId);
+        await ShowDraggedAsync(p.SessionId, cancellationToken);
         await ApplyAsync(editor, () => editor.CommitDragAsync(p.SessionId, p.Bounds, p.TargetParentId, p.Copy == true), cancellationToken);
         return Empty();
     }
 
-    private Task<JsonElement> CancelDragAsync(object parameters, CancellationToken cancellationToken)
+    private async Task<JsonElement> CancelDragAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (DragCancelParams)parameters;
         FindDragEditor(p.SessionId).CancelDrag(p.SessionId);
-        return Task.FromResult(Empty());
+        await ShowDraggedAsync(p.SessionId, cancellationToken);
+        return Empty();
     }
 
     private async Task<JsonElement> AddComponentAsync(object parameters, CancellationToken cancellationToken)

@@ -425,6 +425,17 @@ internal static class SurfaceHostMain
                                 : null;
                             await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, Failures = contextFailures }, default);
                             break;
+                        case HostOperation.ViewOptions when request.DragHidden is { } dragged:
+                            if (!documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? dragging))
+                            {
+                                await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = false, Error = "Unknown document." }, default);
+                                break;
+                            }
+
+                            // A move's elements, not drawn in their places while it lasts (or drawn again).
+                            bool hiddenChanged = await ui.InvokeAsync(() => dragging.Design?.HideForDrag(dragged) ?? false);
+                            await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, ViewChanged = hiddenChanged }, default);
+                            break;
                         case HostOperation.ViewOptions when request.ViewState is { } shownState:
                             if (!documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? viewed))
                             {
