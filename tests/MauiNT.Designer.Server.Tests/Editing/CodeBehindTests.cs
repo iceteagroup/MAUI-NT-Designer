@@ -5,8 +5,8 @@ using MauiNT.Designer.Server.Editing;
 
 namespace MauiNT.Designer.Server.Tests.Editing;
 
-/// <summary>A new handler's sender in a nullable context is <c>object?</c>, as EventHandler declares it (no CS8622).</summary>
-public sealed class CodeBehindTests : IDisposable
+/// <summary>A new handler's sender is plain <c>object</c>; one already written with <c>object?</c> is reused.</summary>
+public sealed class CodeBehindTests
 {
     private const string Code = """
         namespace App;
@@ -20,30 +20,16 @@ public sealed class CodeBehindTests : IDisposable
         }
         """;
 
-    private readonly string dir = Directory.CreateTempSubdirectory("designer-codebehind-").FullName;
-
-    public void Dispose() => Directory.Delete(dir, recursive: true);
-
     [Fact]
-    public void TheSenderIsNullableInANullableContext()
+    public void TheSenderIsPlainObject_AndAHandlerWrittenWithObjectQuestionMarkIsReused()
     {
         string[] parameters = ["object sender", "System.EventArgs e"];
-        Assert.Contains("private void OnOk(object? sender, System.EventArgs e)", CodeBehind.AddHandler(Code, "App.MainPage", "OnOk", parameters, nullable: true).NewText, StringComparison.Ordinal);
         Assert.Contains("private void OnOk(object sender, System.EventArgs e)", CodeBehind.AddHandler(Code, "App.MainPage", "OnOk", parameters).NewText, StringComparison.Ordinal);
-    }
 
-    [Fact]
-    public void TheNullableContextIsTheFilesDirectiveElseTheProjects()
-    {
-        string code = Path.Combine(dir, "MainPage.xaml.cs");
-        File.WriteAllText(Path.Combine(dir, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><Nullable>enable</Nullable></PropertyGroup></Project>");
-        Assert.True(CodeBehind.IsNullableEnabled(code, Code));
-        Assert.False(CodeBehind.IsNullableEnabled(code, "#nullable disable\n" + Code));
-
-        File.WriteAllText(Path.Combine(dir, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"/>");
-        Assert.False(CodeBehind.IsNullableEnabled(code, Code));
-        Assert.True(CodeBehind.IsNullableEnabled(code, "#nullable enable\n" + Code));
-        File.WriteAllText(Path.Combine(dir, "Directory.Build.props"), "<Project><PropertyGroup><Nullable>enable</Nullable></PropertyGroup></Project>");
-        Assert.True(CodeBehind.IsNullableEnabled(code, Code));
+        string withHandler = Code.Replace("    }\n}", "    }\n\n    private void OnOk(object? sender, EventArgs e)\n    {\n    }\n}", StringComparison.Ordinal);
+        Assert.Contains("OnOk(object? sender", withHandler, StringComparison.Ordinal);
+        HandlerResult reused = CodeBehind.AddHandler(withHandler, "App.MainPage", "OnOk", parameters);
+        Assert.Null(reused.Edit);
+        Assert.Equal(withHandler, reused.NewText);
     }
 }

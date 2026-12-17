@@ -25,55 +25,6 @@ internal sealed record HandlerResult(Serialization.Xaml.SourceEdit? Edit, string
 /// </summary>
 internal static class CodeBehind
 {
-    /// <summary>
-    /// Whether a code-behind is in a nullable context: its own last <c>#nullable enable</c> or <c>disable</c>, else its
-    /// project's <c>Nullable</c> property (the project file's, else the nearest Directory.Build.props'), as the build
-    /// would see it. MAUI NT's templates enable it.
-    /// </summary>
-    public static bool IsNullableEnabled(string codePath, string code)
-    {
-        System.Text.RegularExpressions.Match directive = System.Text.RegularExpressions.Regex.Matches(code, @"^\s*#nullable\s+(enable|disable)\b", System.Text.RegularExpressions.RegexOptions.Multiline).LastOrDefault()
-            ?? System.Text.RegularExpressions.Match.Empty;
-        if (directive.Success)
-        {
-            return directive.Groups[1].Value == "enable";
-        }
-
-        static string? NullableOf(string file)
-        {
-            try
-            {
-                System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file), @"<Nullable>\s*(\w+)\s*</Nullable>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                return m.Success ? m.Groups[1].Value : null;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                return null;
-            }
-        }
-
-        bool projectSeen = false;
-        for (DirectoryInfo? dir = new FileInfo(codePath).Directory; dir is not null; dir = dir.Parent)
-        {
-            if (!projectSeen && dir.EnumerateFiles("*.csproj").FirstOrDefault() is { } project)
-            {
-                projectSeen = true;
-                if (NullableOf(project.FullName) is { } value)
-                {
-                    return value.Equals("enable", StringComparison.OrdinalIgnoreCase) || value.Equals("annotations", StringComparison.OrdinalIgnoreCase);
-                }
-            }
-
-            if (projectSeen && File.Exists(Path.Combine(dir.FullName, "Directory.Build.props")))
-            {
-                string? value = NullableOf(Path.Combine(dir.FullName, "Directory.Build.props"));
-                return value is not null && (value.Equals("enable", StringComparison.OrdinalIgnoreCase) || value.Equals("annotations", StringComparison.OrdinalIgnoreCase));
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>The code-behind of a XAML file (<c>.xaml.cs</c>); null when there is none. MAUI has no Visual Basic.</summary>
     public static string? PathOf(string xamlPath) => File.Exists(xamlPath + ".cs") ? xamlPath + ".cs" : null;
 
@@ -82,11 +33,11 @@ internal static class CodeBehind
     /// <param name="xClass">The x:Class.</param>
     /// <param name="handler">The handler's name.</param>
     /// <param name="parameters">The delegate's parameters as "FullTypeName name".</param>
-    /// <param name="nullable">
-    /// Whether the code is in a nullable context: the sender is then <c>object?</c>, as the EventHandler delegates
-    /// declare it, so the handler does not warn (CS8622) when it is subscribed.
-    /// </param>
-    public static HandlerResult AddHandler(string text, string xClass, string handler, IReadOnlyList<string> parameters, bool nullable = false)
+    /// <remarks>
+    /// The sender is plain <c>object</c>, nullable context or not; a handler that is already there is reused whatever
+    /// its parameters are written as (<c>object? sender</c> included).
+    /// </remarks>
+    public static HandlerResult AddHandler(string text, string xClass, string handler, IReadOnlyList<string> parameters)
     {
         CompilationUnitSyntax root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
         (string ns, string name) = Split(xClass);
@@ -105,7 +56,7 @@ internal static class CodeBehind
         IEnumerable<string> shortened = parameters.Select(p =>
         {
             (string typeName, string parameter) = SplitParameter(p, usings, ns);
-            return $"{(nullable && typeName == "object" ? "object?" : typeName)} {parameter}";
+            return $"{typeName} {parameter}";
         });
 
         int closeLine = type.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
