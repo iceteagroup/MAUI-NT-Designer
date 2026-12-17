@@ -164,6 +164,7 @@ internal static class LayoutCapture
                 // What F2 (HostDesign.TextEdit) edits the text of.
                 HasText = element is Label or Button or Entry or Editor or SearchBar or RadioButton,
                 IsPanel = element is Layout,
+                ShowsDesignBorder = HasNoBorder(element),
                 IsScrollViewer = element is ScrollView,
                 HasActions = design?.HasActions(index) == true,
                 DefaultEvent = design?.DefaultEvent(index),
@@ -223,6 +224,15 @@ internal static class LayoutCapture
 
     // The cell (x, y, width, height in root coordinates) a view is aligned in by its options and margin (its alignment
     // pins): a Grid child's cell, or the content box of a single-child container (ContentPage, ContentView, Border).
+    // A container that draws no border of its own: a Layout (Grid, StackLayout, AbsoluteLayout ...), a ContentView, and a
+    // Border without a stroke. The designer outlines it, as Visual Studio does a borderless Panel.
+    internal static bool HasNoBorder(Element element) => element switch
+    {
+        Layout or ContentView => true,
+        Border border => border.Stroke is null || border.StrokeThickness <= 0,
+        _ => false,
+    };
+
     private static double[]? CellOf(View child)
     {
         if (child.Parent is Grid grid)

@@ -834,6 +834,12 @@ public sealed record HostElementLayout
     /// <summary>Gets a value indicating whether the element is a Panel (Grid, Canvas, StackPanel ...), which shows a move handle when selected (Phase 16l).</summary>
     public bool IsPanel { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the element is a container that draws no border of its own (a Layout, a
+    /// ContentView, a Border without a stroke), which the designer outlines with a dotted design border so it is seen.
+    /// </summary>
+    public bool ShowsDesignBorder { get; init; }
+
     /// <summary>Gets the event a double-click creates a handler for (Phase 16l, <c>DesignCommands.DefaultEvent</c>), or null.</summary>
     public string? DefaultEvent { get; init; }
 
