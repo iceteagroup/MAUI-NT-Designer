@@ -3461,6 +3461,14 @@ a.error-location:hover, a.problems-link:hover, a.frame-link:hover {
   display: none;
 }
 
+/* A narrow IDE tool window (VS Code's side bar is ~290 px): the check box and the name only, the rest in the tooltip. */
+@media (max-width: 480px) {
+  .choose-table th:nth-child(n + 3),
+  .choose-table td:nth-child(n + 3) {
+    display: none;
+  }
+}
+
 /* Document outline eye and padlock (Phase 16m): faint until set or hovered; dimmed when set on an ancestor. */
 .outline-flag {
   flex: none;

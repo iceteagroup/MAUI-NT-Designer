@@ -366,6 +366,7 @@ test.fixme('a toolbox drag shows the DockPanel edge, and a drop near the left ed
 test('a toolbox drag over a Grid draws its columns and rows', async ({ page }) => {
   await open(page, 'grid-cells.input.xaml');
   const item = page.locator('.toolbox-item[data-item="maui:Button"]');
+  await item.scrollIntoViewIfNeeded(); // Common comes after Layouts and Modern, below the fold
   const from = (await item.boundingBox())!;
   const o = await origin(page);
   await page.mouse.move(from.x + 10, from.y + from.height / 2);

@@ -41,7 +41,7 @@
             </ContentPage>
         </ShellContent>
         <ShellContent Title="Page 3">
-            <ContentPage Title="Page 3"/>
+            <ContentPage Title="Page 3" />
         </ShellContent>
     </TabBar>
 

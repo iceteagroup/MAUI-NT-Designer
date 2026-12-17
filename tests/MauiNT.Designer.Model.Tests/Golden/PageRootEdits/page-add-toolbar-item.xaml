@@ -15,7 +15,7 @@
                 <ContentPage.ToolbarItems>
                     <ToolbarItem Text="Add" Order="Primary" Priority="0" />
                     <ToolbarItem Text="Sort" Order="Secondary" Priority="1" />
-                    <ToolbarItem Text="Item 3"/>
+                    <ToolbarItem Text="Item 3" />
                 </ContentPage.ToolbarItems>
                 <Label Text="Catalog" />
             </ContentPage>

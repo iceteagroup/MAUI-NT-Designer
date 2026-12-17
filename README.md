@@ -6,10 +6,11 @@ Visual XAML designer for [MAUI-NT](https://github.com/iceteagroup/MAUI-NT), buil
 server, a web client (shared/) and hosts for Visual Studio, VS Code and Rider. The server owns the document and
 every decision; the client draws the surface.
 
-Status: in development. The designer renders MAUI XAML read-only, standalone and in VS Code: selection (Alt+click
-under, the Select submenu, Ctrl+click), panning, the outline, Grid column, row and cell edges from MAUI NT's layout,
-and a project's own custom controls (XAML and code) rendered with its App.xaml resources. Editing is next. The plan
-and milestones: [docs/PLAN.md](docs/PLAN.md). What came from the WPF-NT Designer and how to keep it in step:
+Status: preview. The designer renders and edits MAUI XAML, standalone and in Visual Studio, VS Code and Rider: the
+toolbox, move and resize per layout, delete, copy and paste, undo, the properties and their editors, Grid rails,
+bindings, resources and events, the outline, the MAUI preview (device, platform, idiom, themes), Shell and every page
+root, a project's own custom controls (XAML and code) rendered with its App.xaml resources, design extensions and MCP
+tools for agents. The plan and milestones (M3 to M8 are done): [docs/PLAN.md](docs/PLAN.md). What came from the WPF-NT Designer and how to keep it in step:
 [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
 ## Screenshots

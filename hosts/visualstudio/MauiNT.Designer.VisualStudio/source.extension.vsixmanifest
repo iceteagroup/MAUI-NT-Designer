@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="MauiNT.Designer.VisualStudio.8d40663d-fb54-4297-84d0-a2a60f85c30f" Version="1.0.0.1" Language="en-US" Publisher="Ice Tea Group" />
+    <Identity Id="MauiNT.Designer.VisualStudio.8d40663d-fb54-4297-84d0-a2a60f85c30f" Version="1.0.0.3" Language="en-US" Publisher="Ice Tea Group" />
     <DisplayName>MAUI NT Designer</DisplayName>
     <Description xml:space="preserve">Visual XAML designer for MAUI NT: open .xaml files with "Open With… > MAUI NT Designer", with Properties, Document Outline and Toolbox tool windows.</Description>
     <License>LICENSE.txt</License>

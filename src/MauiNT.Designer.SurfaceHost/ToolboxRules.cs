@@ -20,6 +20,17 @@ internal sealed record ToolboxEntry(Type Type, HostToolboxType Item);
 internal static class ToolboxRules
 {
     /// <summary>
+    /// The elements the designer offers although MAUI marks them <c>[ToolboxItem(false)]</c>, with their category and the
+    /// root they require: MenuItem, a command in a Shell's flyout. MAUI hides MenuItem because ToolbarItem, MenuFlyoutItem
+    /// and SwipeItem derive from it, and a filter on it would be inherited by them, so the designer gives it its own
+    /// here, for that type only.
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<Type, (string Category, string RequiredFilter)> DesignerItems = new Dictionary<Type, (string, string)>
+    {
+        [typeof(Microsoft.Maui.Controls.MenuItem)] = ("Shell", "Microsoft.Maui.Controls.Shell"),
+    };
+
+    /// <summary>
     /// Whether a creatable element is a toolbox item by its <see cref="ToolboxItemAttribute"/>: the nearest declaration
     /// on the type or a base type decides; <c>[ToolboxItem(false)]</c> hides it, <c>[ToolboxItem(true)]</c> shows it. A
     /// <c>[ToolboxItem(false)]</c> inherited from another assembly does not hide: MAUI marks its base classes (such as
@@ -29,6 +40,11 @@ internal static class ToolboxRules
     /// </summary>
     public static bool InToolbox(Type type)
     {
+        if (DesignerItems.ContainsKey(type))
+        {
+            return true;
+        }
+
         for (Type? t = type; t is not null; t = t.BaseType)
         {
             CustomAttributeData? attribute;
@@ -143,7 +159,8 @@ internal static class ToolboxRules
     {
         try
         {
-            return [.. type.GetCustomAttributes<ToolboxItemFilterAttribute>(inherit: true)];
+            ToolboxItemFilterAttribute[] filters = [.. type.GetCustomAttributes<ToolboxItemFilterAttribute>(inherit: true)];
+            return DesignerItems.TryGetValue(type, out var own) ? [.. filters, new ToolboxItemFilterAttribute(own.RequiredFilter, ToolboxItemFilterType.Require)] : filters;
         }
         catch (Exception e) when (e is FileNotFoundException or FileLoadException or TypeLoadException or CustomAttributeFormatException)
         {

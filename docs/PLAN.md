@@ -84,8 +84,9 @@ and renders, a web client (shared/) that draws the surface, and IDE hosts.
    (Selection, Tool, DesignView) are published, and the adorners of extension providers are rendered by MAUI NT
    (MAUI-NT's designer hook `MgRoot.PaintsBackground`) into the glyph layer. The extensibility API is frozen at 1.0.0
    (PublicAPI.Shipped.txt; docs/EXTENSIBILITY.md); samples/ThirdPartyControl and samples/CustomControls/Design are the
-   vendor and project samples. The MCP server adds `maui_set_device` and `maui_set_theme`, which drive the M5
-   preview (device, platform, idiom, app theme, NT theme).
+   vendor and project samples. The MCP server adds `maui_set_preview` (first `maui_set_device` and
+   `maui_set_theme`, since merged), which drives the M5 preview (device, platform, idiom, app theme, NT theme) and the
+   document's design size.
 
 ## Milestones
 
@@ -100,7 +101,7 @@ and renders, a web client (shared/) that draws the surface, and IDE hosts.
 | M5 ✓ | MAUI preview: device/idiom/platform bar, AppTheme, NT themes, Modern controls toolbox | Screenshot matrix (device × theme) |
 | M6 ✓ | Shell and all page roots, fully editable | Shell items, tabs, flyout, routes editable with golden diffs |
 | M7 ✓ | Hosts: Visual Studio, VS Code, then Rider; packaging | Ported host suites; VSIX, VS Code and Rider packages |
-| M8 ✓ | Extensibility API frozen, ThirdPartyControl sample, MCP tools (+ set_device / set_theme) | Ported ThirdParty and MCP tests |
+| M8 ✓ | Extensibility API frozen, ThirdPartyControl sample, MCP tools (+ set_preview) | Ported ThirdParty and MCP tests |
 
 ## Risks
 

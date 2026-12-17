@@ -25,20 +25,21 @@
     "rowSizes-20"
   ],
   "isControl": true,
-  "isScrollViewer": false,
-  "sourceStart": 23,
-  "sourceLength": 24,
-  "templateOf": "templateOf-25",
-  "isHidden": false,
-  "isLocked": true,
+  "hasText": false,
+  "isScrollViewer": true,
+  "sourceStart": 24,
+  "sourceLength": 25,
+  "templateOf": "templateOf-26",
+  "isHidden": true,
+  "isLocked": false,
   "gridCell": {
-    "row": 29,
-    "column": 30,
-    "rowSpan": 31,
-    "columnSpan": 32
+    "row": 30,
+    "column": 31,
+    "rowSpan": 32,
+    "columnSpan": 33
   },
   "additionalTemplates": [
-    "additionalTemplates-34"
+    "additionalTemplates-35"
   ],
-  "defaultEvent": "defaultEvent-35"
+  "defaultEvent": "defaultEvent-36"
 }

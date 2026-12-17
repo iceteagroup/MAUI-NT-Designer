@@ -38,9 +38,16 @@ export class ViewDecorationProvider implements vscode.FileDecorationProvider, vs
   constructor() {
     // A view's root can change when it is saved; the setting turns every badge on or off.
     const watcher = vscode.workspace.createFileSystemWatcher('**/*.xaml', true, false, true);
+    // A project's change (MAUI NT added or removed, a nearer Directory.Build.props, its restore) can change whether
+    // every view below it is designed: all badges are asked again.
+    const projects = vscode.workspace.createFileSystemWatcher('**/{*.csproj,Directory.Build.props,project.assets.json}');
     this.disposables.push(
       watcher,
       watcher.onDidChange(uri => this.changed.fire(uri)),
+      projects,
+      projects.onDidCreate(() => this.changed.fire(undefined)),
+      projects.onDidChange(() => this.changed.fire(undefined)),
+      projects.onDidDelete(() => this.changed.fire(undefined)),
       vscode.workspace.onDidChangeConfiguration(e => {
         if (e.affectsConfiguration('mauiNT.designer.viewBadge')) this.changed.fire(undefined);
       }),

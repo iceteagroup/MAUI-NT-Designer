@@ -362,6 +362,20 @@ async function textBlock(scope: Page) {
   return { block, frame, box };
 }
 
+test('Ctrl+S saves while the focus is in a category block', async ({ page }) => {
+  // The block's server-drawn editor took every key, Ctrl+S too, so the document was not saved.
+  const { box } = await textBlock(page);
+  await page.mouse.click(box.x + 228, box.y + 20);
+  await page.keyboard.press('End');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Backspace');
+  await page.keyboard.type('22');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
+  await page.keyboard.press('Control+S');
+  await expect(page.locator('body')).toHaveAttribute('data-dirty', 'false');
+  expect(readFileSync(file, 'utf8')).toContain('FontSize="22"');
+});
+
 test('the Text category block edits FontSize and FontAttributes', async ({ page }) => {
   // Above the Text category's properties, in category order, for one element; the Layout block too.
   await expect(page.locator('#prop-list h3[data-category="Text"] + .prop-category-editor[data-category="Text"]')).toHaveCount(1);

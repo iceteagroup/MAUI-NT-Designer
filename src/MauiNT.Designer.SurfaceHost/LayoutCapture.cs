@@ -161,6 +161,8 @@ internal static class LayoutCapture
                 IsTabStop = element is View { IsEnabled: true } && element is not Layout && element is not ContentView && MgSemanticProperties.GetIsTabStop(element),
                 // A templated view (ContentView, RadioButton, a TemplatedView) has a ControlTemplate to edit.
                 IsControl = element is TemplatedView,
+                // What F2 (HostDesign.TextEdit) edits the text of.
+                HasText = element is Label or Button or Entry or Editor or SearchBar or RadioButton,
                 IsPanel = element is Layout,
                 IsScrollViewer = element is ScrollView,
                 HasActions = design?.HasActions(index) == true,

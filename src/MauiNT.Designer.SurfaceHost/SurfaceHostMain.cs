@@ -966,6 +966,11 @@ internal static class SurfaceHostMain
             NtWindowHost host = ui.OpenWindow(load.Page, load.Size.Width, load.Size.Height);
             try
             {
+                if (host.Root?.VirtualWindow is Window window)
+                {
+                    load = MauiXamlLoader.FitToContent(load, window);
+                }
+
                 return new HostSurface(new SurfaceRenderer(host), load, path);
             }
             catch
@@ -1016,6 +1021,7 @@ internal static class SurfaceHostMain
                 window.Height = load.Size.Height;
             }
 
+            load = MauiXamlLoader.FitToContent(load, window);
             return this with { Load = load, Design = DesignOf(load) };
         }
 

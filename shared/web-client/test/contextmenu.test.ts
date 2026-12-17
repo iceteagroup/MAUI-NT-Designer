@@ -15,7 +15,7 @@ function node(componentId: string, parentId: string | undefined, bounds: Rect, a
 const nodes = [
   node('e0', undefined, { x: 0, y: 0, width: 400, height: 300 }, true),
   node('e1', 'e0', { x: 0, y: 0, width: 400, height: 300 }, true),
-  node('e2', 'e1', { x: 10, y: 20, width: 60, height: 30 }),
+  { ...node('e2', 'e1', { x: 10, y: 20, width: 60, height: 30 }), hasText: true },
   node('e3', 'e1', { x: 100, y: 50, width: 80, height: 40 }),
   node('e4', 'e1', { x: 200, y: 100, width: 100, height: 100 }, true),
   node('e5', 'e4', { x: 210, y: 110, width: 20, height: 20 }),
@@ -64,6 +64,8 @@ describe('surfaceMenu', () => {
 
   it('offers Edit Text (F2) for one element that is not the root, nor locked, nor in a panel page (Phase 16l)', () => {
     expect(find(menu(['e2']), 'Edit Text')).toMatchObject({ command: 'editText', shortcut: 'F2', disabled: false });
+    // An element without text (a layout, a vendor gauge) has nothing for Edit Text.
+    expect(find(menu(['e3']), 'Edit Text').disabled).toBe(true);
     expect(find(menu(['e2', 'e3']), 'Edit Text').disabled).toBe(true);
     expect(find(menu(['e0']), 'Edit Text').disabled).toBe(true);
     expect(find(surfaceMenu({ selection: ['e2'], nodes, canPaste: false, hasProperties: false, panel: true }), 'Edit Text').disabled).toBe(true);

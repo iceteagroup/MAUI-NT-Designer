@@ -48,6 +48,37 @@ public sealed class SurfaceHostTests
     }
 
     [Fact]
+    public async Task AViewRootAtDesignSizeAutoTakesItsOwnSize()
+    {
+        // No d:DesignWidth/Height and no WidthRequest/HeightRequest: the window is the card's size, not 1024×768, so its
+        // badge is not stretched to the window's height.
+        const string Card = """
+            <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui">
+              <HorizontalStackLayout Spacing="8" Padding="12">
+                <Label Text="Order" />
+                <Border Padding="6,2"><Label Text="Pending" /></Border>
+              </HorizontalStackLayout>
+            </ContentView>
+            """;
+        MauiUi ui = await MauiUi.StartAsync();
+        (double Width, double Height) size = await ui.InvokeAsync(() =>
+        {
+            SurfaceHostMain.HostSurface surface = SurfaceHostMain.HostSurface.Create(ui, MauiXamlLoader.Load(System.Text.Encoding.UTF8.GetBytes(Card), null), null);
+            try
+            {
+                return surface.Load.Size;
+            }
+            finally
+            {
+                ui.Application.Close(surface.Renderer.Host);
+            }
+        });
+
+        Assert.InRange(size.Width, 40, 400);
+        Assert.InRange(size.Height, 20, 120);
+    }
+
+    [Fact]
     public async Task LayoutIsInWindowCoordinatesWithParents()
     {
         MauiUi ui = await MauiUi.StartAsync();

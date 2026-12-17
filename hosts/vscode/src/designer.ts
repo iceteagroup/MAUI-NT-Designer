@@ -67,6 +67,8 @@ export class Designer implements vscode.Disposable {
   private detachSnapping: (() => void) | undefined;
   // The files this designer's problems are shown on in the Problems view.
   private problemUris: vscode.Uri[] = [];
+  // The selected element (selection/changed's primary), where the XAML opens.
+  private selectedId: string | undefined;
 
   /** Fires when the web client opened the document and the buffer sync started. */
   readonly onDidOpen = this.opened.event;
@@ -141,6 +143,12 @@ export class Designer implements vscode.Disposable {
     }
   }
 
+  /** Shows the XAML beside the designer (the toolbar's XAML code button), with the caret at the selected element. */
+  async showSource(): Promise<void> {
+    await vscode.window.showTextDocument(this.document, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+    if (this.selectedId !== undefined) await this.revealElement(this.selectedId);
+  }
+
   async attach(documentId: number): Promise<void> {
     this.documentId = documentId;
     // This connection keeps the buffer in sync and edits other files' buffers for the server (Phase 16g).
@@ -162,7 +170,9 @@ export class Designer implements vscode.Disposable {
     // The caret follows the selection: a text editor showing the XAML moves to the selected element's tag.
     this.rpc.on('selection/changed', p => {
       const params = p as { documentId?: number; primaryId?: string };
-      if (params.documentId === documentId && typeof params.primaryId === 'string') void this.revealElement(params.primaryId);
+      if (params.documentId !== documentId) return;
+      this.selectedId = typeof params.primaryId === 'string' ? params.primaryId : undefined;
+      if (this.selectedId !== undefined) void this.revealElement(this.selectedId);
     });
     this.sync = new SourceSync(this.document, this.rpc, documentId);
     await this.sync.start();
@@ -182,6 +192,8 @@ export class DesignerEditorProvider implements vscode.CustomTextEditorProvider {
   private readonly pendingTemplates = new Map<string, string>();
   private readonly changed = new vscode.EventEmitter<Designer | undefined>();
   private activeDesigner: Designer | undefined;
+  // How each panel starts its designer (again).
+  private readonly restarters = new Map<vscode.WebviewPanel, () => Promise<void>>();
 
   /** Fires when the active designer changes or finishes opening (the panels follow it). */
   readonly onDidChangeActive = this.changed.event;
@@ -209,35 +221,101 @@ export class DesignerEditorProvider implements vscode.CustomTextEditorProvider {
       light: vscode.Uri.joinPath(this.clientRoot, '..', 'designer-light.svg'),
       dark: vscode.Uri.joinPath(this.clientRoot, '..', 'designer-dark.svg'),
     };
-    let server: DesignerServer;
-    try {
-      server = await this.servers.forFile(document.uri.fsPath);
-    } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      // The designer's area says why: no floating notification beside it.
-      panel.webview.html = errorHtml(message);
-      return;
-    }
-
-    const designer = new Designer(document, panel, server, this.snapping, this.problems);
-    this.designers.add(designer);
-    designer.onDidOpen(d => {
-      if (panel.active) this.setActive(d);
-    });
+    // The panel's designer: a new one when its server exited and was started again.
+    let designer: Designer | undefined;
+    let closed = false;
+    const restarts: number[] = [];
     panel.onDidChangeViewState(() => {
-      if (panel.active) this.setActive(designer);
+      if (panel.active && designer) this.setActive(designer);
     });
     panel.onDidDispose(() => {
-      this.designers.delete(designer);
-      designer.dispose();
-      if (this.activeDesigner === designer) this.setActive(undefined);
+      closed = true;
+      if (designer) this.retire(designer);
     });
-    panel.webview.onDidReceiveMessage((message: PageMessage) => this.receive(designer, document, message));
+    panel.webview.onDidReceiveMessage((message: PageMessage) => designer && this.receive(designer, document, message));
 
-    const origin = await webSocketOrigin(server);
-    const template = this.pendingTemplates.get(pathKey(document.uri.fsPath));
-    this.pendingTemplates.delete(pathKey(document.uri.fsPath));
-    panel.webview.html = clientHtml(panel.webview, this.clientRoot, origin, server, { file: document.uri.fsPath, ...(template ? { template } : {}) });
+    const start = async (): Promise<void> => {
+      let server: DesignerServer;
+      try {
+        server = await this.servers.forFile(document.uri.fsPath);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        // The designer's area says why: no floating notification beside it.
+        if (!closed) panel.webview.html = errorHtml(message);
+        return;
+      }
+
+      if (closed) return;
+      const current = new Designer(document, panel, server, this.snapping, this.problems);
+      designer = current;
+      this.designers.add(current);
+      current.onDidOpen(d => {
+        if (panel.active) this.setActive(d);
+      });
+      // A server that exits while its designers are open (it crashed or was killed) is started again and the page
+      // reloaded on it, unless the panel or the extension is closing; one that keeps exiting (3 times in a minute)
+      // shows the error page instead of starting over and over.
+      void server.exited.then(code => {
+        if (closed || this.servers.disposed || designer !== current) return;
+        this.retire(current);
+        const now = Date.now();
+        restarts.push(now);
+        while (restarts.length > 0 && now - restarts[0] > 60_000) restarts.shift();
+        if (restarts.length > 3) {
+          panel.webview.html = errorHtml(`The designer server exited (code ${code}) again and again, so it is not started any more. Close and reopen the file to try again.`);
+          return;
+        }
+
+        this.log.appendLine(`The designer server exited (code ${code}) while ${document.uri.fsPath} was open; starting it again.`);
+        // After the manager has let the exited server go, so the file gets a new one.
+        setTimeout(() => void start(), 200);
+      });
+
+      const origin = await webSocketOrigin(server);
+      const template = this.pendingTemplates.get(pathKey(document.uri.fsPath));
+      this.pendingTemplates.delete(pathKey(document.uri.fsPath));
+      if (closed || designer !== current) return;
+      panel.webview.html = clientHtml(panel.webview, this.clientRoot, origin, server, { file: document.uri.fsPath, ...(template ? { template } : {}) });
+    };
+    this.restarters.set(panel, start);
+    panel.onDidDispose(() => this.restarters.delete(panel));
+    await start();
+  }
+
+  /**
+   * Starts a designer again on a new server when its own has exited (Reload Designer on a dead server); false when
+   * its server is still running or the designer is not one of this provider's.
+   */
+  async restart(designer: Designer): Promise<boolean> {
+    const start = this.restarters.get(designer.panel);
+    if (!start || designer.rpc?.isOpen) return false;
+    this.retire(designer);
+    await start();
+    return true;
+  }
+
+  /**
+   * Starts the designer of the active designer panel again when it has none that is connected (its server exited and
+   * it shows the error page); false when there is no such panel.
+   */
+  async restartActivePanel(): Promise<boolean> {
+    for (const [panel, start] of this.restarters) {
+      if (!panel.active) continue;
+      const live = [...this.designers].find(d => d.panel === panel);
+      if (live?.rpc?.isOpen) return false;
+      if (live) this.retire(live);
+      await start();
+      return true;
+    }
+
+    return false;
+  }
+
+  // A designer that is done: its panel closed, or its server exited.
+  private retire(designer: Designer): void {
+    this.designers.delete(designer);
+    designer.dispose();
+    if (this.activeDesigner === designer) this.setActive(undefined);
   }
 
   /**
@@ -253,8 +331,8 @@ export class DesignerEditorProvider implements vscode.CustomTextEditorProvider {
         this.log.appendLine(`Designer sync failed: ${designer.error}`);
       }
     } else if (message.type === 'command' && (message as { name?: string }).name === 'showSource') {
-      // The toolbar's XAML button: the text editor beside the designer.
-      await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+      // The toolbar's XAML button: the text editor beside the designer, at the selected element.
+      await designer.showSource();
     } else if (message.type === 'command' && ['toggleToolbox', 'toggleOutline', 'toggleProperties'].includes((message as { name?: string }).name ?? '')) {
       const name = (message as { name: string }).name;
       await this.toggleView?.(name === 'toggleToolbox' ? 'toolbox' : name === 'toggleOutline' ? 'outline' : 'properties');

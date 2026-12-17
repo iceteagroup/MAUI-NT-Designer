@@ -168,6 +168,7 @@ test('dropping on a Grid cell re-parents the component', async ({ page }) => {
 
 test('dragging a toolbox item adds a control where it is dropped', async ({ page }) => {
   const item = page.locator('.toolbox-item[data-item="maui:Button"]');
+  await item.scrollIntoViewIfNeeded(); // Common comes after Layouts and Modern, below the fold
   const from = (await item.boundingBox())!;
   const o = await origin(page);
   await page.mouse.move(from.x + 10, from.y + from.height / 2);

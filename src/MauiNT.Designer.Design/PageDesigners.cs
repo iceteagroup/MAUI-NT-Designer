@@ -870,13 +870,14 @@ public sealed class MenuParentAdapter : ParentAdapter
 /// </summary>
 public sealed class ShellRoutesEditor : DialogPropertyValueEditor
 {
-    private const double RowHeight = 28;
+    // Two lines per element, its name above its route box, so the editor fits VS Code's ~290 px side bar too.
+    private const double RowHeight = 54;
 
     /// <inheritdoc/>
     public override string Title => "Routes";
 
     /// <inheritdoc/>
-    public override Size DialogSize => new(560, 320);
+    public override Size DialogSize => new(280, 440);
 
     /// <summary>The Shell's elements that have routes, in document order, with how deep each is nested.</summary>
     /// <param name="shell">The Shell (or any element: its root is used).</param>
@@ -937,10 +938,11 @@ public sealed class ShellRoutesEditor : DialogPropertyValueEditor
             (ModelItem item, int depth) = items[i];
             string? title = item.Properties["Title"].SourceText;
             Label name = EditorParts.Label(new string(' ', depth * 4) + (title is null ? item.ItemType.Name : $"{item.ItemType.Name}: {title}"));
-            name.WidthRequest = 300;
+            name.WidthRequest = DialogSize.Width - 28;
+            name.LineBreakMode = Microsoft.Maui.LineBreakMode.TailTruncation;
             name.FontAttributes = item == owner ? FontAttributes.Bold : FontAttributes.None;
             EditorParts.Place(rows, name, 0, (i * RowHeight) + 4);
-            Entry route = EditorParts.Box(220, item.Properties["Route"].SourceText ?? string.Empty);
+            Entry route = EditorParts.Box(DialogSize.Width - 44 - (depth * 8), item.Properties["Route"].SourceText ?? string.Empty);
             route.AutomationId = $"route-{i}";
             void Commit()
             {
@@ -965,14 +967,16 @@ public sealed class ShellRoutesEditor : DialogPropertyValueEditor
 
             route.Completed += (_, _) => Commit();
             route.Unfocused += (_, _) => Commit();
-            EditorParts.Place(rows, route, 312, i * RowHeight);
+            EditorParts.Place(rows, route, 16 + (depth * 8), (i * RowHeight) + 24);
         }
 
-        var scroll = new ScrollView { Content = rows, WidthRequest = DialogSize.Width - 8, HeightRequest = DialogSize.Height - 40 };
+        var scroll = new ScrollView { Content = rows, WidthRequest = DialogSize.Width - 8, HeightRequest = DialogSize.Height - 52 };
         EditorParts.Place(surface, scroll, 8, 8);
         Label status = EditorParts.Label(items.Count == 0 ? "The Shell has no items yet." : Problems(items.Select(i => i.Item)) ?? "Every route is unique.");
         status.WidthRequest = DialogSize.Width - 16;
-        EditorParts.Place(surface, status, 8, DialogSize.Height - 26);
+        status.HeightRequest = 36;
+        status.LineBreakMode = Microsoft.Maui.LineBreakMode.WordWrap;
+        EditorParts.Place(surface, status, 8, DialogSize.Height - 40);
         return surface;
     }
 }

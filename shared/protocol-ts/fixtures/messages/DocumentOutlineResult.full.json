@@ -27,22 +27,23 @@
         "rowSizes-22"
       ],
       "isControl": true,
-      "isScrollViewer": false,
-      "sourceStart": 25,
-      "sourceLength": 26,
-      "templateOf": "templateOf-27",
-      "isHidden": false,
-      "isLocked": true,
+      "hasText": false,
+      "isScrollViewer": true,
+      "sourceStart": 26,
+      "sourceLength": 27,
+      "templateOf": "templateOf-28",
+      "isHidden": true,
+      "isLocked": false,
       "gridCell": {
-        "row": 31,
-        "column": 32,
-        "rowSpan": 33,
-        "columnSpan": 34
+        "row": 32,
+        "column": 33,
+        "rowSpan": 34,
+        "columnSpan": 35
       },
       "additionalTemplates": [
-        "additionalTemplates-36"
+        "additionalTemplates-37"
       ],
-      "defaultEvent": "defaultEvent-37"
+      "defaultEvent": "defaultEvent-38"
     }
   ]
 }

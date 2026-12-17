@@ -70,7 +70,10 @@ export function askChooseItems(controls: readonly ToolboxChoice[]): Promise<Choo
       const dot = control.typeName.lastIndexOf('.');
       const version = control.assemblyVersion ? ` ${control.assemblyVersion}` : '';
       row.insertCell().append(box);
-      row.insertCell().textContent = control.displayName;
+      const name = row.insertCell();
+      name.textContent = control.displayName;
+      // A narrow tool window hides the Namespace and Assembly columns: the name's tooltip still says them.
+      name.title = `${control.typeName} (${control.assemblyName}${version})`;
       row.insertCell().textContent = dot > 0 ? control.typeName.slice(0, dot) : '';
       row.insertCell().textContent = control.assemblyName + version;
     }

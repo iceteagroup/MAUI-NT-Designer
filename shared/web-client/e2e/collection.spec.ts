@@ -113,7 +113,7 @@ test('the Children editor closes when its VerticalStackLayout is deleted', async
 });
 
 // Phase 16e: "Add another item" is the type list at 320,8: the item type (Label) first, then the toolbox's
-// controls (Button first); Add creates an item of the selected type.
+// controls in toolbox order (Layouts first, so AbsoluteLayout); Add creates an item of the selected type.
 test('the collection editor\'s type list adds an item of the chosen type', async ({ page }) => {
   await page.click('#tb-outline');
   await page.locator('.outline-row[data-id="e1"]').click();
@@ -123,17 +123,15 @@ test('the collection editor\'s type list adds an item of the chosen type', async
   await expect(frame).toHaveAttribute('data-frames', /^[1-9]/);
   const box = (await frame.boundingBox())!;
 
-  await page.mouse.click(box.x + 100, box.y + 20);
-  await page.keyboard.type('Press');
   await page.mouse.click(box.x + 416, box.y + 16); // the first type, Label
-  await page.keyboard.press('ArrowDown'); // Button
+  await page.keyboard.press('ArrowDown'); // AbsoluteLayout, the toolbox's first control
   await page.mouse.click(box.x + 264, box.y + 20);
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   await page.click('#editor-close');
   await page.keyboard.press('Control+S');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'false');
   expect(readFileSync(file, 'utf8')).toContain(`        <Label Text="First"/>
-        <Button Text="Press"/>
+        <AbsoluteLayout/>
     </VerticalStackLayout>`);
 });
 
@@ -154,16 +152,14 @@ test('the collection editor\'s type list keeps the toolbox after Reload designer
   await expect(page.locator('body')).not.toHaveAttribute('data-reloading', 'true');
 
   const box = (await frame.boundingBox())!;
-  await page.mouse.click(box.x + 100, box.y + 20);
-  await page.keyboard.type('Press');
   await page.mouse.click(box.x + 416, box.y + 16); // the first type, Label
-  await page.keyboard.press('ArrowDown'); // Button
+  await page.keyboard.press('ArrowDown'); // AbsoluteLayout, the toolbox's first control
   await page.mouse.click(box.x + 264, box.y + 20);
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   await page.click('#editor-close');
   await page.keyboard.press('Control+S');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'false');
   expect(readFileSync(file, 'utf8')).toContain(`        <Label Text="First"/>
-        <Button Text="Press"/>
+        <AbsoluteLayout/>
     </VerticalStackLayout>`);
 });

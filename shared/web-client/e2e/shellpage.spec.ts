@@ -159,13 +159,14 @@ test('the route editor sets the routes of the whole Shell and shows what is wron
   const frame = page.locator('#editor-frame');
   await expect(frame).toHaveAttribute('data-frames', /^[1-9]/);
   const box = (await frame.boundingBox())!;
-  // A row per item, 28 apart from 8 down; the route box at 320. The Tab (row 1) has none: give it one.
-  await page.mouse.click(box.x + 430, box.y + 8 + 28 + 12);
+  // Two lines per item, 54 apart from 8 down, so the editor fits a 290 px side bar: the name, then the route box 24
+  // below it. The Tab (row 1) has none: give it one.
+  await page.mouse.click(box.x + 120, box.y + 8 + 54 + 24 + 12);
   await page.keyboard.type('lists');
   await page.keyboard.press('Enter');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   // The About page's content (row 6) gets a route the All page already has.
-  await page.mouse.click(box.x + 430, box.y + 8 + (6 * 28) + 12);
+  await page.mouse.click(box.x + 120, box.y + 8 + (6 * 54) + 24 + 12);
   await page.keyboard.type('all');
   await page.keyboard.press('Enter');
   await shot(page, 'shell-route-editor.png');

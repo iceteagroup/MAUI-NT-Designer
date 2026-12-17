@@ -231,7 +231,9 @@ public sealed class ThirdPartyTests : IClassFixture<ThirdPartyTests.VendorPackag
         string message = diagnostic.GetProperty("message").GetString()!;
         Assert.Contains("Vendor.Design.BrokenPanelPlacement", message, StringComparison.Ordinal);
         Assert.Contains("fails on purpose", message, StringComparison.Ordinal);
-        Assert.Contains("at Vendor.Design.BrokenPanelPlacement.SetPosition", message, StringComparison.Ordinal);
+        // One line: the stack is in the problem's exception (folded away in the problems strip), not in its text.
+        Assert.DoesNotContain("\n", message, StringComparison.Ordinal);
+        Assert.Contains(diagnostic.GetProperty("exception").GetProperty("frames").EnumerateArray(), f => f.GetProperty("method").GetString() == "Vendor.Design.BrokenPanelPlacement.SetPosition" && f.GetProperty("user").GetBoolean());
 
         // The session is alive and the rest of the vendor's designers still work.
         JsonElement outline = await Request("document/outline", $$$"""{"documentId":{{{documentId}}}}""");

@@ -30,7 +30,7 @@
             <ShellContent Title="Today" Route="today" ContentTemplate="{DataTemplate pages:TodayPage}" />
             <ShellContent Title="Week" Route="week" ContentTemplate="{DataTemplate pages:WeekPage}" />
             <ShellContent Title="Page 3">
-                <ContentPage Title="Page 3"/>
+                <ContentPage Title="Page 3" />
             </ShellContent>
         </Tab>
         <ShellContent Title="Inbox" Icon="inbox.png" Route="inbox" ContentTemplate="{DataTemplate pages:InboxPage}" />

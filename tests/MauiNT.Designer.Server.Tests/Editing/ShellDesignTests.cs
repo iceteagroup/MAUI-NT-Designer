@@ -74,7 +74,7 @@ public sealed class ShellDesignTests : IAsyncLifetime
     {
         JsonElement[] items = [.. (await designer.Request("toolbox/list", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("items").EnumerateArray()];
         string[] shell = [.. items.Where(i => i.GetProperty("category").GetString() == "Shell").Select(i => i.GetProperty("displayName").GetString()!)];
-        Assert.Equal(["FlyoutItem", "ShellContent", "Tab", "TabBar"], shell.Order(StringComparer.Ordinal));
+        Assert.Equal(["FlyoutItem", "MenuItem", "ShellContent", "Tab", "TabBar"], shell.Order(StringComparer.Ordinal));
         // A page's bar items ([ToolboxItemFilter] Require Page: a Shell is a page); pages are no toolbox items.
         string[] page = [.. items.Where(i => i.GetProperty("category").GetString() == "Page").Select(i => i.GetProperty("displayName").GetString()!)];
         Assert.Contains("ToolbarItem", page);

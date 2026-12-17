@@ -19,7 +19,7 @@
                 <MenuFlyoutItem Text="b.txt" />
             </MenuFlyoutSubItem>
         </MenuBarItem>
-        <MenuBarItem Text="Menu 2"/>
+        <MenuBarItem Text="Menu 2" />
     </ContentPage.MenuBarItems>
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Save" IconImageSource="save.png" Order="Primary" />

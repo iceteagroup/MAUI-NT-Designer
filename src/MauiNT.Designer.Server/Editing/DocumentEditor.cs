@@ -186,6 +186,7 @@ internal sealed class DocumentEditor
                 IsTabStop = Layout[element.Index]?.IsTabStop == true,
                 AcceptsChildren = Layout[element.Index]?.AcceptsChildren == true,
                 IsControl = Layout[element.Index]?.IsControl == true ? true : null,
+                HasText = Layout[element.Index]?.HasText == true ? true : null,
                 IsScrollViewer = Layout[element.Index]?.IsScrollViewer == true ? true : null,
                 SourceStart = element.Span.Start,
                 SourceLength = element.Span.Length,

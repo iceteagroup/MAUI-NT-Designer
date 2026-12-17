@@ -684,6 +684,7 @@ export interface OutlineNode {
   columnSizes?: string[];
   rowSizes?: string[];
   isControl?: boolean;
+  hasText?: boolean;
   isScrollViewer?: boolean;
   sourceStart?: number;
   sourceLength?: number;
@@ -1936,6 +1937,7 @@ export const schema: Readonly<Record<string, Readonly<Record<string, FieldSchema
     columnSizes: { kind: 'array', items: { kind: 'string' }, optional: true },
     rowSizes: { kind: 'array', items: { kind: 'string' }, optional: true },
     isControl: { kind: 'boolean', optional: true },
+    hasText: { kind: 'boolean', optional: true },
     isScrollViewer: { kind: 'boolean', optional: true },
     sourceStart: { kind: 'integer', optional: true },
     sourceLength: { kind: 'integer', optional: true },

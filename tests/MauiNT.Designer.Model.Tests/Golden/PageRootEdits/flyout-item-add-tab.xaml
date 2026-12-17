@@ -33,7 +33,7 @@
         <ShellContent Title="Inbox" Icon="inbox.png" Route="inbox" ContentTemplate="{DataTemplate pages:InboxPage}" />
         <Tab Title="Tab 2">
             <ShellContent Title="Page 1">
-                <ContentPage Title="Page 1"/>
+                <ContentPage Title="Page 1" />
             </ShellContent>
         </Tab>
     </FlyoutItem>

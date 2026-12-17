@@ -295,6 +295,9 @@ public sealed record OutlineNode
     /// <summary>Gets true for a Control, which has a template to edit (Edit Template; Phase 15b); null otherwise.</summary>
     public bool? IsControl { get; init; }
 
+    /// <summary>Gets a value indicating whether the element has text to edit in place (F2, Edit Text), or null when it has none.</summary>
+    public bool? HasText { get; init; }
+
     /// <summary>
     /// Gets true for a ScrollViewer, whose content the wheel scrolls while it or an element inside it is selected
     /// (<c>view/scroll</c>, Phase 16e); null otherwise.

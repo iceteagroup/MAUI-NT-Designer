@@ -795,6 +795,9 @@ public sealed record HostElementLayout
     /// <summary>Gets a value indicating whether the element is a Control, so it has a template to edit (Phase 15b).</summary>
     public bool IsControl { get; init; }
 
+    /// <summary>Gets a value indicating whether the element's text can be edited in place (F2, Edit Text): a Label, Button, Entry, Editor, SearchBar, Span or RadioButton.</summary>
+    public bool HasText { get; init; }
+
     /// <summary>Gets a value indicating whether the element is a ScrollViewer, whose content the wheel scrolls (Phase 16e).</summary>
     public bool IsScrollViewer { get; init; }
 

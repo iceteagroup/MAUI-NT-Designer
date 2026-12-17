@@ -75,7 +75,7 @@ public static partial class XamlEditor
         string childIndent = all.Length > 0 && StartsLine(document, all[0].Span.Start)
             ? IndentOf(document, all[0].Span.Start)
             : parentIndent + IndentUnit(document);
-        string text = Reindent(markup.Replace("\r\n", "\n", StringComparison.Ordinal), string.Empty, childIndent, nl);
+        string text = Reindent(WithEmptyTagStyle(document, markup.Replace("\r\n", "\n", StringComparison.Ordinal)), string.Empty, childIndent, nl);
 
         if (parent.IsEmpty)
         {
@@ -314,6 +314,96 @@ public static partial class XamlEditor
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>
+    /// Whether the document writes its empty elements with a space before the slash (<c>&lt;Label /&gt;</c>) rather than
+    /// without (<c>&lt;Label/&gt;</c>), by what most of them do; null when it has no empty element to tell.
+    /// </summary>
+    public static bool? SpaceBeforeEmptyTagEnd(XamlDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        int spaced = 0, tight = 0;
+        foreach (XamlElement element in document.Elements)
+        {
+            if (!element.IsEmpty || element.StartTag.Length < 3)
+            {
+                continue;
+            }
+
+            if (char.IsWhiteSpace(document.Text[element.StartTag.End - 3]))
+            {
+                spaced++;
+            }
+            else
+            {
+                tight++;
+            }
+        }
+
+        return spaced == tight ? null : spaced > tight;
+    }
+
+    /// <summary>
+    /// Markup with its empty elements' ends written as the document writes its own (<see cref="SpaceBeforeEmptyTagEnd"/>):
+    /// <c>"/&gt;</c> or <c>" /&gt;</c>. Text in attribute values is left as it is.
+    /// </summary>
+    public static string WithEmptyTagStyle(XamlDocument document, string markup)
+    {
+        ArgumentNullException.ThrowIfNull(markup);
+        if (SpaceBeforeEmptyTagEnd(document) is not bool spaced)
+        {
+            return markup;
+        }
+
+        var result = new StringBuilder(markup.Length + 16);
+        char quote = '\0';
+        bool inTag = false;
+        for (int i = 0; i < markup.Length; i++)
+        {
+            char c = markup[i];
+            if (quote != '\0')
+            {
+                if (c == quote)
+                {
+                    quote = '\0';
+                }
+            }
+            else if (inTag && c is '"' or '\'')
+            {
+                quote = c;
+            }
+            else if (c == '<')
+            {
+                inTag = true;
+            }
+            else if (inTag && c == '>')
+            {
+                inTag = false;
+            }
+            else if (inTag && c == '/' && i + 1 < markup.Length && markup[i + 1] == '>' && i > 0 && markup[i - 1] != '<')
+            {
+                // The end of an empty element: one space before it, or none.
+                int kept = result.Length;
+                while (kept > 0 && result[kept - 1] is ' ' or '\t')
+                {
+                    kept--;
+                }
+
+                if (kept > 0 && result[kept - 1] is not ('\n' or '\r'))
+                {
+                    result.Length = kept;
+                    if (spaced)
+                    {
+                        result.Append(' ');
+                    }
+                }
+            }
+
+            result.Append(c);
+        }
+
+        return result.ToString();
     }
 
     /// <summary>Gets the indentation unit the document uses (the smallest step between nested elements).</summary>

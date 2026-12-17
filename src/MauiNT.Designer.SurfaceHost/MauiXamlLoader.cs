@@ -33,6 +33,12 @@ internal sealed record LoadedDocument
     public required (double Width, double Height) Size { get; init; }
 
     /// <summary>
+    /// Gets which sides of a view root's window take the view's own size (design size Auto: no d:DesignWidth or
+    /// d:DesignHeight and no WidthRequest or HeightRequest): its window is sized to the measured view once it is shown.
+    /// </summary>
+    public (bool Width, bool Height) SizeToContent { get; init; }
+
+    /// <summary>
     /// Gets the problems of templates inflated after the load (a DataTemplate's items are realized at layout), or null.
     /// </summary>
     public LateLoadProblems? Late { get; init; }
@@ -218,6 +224,7 @@ internal static class MauiXamlLoader
         }
 
         objects[rootElement.Index] = root;
+        ShowNavigationRoot(rootElement, root, objects);
 
         // Page roots (M6): what a page root needs to be shown that the XAML left out (a ShellContent without a page, a
         // FlyoutPage without its flyout or detail) gets a placeholder page, and a page that fails to be created shows why.
@@ -243,8 +250,26 @@ internal static class MauiXamlLoader
             Objects = objects,
             Diagnostics = notVisual is null ? diagnostics : [.. diagnostics, notVisual],
             Size = size,
+            SizeToContent = SizeToContentOf(document, root),
             Late = late,
         };
+    }
+
+    // A NavigationPage root's page (x:Arguments): MAUI loads the root into the instance the designer created, so the
+    // constructor argument is made but never given to it, and the root showed an empty navigation bar only. The page the
+    // arguments made becomes its root page, as the constructor would have made it.
+    private static void ShowNavigationRoot(XamlElement rootElement, object root, IReadOnlyDictionary<int, object> objects)
+    {
+        if (root is not NavigationPage navigation || navigation.RootPage is not null)
+        {
+            return;
+        }
+
+        XamlElement? arguments = rootElement.Elements.FirstOrDefault(e => e.LocalName == "Arguments" && e.NamespaceUri is MarkupText.XamlLanguage or "http://schemas.microsoft.com/winfx/2006/xaml");
+        if (arguments?.Elements.FirstOrDefault() is { } first && objects.TryGetValue(first.Index, out object? page) && page is Page { Parent: null } rootPage)
+        {
+            navigation.PushAsync(rootPage, animated: false).GetAwaiter().GetResult();
+        }
     }
 
     // An Application root (App.xaml) makes itself MAUI's current application when it is created: the designer's own
@@ -773,7 +798,48 @@ internal static class MauiXamlLoader
             Objects = new Dictionary<int, object>(),
             Diagnostics = notVisual is null ? [] : [notVisual],
             Size = size,
+            SizeToContent = SizeToContentOf(null, root),
         };
+    }
+
+    // Which sides of a view root take its own size: those neither the design size nor the root's own request fixes.
+    private static (bool Width, bool Height) SizeToContentOf(XamlDocument? document, object root)
+    {
+        if (root is not View view)
+        {
+            return default;
+        }
+
+        (double? designWidth, double? designHeight, _) = document is null ? default : DesignSize.Get(document);
+        return (designWidth is null && view.WidthRequest <= 0, designHeight is null && view.HeightRequest <= 0);
+    }
+
+    /// <summary>
+    /// Sizes a shown view root's window to the view where its design size is Auto (<see cref="LoadedDocument.SizeToContent"/>),
+    /// no larger than the default window, and returns the load with that size. Call on the UI thread once the window
+    /// shows the load's page.
+    /// </summary>
+    public static LoadedDocument FitToContent(LoadedDocument load, Window window)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        ArgumentNullException.ThrowIfNull(window);
+        if (load.SizeToContent is (false, false) || load.Root is not IView view)
+        {
+            return load;
+        }
+
+        (double width, double height) = load.Size;
+        Microsoft.Maui.Graphics.Size measured = view.Measure(load.SizeToContent.Width ? double.PositiveInfinity : width, load.SizeToContent.Height ? double.PositiveInfinity : height);
+        static double Fit(double value, double limit) => double.IsFinite(value) && value > 0 ? Math.Min(Math.Ceiling(value), limit) : limit;
+        width = load.SizeToContent.Width ? Fit(measured.Width, DefaultSize.Width) : width;
+        height = load.SizeToContent.Height ? Fit(measured.Height, DefaultSize.Height) : height;
+        if (window.Width != width || window.Height != height)
+        {
+            window.Width = width;
+            window.Height = height;
+        }
+
+        return load with { Size = (width, height) };
     }
 
     // The page of the document's window and its size: a previewed device's screen for a page, else

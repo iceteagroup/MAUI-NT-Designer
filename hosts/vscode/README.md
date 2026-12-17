@@ -61,10 +61,10 @@ The pack is not in the repository: `python3 hosts/visualstudio/fetch-templates.p
 
 | Setting | Default | |
 | --- | --- | --- |
-| `mauiNT.designer.serverPath` | (bundled) | `MauiNT.Designer.Server.dll` or the server executable (user settings only: a workspace cannot set what runs). Empty: `MAUINT_DESIGNER_SERVER`, else the server in the package for the project's framework (`server/net11.0/`, `server/net10.0/`). |
+| `mauiNT.designer.serverPath` | (bundled) | `MauiNT.Designer.Server.dll` or the server executable (user settings only: a workspace cannot set what runs). Empty: `MAUINT_DESIGNER_SERVER`, else the server in the package (`server/net10.0/`). |
 | `mauiNT.designer.dotnetPath` | `dotnet` | The `dotnet` used to run the server (user settings only). |
 | `mauiNT.designer.logLevel` | `Information` | The server's log level. |
-| `mauiNT.designer.mcp` | `false` | Serve the designer's MCP endpoint (below). |
+| `mauiNT.designer.mcp` | `true` | Serve the designer's MCP endpoint (below). |
 | `mauiNT.designer.viewBadge` | `true` | The ◈ badge on MAUI NT views in the Explorer and on tabs. |
 | `mauiNT.designer.snapToGrid` | `false` | Moves and resizes snap to the grid (the designer toolbar's Snap to gridlines). |
 | `mauiNT.designer.snapToSnapLines` | `true` | Moves and resizes snap to nearby controls' edges, margins and baselines (Snap to snaplines). |

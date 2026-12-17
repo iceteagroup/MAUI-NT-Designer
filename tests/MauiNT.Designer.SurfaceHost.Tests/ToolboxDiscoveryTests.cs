@@ -29,10 +29,16 @@ public sealed class ToolboxDiscoveryTests
         Assert.Equal("Microsoft.Maui.Controls.Shapes.Ellipse", Item("Ellipse").FullName);
         Assert.Equal(("Shell", HostToolboxKinds.PageRoot), (Item("FlyoutItem").Category, Item("FlyoutItem").Kind));
 
+        // MenuItem, which MAUI hides for its subclasses' sake, is the designer's own Shell item, required by a Shell only.
+        Assert.Equal(("Shell", HostToolboxKinds.PageRoot), (Item("MenuItem").Category, Item("MenuItem").Kind));
+        Assert.False(ToolboxRules.Supported(typeof(MenuItem), typeof(ContentPage)));
+        Assert.True(ToolboxRules.Supported(typeof(MenuItem), typeof(Shell)));
+        Assert.True(ToolboxRules.Supported(typeof(ToolbarItem), typeof(ContentPage)));
+
         // [ToolboxItem(false)] (template parts, base classes, a control's own parts), and elements that do not say they
         // are items; abstract, obsolete and hidden types.
         Assert.DoesNotContain(Maui, e => e.Type.Name is "ContentPresenter" or "TemplatedView" or "SwipeItemView" or "SelectableItemsView" or "SuggestionList"
-            or "Span" or "GradientStop" or "TapGestureRecognizer" or "ShellItem" or "MenuItem" or "SwipeItem" or "View" or "ListView" or "Frame");
+            or "Span" or "GradientStop" or "TapGestureRecognizer" or "ShellItem" or "SwipeItem" or "View" or "ListView" or "Frame");
         Assert.All(Maui, e => Assert.True(e.Item.Assembly is "Microsoft.Maui.Controls" or "MauiNt.Modern", e.Item.FullName));
         Assert.Equal(Maui.Length, Maui.Select(e => e.Type.Name).Distinct().Count());
     }

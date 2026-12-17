@@ -8,7 +8,7 @@
             UnselectedTabColor="LightGray">
     <ContentPage Title="Home" IconImageSource="home.png">
         <ContentPage.ToolbarItems>
-            <ToolbarItem Text="Item 1"/>
+            <ToolbarItem Text="Item 1" />
         </ContentPage.ToolbarItems>
         <Label Text="Home" HorizontalOptions="Center" VerticalOptions="Center" />
     </ContentPage>

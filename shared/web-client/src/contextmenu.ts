@@ -145,8 +145,9 @@ export function surfaceMenu(ctx: MenuContext): MenuEntry[] {
     },
     { command: 'ungroup', label: 'Ungroup', disabled: !canUngroup || locked },
     separator,
-    // F2 (Phase 16l): the server says whether the element's content is plain text (and refuses with a message if not).
-    { command: 'editText', label: 'Edit Text', shortcut: 'F2', disabled: selection.length !== 1 || hasRoot || locked || panel },
+    // F2 (Phase 16l): only an element with text (a Label, Button, Entry...; the outline's hasText); the server still says
+    // whether that text is plain (and refuses with a message if not).
+    { command: 'editText', label: 'Edit Text', shortcut: 'F2', disabled: selection.length !== 1 || hasRoot || locked || panel || byId.get(selection[0]!)?.hasText !== true },
     {
       command: '', label: 'Edit Style', disabled: selection.length !== 1 || panel, submenu: [
         { command: 'resource:styleCopy', label: 'Edit a Copy…' },

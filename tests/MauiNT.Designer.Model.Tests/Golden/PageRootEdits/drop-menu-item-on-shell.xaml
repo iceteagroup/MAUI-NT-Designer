@@ -47,5 +47,5 @@
     <Shell.FlyoutFooter>
         <Label Text="v1.0" Margin="16" />
     </Shell.FlyoutFooter>
-    <MenuItem Text="Menu item 2"/>
+    <MenuItem Text="Menu item 2" />
 </Shell>

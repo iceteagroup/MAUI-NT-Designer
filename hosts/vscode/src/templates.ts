@@ -8,8 +8,9 @@
 // the bundled pack again.
 import { execFile } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
+import { findProject, isDesignableFile } from './projects';
 import { bundledPack, installedVersion, itemArguments, nameProblem, needsInstall, pack, projectArguments, type TemplateInfo } from './templatepack';
 
 export const templateCommands = {
@@ -43,6 +44,9 @@ export function registerTemplates(context: vscode.ExtensionContext, output: vsco
         if (!bundled) {
           if (installed === undefined && !quiet) {
             void vscode.window.showWarningMessage(`This build of the extension has no ${pack.id} package. Install the templates with: dotnet new install ${pack.id}`);
+          } else if (force && !quiet) {
+            // Install Templates asked for: say what is there rather than nothing.
+            void vscode.window.showInformationMessage(`This build of the extension has no ${pack.id} package to install. ${pack.id} ${installed} is installed; update it with: dotnet new install ${pack.id}`);
           }
           return installed !== undefined;
         }
@@ -115,8 +119,10 @@ export function registerTemplates(context: vscode.ExtensionContext, output: vsco
   };
 
   const newItem = async (uri?: vscode.Uri) => {
-    let folderPath = uri?.fsPath;
-    if (folderPath && existsSync(folderPath) && !statSync(folderPath).isDirectory()) folderPath = join(folderPath, '..');
+    // The folder clicked in the Explorer, else that of the file being edited when it is in a project (as Visual Studio
+    // adds to the selected project); the folder dialog only when there is neither.
+    let folderPath = uri?.fsPath ?? activeProjectFile();
+    if (folderPath && existsSync(folderPath) && !statSync(folderPath).isDirectory()) folderPath = dirname(folderPath);
     if (!folderPath) {
       const chosenFolder = await vscode.window.showOpenDialog({ title: 'Folder of the project to add the item to', canSelectFolders: true, canSelectFiles: false, openLabel: 'Add Here', defaultUri: vscode.workspace.workspaceFolders?.[0]?.uri });
       folderPath = chosenFolder?.[0]?.fsPath;
@@ -139,7 +145,12 @@ export function registerTemplates(context: vscode.ExtensionContext, output: vsco
     // The new main file: the .xaml or the .cs named after the item (not its .Designer.cs or code-behind).
     const created = readdirSync(where).filter(n => !before.has(n));
     const main = [`${name}.xaml`, `${name}.cs`, `${name}.json`].find(n => created.includes(n)) ?? created.find(n => n.startsWith(name));
-    if (main) await vscode.window.showTextDocument(vscode.Uri.file(join(where, main)));
+    // A new page or view opens in the designer, as Visual Studio opens a new form; anything else in the text editor.
+    if (main) {
+      const created = join(where, main);
+      if (main.endsWith('.xaml') && isDesignableFile(created)) await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(created), 'mauint.designer');
+      else await vscode.window.showTextDocument(vscode.Uri.file(created));
+    }
   };
 
   context.subscriptions.push(
@@ -153,6 +164,13 @@ export function registerTemplates(context: vscode.ExtensionContext, output: vsco
   if (vscode.workspace.getConfiguration('mauiNT.designer').get<boolean>('installTemplates', true)) {
     void ensure(false, true);
   }
+}
+
+/** The file of the active editor (text or designer) when it is a file in a project, or undefined. */
+function activeProjectFile(): string | undefined {
+  const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+  const uri = input instanceof vscode.TabInputText || input instanceof vscode.TabInputCustom ? input.uri : vscode.window.activeTextEditor?.document.uri;
+  return uri?.scheme === 'file' && findProject(uri.fsPath) ? uri.fsPath : undefined;
 }
 
 /** The name an item starts with, as Visual Studio names a new one. */

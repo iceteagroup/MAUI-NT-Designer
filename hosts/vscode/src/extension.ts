@@ -180,12 +180,15 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     // artboard menu and the problems strip's Reload link do. Resolves true when the designer was reloaded.
     vscode.commands.registerCommand('mauint.designer.reload', async (): Promise<boolean> => {
       const designer = designers.active;
+      if (!designer?.rpc?.isOpen && await designers.restartActivePanel()) return true;
       if (!designer?.rpc || designer.documentId === undefined) {
         void vscode.window.showInformationMessage('Open a XAML file in the MAUI NT Designer to reload it.');
         return false;
       }
 
       try {
+        // A designer whose server has exited gets a new server; a running one restarts its surface host.
+        if (await designers.restart(designer)) return true;
         await designer.rpc.request('document/reload', { documentId: designer.documentId });
         return true;
       } catch (e) {
@@ -197,7 +200,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     vscode.languages.registerDocumentSymbolProvider({ pattern: '**/*.xaml' }, new XamlSymbolProvider(designers), { label: 'MAUI NT Designer' }),
     vscode.commands.registerCommand('mauint.designer.showSource', async () => {
       const designer = designers.active;
-      if (designer) await vscode.window.showTextDocument(designer.document, { viewColumn: vscode.ViewColumn.Beside });
+      if (designer) await designer.showSource();
     }),
   );
 

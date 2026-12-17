@@ -461,7 +461,7 @@ internal sealed partial class DesignerSession
 
         // The code-behind as the IDE has it (Phase 16g): its unsaved buffer when it is open there. C# only.
         string code = await ReadOtherFileAsync(document, codePath, cancellationToken);
-        HandlerResult added = await Guarded(() => Task.FromResult(CodeBehind.AddHandler(code, xClass, handler, signature.Parameters ?? [])));
+        HandlerResult added = await Guarded(() => Task.FromResult(CodeBehind.AddHandler(code, xClass, handler, signature.Parameters ?? [], CodeBehind.IsNullableEnabled(codePath, code))));
         FileChange? stub = added.Edit is null ? null : new FileChange(codePath, code, added.NewText, AffectsRendering: false);
         if (element.Attribute(p.Name)?.Value != handler)
         {

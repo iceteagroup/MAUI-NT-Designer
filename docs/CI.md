@@ -69,7 +69,7 @@ answer Central with 429 and is not used in CI.
 
 ## Versions
 
-The version comes from one place: the **`VERSION`** file (`1.0.0-preview.1`), or, in a release from a pushed tag or a
+The version comes from one place: the **`VERSION`** file (`1.0.0-preview.3`), or, in a release from a pushed tag or a
 manual run, the tag (`v1.0.0-preview.1`) or the workflow's `version` input, passed to every build as
 `MAUINT_DESIGNER_VERSION`.
 `eng/Version.props` reads it for the .NET projects (`Version`, hence `AssemblyInformationalVersion` and the server's

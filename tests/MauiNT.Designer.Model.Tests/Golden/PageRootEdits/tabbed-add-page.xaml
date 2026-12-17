@@ -31,5 +31,5 @@
             </TableRoot>
         </TableView>
     </ContentPage>
-    <ContentPage Title="Page 3"/>
+    <ContentPage Title="Page 3" />
 </TabbedPage>

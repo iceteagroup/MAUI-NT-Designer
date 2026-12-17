@@ -49,7 +49,7 @@
     </Shell.FlyoutFooter>
     <FlyoutItem Title="Item 2">
         <ShellContent Title="Page 1">
-            <ContentPage Title="Page 1"/>
+            <ContentPage Title="Page 1" />
         </ShellContent>
     </FlyoutItem>
 </Shell>

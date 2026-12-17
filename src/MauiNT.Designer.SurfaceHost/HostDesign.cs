@@ -362,12 +362,52 @@ internal sealed partial class HostDesign
     public static string MessageOf(Exception e) =>
         e is ArgumentException { ParamName: { } name } ? e.Message.Replace($" (Parameter '{name}')", string.Empty, StringComparison.Ordinal) : e.Message;
 
+    /// <summary>
+    /// The problems of designer extensions that failed: one line each (the extension, whether it is disabled now, the
+    /// message); the stack goes in the problem's exception, which the problems strip folds away, not in its text.
+    /// </summary>
     public static HostDiagnostic[]? Failures(IReadOnlyCollection<FeatureFailure> failures) => failures.Count == 0 ? null :
         [.. failures.Select(f => new HostDiagnostic
         {
-            Message = $"Designer extension {f.Provider} failed{(f.Disabled ? " and is disabled for this session" : string.Empty)}: {f.Message}\n{f.StackTrace}",
+            Message = $"Designer extension {f.Provider} failed{(f.Disabled ? " and is disabled for this session" : string.Empty)}: {f.Message}",
             Code = "designer-extension",
+            Exception = ExceptionOfText(f.StackTrace, f.Message),
         })];
+
+    // An exception's text (Exception.ToString: "Type: message", then "   at Method(...) in path:line n" frames) as the
+    // problem's exception; frames outside .NET, MAUI and the designer are the extension's own.
+    internal static MauiNT.Designer.Protocol.Messages.DiagnosticException? ExceptionOfText(string text, string message)
+    {
+        string[] lines = text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length == 0)
+        {
+            return null;
+        }
+
+        int colon = lines[0].IndexOf(':', StringComparison.Ordinal);
+        string type = colon > 0 ? lines[0][..colon] : lines[0];
+        MauiNT.Designer.Protocol.Messages.DiagnosticFrame[] frames = [.. lines.Where(l => l.StartsWith("at ", StringComparison.Ordinal)).Take(40).Select(l =>
+        {
+            string frame = l[3..];
+            string? path = null;
+            int? line = null;
+            int at = frame.LastIndexOf(" in ", StringComparison.Ordinal);
+            if (at > 0)
+            {
+                string location = frame[(at + 4)..];
+                frame = frame[..at];
+                int mark = location.LastIndexOf(":line ", StringComparison.Ordinal);
+                path = mark > 0 ? location[..mark] : location;
+                line = mark > 0 && int.TryParse(location[(mark + 6)..], out int n) ? n : null;
+            }
+
+            int open = frame.IndexOf('(', StringComparison.Ordinal);
+            string method = open > 0 ? frame[..open] : frame;
+            bool user = !(method.StartsWith("System.", StringComparison.Ordinal) || method.StartsWith("Microsoft.", StringComparison.Ordinal) || method.StartsWith("MauiNT.Designer.", StringComparison.Ordinal));
+            return new MauiNT.Designer.Protocol.Messages.DiagnosticFrame { Method = method, User = user, Path = path, Line = line };
+        })];
+        return new MauiNT.Designer.Protocol.Messages.DiagnosticException { Type = type, Message = message, Frames = frames };
+    }
 
     // The context menu's layout commands.
     private CommandResult Arrange(HostEdit edit)

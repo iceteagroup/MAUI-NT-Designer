@@ -18,7 +18,7 @@
                 <MenuFlyoutItem Text="a.txt" />
                 <MenuFlyoutItem Text="b.txt" />
             </MenuFlyoutSubItem>
-            <MenuFlyoutItem Text="Item 2"/>
+            <MenuFlyoutItem Text="Item 2" />
         </MenuBarItem>
     </ContentPage.MenuBarItems>
     <ContentPage.ToolbarItems>

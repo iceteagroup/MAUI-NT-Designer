@@ -55,6 +55,36 @@ public sealed class PageRootTests
     }
 
     [Fact]
+    public Task ANavigationPageRootShowsThePageOfItsArguments() => OnUi(ui =>
+    {
+        // MAUI loads the root into the instance the designer created, so x:Arguments never reached its constructor: the
+        // root showed an empty navigation bar. Its page is its root page now, with its title, toolbar item and content.
+        const string Xaml = """
+            <NavigationPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+                <x:Arguments>
+                    <ContentPage Title="Orders">
+                        <ContentPage.ToolbarItems><ToolbarItem Text="Add"/></ContentPage.ToolbarItems>
+                        <Label Text="Hello"/>
+                    </ContentPage>
+                </x:Arguments>
+            </NavigationPage>
+            """;
+        SurfaceHostMain.HostSurface surface = SurfaceHostMain.HostSurface.Create(ui, MauiXamlLoader.Load(System.Text.Encoding.UTF8.GetBytes(Xaml), null), null);
+        try
+        {
+            surface.Renderer.UpdateLayout();
+            var navigation = Assert.IsType<NavigationPage>(surface.Load.Root);
+            Assert.Equal("Orders", navigation.RootPage?.Title);
+            HostElementLayout label = Layouts(surface)[At(surface, "Label")];
+            Assert.True(label.Width > 0 && label.Height > 0 && label.Y >= 56, $"{label.X},{label.Y} {label.Width}x{label.Height}");
+        }
+        finally
+        {
+            ui.Application.Close(surface.Renderer.Host);
+        }
+    });
+
+    [Fact]
     public Task ShellsTabsContentsAndMenuItemsAreLaidOutAtTheirChrome() => OnUi(ui =>
     {
         SurfaceHostMain.HostSurface surface = Open(ui, "AppShell.xaml");

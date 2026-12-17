@@ -88,6 +88,15 @@ public sealed class ModernToolboxTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AModernControlWithNoNaturalSizeIsDroppedWithABox()
+    {
+        // A chip group without chips is 0×0 at its natural size: a drop gives it a box, so it can be seen and selected.
+        await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"maui:ChipGroup","parentId":"e0","bounds":{"x":20,"y":30,"width":0,"height":0}}""");
+        string text = (await designer.Request("document/text", $$$"""{"documentId":{{{documentId}}}}""")).GetProperty("text").GetString()!;
+        Assert.Contains("AbsoluteLayout.LayoutBounds=\"20,30,240,40\"", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AControlDroppedInAGridCellKeepsItsNaturalSize()
     {
         string grid = Path.Combine(dir, "Grid.xaml");

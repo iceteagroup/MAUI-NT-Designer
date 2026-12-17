@@ -144,6 +144,27 @@ describe('MAUI NT Designer for VS Code', () => {
     }
   });
 
+  it('opens the XAML from the toolbar\'s XAML code button at the element selected in the designer', async () => {
+    // The text editor opened at line 1; it opens at the selected element's tag.
+    await probe.request('selection/set', { documentId: designer.documentId, componentIds: ['e1'] });
+    await new Promise(r => setTimeout(r, 300));
+    await probe.request('selection/set', { documentId: designer.documentId, componentIds: ['e2'] });
+    await new Promise(r => setTimeout(r, 300));
+    await api.designers.receive(designer, designer.document, { type: 'command', name: 'showSource' });
+    const editor = vscode.window.visibleTextEditors.find(v => v.document === designer.document);
+    try {
+      assert.ok(editor, 'the XAML is open in a text editor');
+      const tag = designer.document.positionAt(designer.document.getText().indexOf('<Button'));
+      await until('the caret at the Button', () => (editor.selection.active.isEqual(tag) ? true : undefined));
+    } finally {
+      // Closed where it opened, so that the designer is the active editor again.
+      if (editor) {
+        await vscode.window.showTextDocument(editor.document, editor.viewColumn);
+        await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+      }
+    }
+  });
+
   it('gives the XAML editor the designer\'s element tree as symbols', async () => {
     const symbols = await until('the symbols', async () => {
       const found = await vscode.commands.executeCommand<vscode.DocumentSymbol[] | undefined>('vscode.executeDocumentSymbolProvider', designer.document.uri);
@@ -317,12 +338,14 @@ describe('MAUI NT Designer for VS Code', () => {
     try {
       await client.request('document/attach', { documentId: designer.documentId });
       type Choices = { controls: { id: string; chosen: boolean }[] };
+      // Choose Items takes controls out of the toolbox and puts them back: every toolbox control is listed, chosen.
       const before = await client.request<Choices>('toolbox/choose', { documentId: designer.documentId });
-      assert.equal(before.controls.find(c => c.id === 'maui:ContentPresenter')?.chosen, false);
-      await client.request('toolbox/choose', { documentId: designer.documentId, add: ['maui:ContentPresenter'] });
-      assert.match(readFileSync(join(settings, 'toolbox.json'), 'utf8'), /maui:ContentPresenter/);
-      await client.request('toolbox/choose', { documentId: designer.documentId, remove: ['maui:ContentPresenter'] });
-      assert.doesNotMatch(readFileSync(join(settings, 'toolbox.json'), 'utf8'), /maui:ContentPresenter/);
+      assert.equal(before.controls.find(c => c.id === 'maui:Button')?.chosen, true);
+      assert.equal(before.controls.find(c => c.id === 'maui:ContentPresenter'), undefined, 'a [ToolboxItem(false)] type is not offered');
+      await client.request('toolbox/choose', { documentId: designer.documentId, remove: ['maui:Button'] });
+      assert.match(readFileSync(join(settings, 'toolbox.json'), 'utf8'), /maui:Button/);
+      await client.request('toolbox/choose', { documentId: designer.documentId, add: ['maui:Button'] });
+      assert.doesNotMatch(readFileSync(join(settings, 'toolbox.json'), 'utf8'), /maui:Button/);
     } finally {
       client.close();
     }
@@ -1238,5 +1261,19 @@ describe('MAUI NT Designer for VS Code', () => {
       frame.close();
       page.close();
     }
+  });
+
+  // Last: it stops the suite's server. A server that dies while its designer is open is started again and the page
+  // reloaded on it; before, the page only said "Disconnected (code 1006)" and Reload Designer did nothing.
+  it('starts the designer server again when it exits while the designer is open, and the page reopens the document', async () => {
+    const old = designer.server;
+    assert.ok(old.pid, 'the server has a process id');
+    probe.close();
+    process.kill(old.pid!);
+    await old.exited;
+    const restarted = await until('the designer to open the document on a new server', () =>
+      api.designers.all.find(d => d.document === designer.document && d.server !== old && d.documentId !== undefined && d.sync !== undefined), 90_000);
+    assert.notEqual(restarted.server.port, old.port);
+    assert.equal(restarted.panel, designer.panel);
   });
 });

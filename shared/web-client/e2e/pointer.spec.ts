@@ -286,11 +286,11 @@ test('F2 on a Button edits its text in place: Enter writes Text, Escape leaves i
   await expect(surface(page)).toHaveAttribute('data-selection', 'e4');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'false');
 
-  // The context menu's Edit Text on a Grid: refused with a message, no box.
+  // The context menu's Edit Text on a Grid: disabled, since a Grid has no text to edit.
   await click(page, 150, 90, { button: 'right' });
   await expect(surface(page)).toHaveAttribute('data-selection', 'e2');
-  await item(page, 'Edit Text').click();
-  await expect(page.locator('#status')).toHaveText('Grid has no text to edit on the surface.');
+  await expect(item(page, 'Edit Text')).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Escape');
   await expect(box).toHaveCount(0);
 });
 

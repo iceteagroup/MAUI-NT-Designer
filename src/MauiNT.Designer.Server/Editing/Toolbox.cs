@@ -96,14 +96,14 @@ internal static class Toolbox
     /// <param name="referenced">The toolbox items of the project's references.</param>
     public static Catalog CatalogOf(IEnumerable<HostToolboxType> maui, IEnumerable<HostToolboxType> referenced)
     {
-        IEnumerable<Item> builtIn = maui.Select(t => Sized(
+        IEnumerable<Item> builtIn = maui.Select(t => Boxed(t.FullName, Sized(
             new Item(MauiPrefix + NameOf(t.FullName), NameOf(t.FullName), t.Category ?? t.Assembly, NameOf(t.FullName), 0, 0)
             {
                 Description = t.Description,
                 IconUri = t.Icon,
                 Origin = new Provenance(t.FullName, t.Assembly, t.Version, BuiltInSource),
             },
-            t.Kind));
+            t.Kind)));
         IEnumerable<Item> references = referenced.Select(t => Sized(
             new Item(IdOf(t), NameOf(t.FullName), t.Category ?? t.Assembly, NameOf(t.FullName), 0, 0, "custom", ClrNamespace(t))
             {
@@ -115,6 +115,22 @@ internal static class Toolbox
         Item[] items = [.. builtIn.Concat(references).DistinctBy(i => i.Id)];
         return new Catalog(items.Where(i => !i.IsPageRoot).Concat(items.Where(i => i.IsPageRoot)));
     }
+
+    // MAUI NT's modern controls that have no natural size of their own until they are given items (a timeline, a chip
+    // group, an org chart are empty, so 0 wide or 0 high): a drop without a size gives them a box, as the toolbox's earlier
+    // list did, so they can be seen and selected.
+    private static readonly Dictionary<string, (double Width, double Height)> DropSizes = new(StringComparer.Ordinal)
+    {
+        ["MauiNt.Modern.ActivityTimeline"] = (280, 200),
+        ["MauiNt.Modern.ApprovalTrail"] = (480, 120),
+        ["MauiNt.Modern.AvatarGroup"] = (160, 40),
+        ["MauiNt.Modern.ChipGroup"] = (240, 40),
+        ["MauiNt.Modern.OrgChart"] = (320, 200),
+        ["MauiNt.Modern.SegmentedButton"] = (240, 36),
+    };
+
+    private static Item Boxed(string fullName, Item item) =>
+        DropSizes.TryGetValue(fullName, out (double Width, double Height) box) ? item with { Width = box.Width, Height = box.Height, Sizing = null } : item;
 
     // The size a drop without one gives a control, from what it is: a container, a view of items and a shape have no
     // size of their own; a control keeps its natural size (as a project control does, as in Visual Studio).

@@ -19,6 +19,8 @@ export interface DesignerServer {
   readonly mcp: boolean;
   readonly project: string | undefined;
   readonly exited: Promise<number | null>;
+  /** The server's process id. */
+  readonly pid: number | undefined;
 }
 
 /** One entry of the server's log (`log/entry`, Phase 16r): names, paths, positions and codes, never file contents. */
@@ -74,6 +76,7 @@ export class ServerManager implements vscode.Disposable {
   private readonly connections = new Set<RpcClient>();
   private readonly running = new Map<string, DesignerServer>();
   private readonly changed = new vscode.EventEmitter<void>();
+  private isDisposed = false;
 
   /** Fires when a server starts or stops (the MCP server definitions change). */
   readonly onDidChange = this.changed.event;
@@ -106,7 +109,13 @@ export class ServerManager implements vscode.Disposable {
     return server;
   }
 
+  /** Whether the manager was disposed (the extension is stopping): a server that exits then is not restarted. */
+  get disposed(): boolean {
+    return this.isDisposed;
+  }
+
   dispose(): void {
+    this.isDisposed = true;
     for (const c of this.connections) c.close();
     this.connections.clear();
     for (const p of this.processes) p.kill();
@@ -195,7 +204,7 @@ export class ServerManager implements vscode.Disposable {
       this.log.appendLine(`The designer server's log is not shown here: ${e instanceof Error ? e.message : String(e)}`);
     }
 
-    return { port, token, project, exited, mcp };
+    return { port, token, project, exited, mcp, pid: child.pid };
   }
 }
 

@@ -233,7 +233,7 @@ internal static class ProjectToolbox
             type.GetCustomAttribute<DescriptionAttribute>()?.Description ?? XmlDocumentation.Summary(type),
             ToolboxIcons.For(type, designAssemblies ?? []))
         {
-            Category = type.GetCustomAttribute<CategoryAttribute>()?.Category ?? (type.Assembly == typeof(View).Assembly ? KindCategory(kind) : name.Name),
+            Category = (ToolboxRules.DesignerItems.TryGetValue(type, out var designer) ? designer.Category : null) ?? type.GetCustomAttribute<CategoryAttribute>()?.Category ?? (type.Assembly == typeof(View).Assembly ? KindCategory(kind) : name.Name),
             Kind = kind,
         };
     }
