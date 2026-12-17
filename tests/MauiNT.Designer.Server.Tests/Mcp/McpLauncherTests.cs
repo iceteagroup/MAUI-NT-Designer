@@ -127,9 +127,19 @@ public sealed class McpLauncherTests : IAsyncLifetime
         Assert.Null(removed["mcpServers"]!["maui-nt-designer"]);
         Assert.NotNull(removed["mcpServers"]!["other"]);
 
+        // The docs' MCP server beside ours, over HTTP; remove takes it too.
+        JsonNode docs = config["mcpServers"]!["maui-nt-docs"]!;
+        Assert.Equal(("http", "https://maui-nt.org/mcp"), (docs["type"]!.GetValue<string>(), docs["url"]!.GetValue<string>()));
+        Assert.Null(removed["mcpServers"]!["maui-nt-docs"]);
+
         // Each agent's own shape.
         Assert.Equal("local", JsonNode.Parse(AgentConfigs.Json(null, Format.Copilot, command, false)!)!["mcpServers"]!["maui-nt-designer"]!["type"]!.GetValue<string>());
         Assert.NotNull(JsonNode.Parse(AgentConfigs.Json("// comment\n{}", Format.VisualStudio, command, false)!)!["servers"]!["maui-nt-designer"]);
+        Assert.Equal("http", JsonNode.Parse(AgentConfigs.Json(null, Format.VisualStudio, command, false)!)!["servers"]!["maui-nt-docs"]!["type"]!.GetValue<string>());
+        Assert.Equal("*", JsonNode.Parse(AgentConfigs.Json(null, Format.Copilot, command, false)!)!["mcpServers"]!["maui-nt-docs"]!["tools"]![0]!.GetValue<string>());
+        Assert.Equal("https://maui-nt.org/mcp", JsonNode.Parse(AgentConfigs.Json(null, Format.Cursor, command, false)!)!["mcpServers"]!["maui-nt-docs"]!["url"]!.GetValue<string>());
+        Assert.Equal("https://maui-nt.org/mcp", JsonNode.Parse(AgentConfigs.Json(null, Format.McpServers, command, false)!)!["mcpServers"]!["maui-nt-docs"]!["url"]!.GetValue<string>());
+        Assert.Equal("https://maui-nt.org/mcp", JsonNode.Parse(AgentConfigs.Json(null, Format.Gemini, command, false)!)!["mcpServers"]!["maui-nt-docs"]!["httpUrl"]!.GetValue<string>());
 
         // TOML (Codex): our table is replaced, the others stay.
         string toml = "model = \"o4\"\n\n[mcp_servers.maui-nt-designer]\ncommand = \"old\"\n\n[mcp_servers.maui-nt-designer.env]\nA = \"1\"\n\n[mcp_servers.other]\ncommand = \"x\"\n";
