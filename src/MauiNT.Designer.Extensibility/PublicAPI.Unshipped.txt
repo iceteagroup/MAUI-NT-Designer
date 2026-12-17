@@ -1,1 +1,15 @@
 #nullable enable
+MauiNT.Designer.Extensibility.Interaction.SnapLine
+MauiNT.Designer.Extensibility.Interaction.SnapLine.IsHorizontal.get -> bool
+MauiNT.Designer.Extensibility.Interaction.SnapLine.Offset.get -> double
+MauiNT.Designer.Extensibility.Interaction.SnapLine.SnapLine(MauiNT.Designer.Extensibility.Interaction.SnapLineType type, double offset) -> void
+MauiNT.Designer.Extensibility.Interaction.SnapLine.Type.get -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineProvider
+MauiNT.Designer.Extensibility.Interaction.SnapLineProvider.SnapLineProvider() -> void
+MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineType.Baseline = 4 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineType.Bottom = 3 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineType.Left = 0 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineType.Right = 1 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+MauiNT.Designer.Extensibility.Interaction.SnapLineType.Top = 2 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
+virtual MauiNT.Designer.Extensibility.Interaction.SnapLineProvider.GetSnapLines(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Interaction.SnapLine!>!

@@ -135,6 +135,8 @@ internal static class LayoutCapture
             HostContainerKind container = ContainerOf(element);
             LayoutOptions? horizontal = (element as View)?.HorizontalOptions;
             LayoutOptions? vertical = (element as View)?.VerticalOptions;
+            // A snap line provider's baseline replaces the measured one.
+            HostSnapLine[]? snapLines = design?.SnapLines(index);
             result.Add(new HostElementLayout
             {
                 Index = index,
@@ -170,7 +172,8 @@ internal static class LayoutCapture
                 // The size limits of a resize. A layout that sizes the element itself (AbsoluteLayout.LayoutBounds)
                 // wins over them, so a limit the element is already past (a theme's minimum height on a Button laid
                 // out smaller) only keeps it from going further.
-                Baseline = Baseline(view),
+                Baseline = snapLines?.FirstOrDefault(l => l.Type == "baseline")?.Offset ?? Baseline(view),
+                SnapLines = snapLines,
                 MinWidth = element.MinimumWidthRequest > 0 ? Math.Min(element.MinimumWidthRequest, bounds.Width) : null,
                 MinHeight = element.MinimumHeightRequest > 0 ? Math.Min(element.MinimumHeightRequest, bounds.Height) : null,
                 MaxWidth = double.IsFinite(element.MaximumWidthRequest) ? Math.Max(element.MaximumWidthRequest, bounds.Width) : null,

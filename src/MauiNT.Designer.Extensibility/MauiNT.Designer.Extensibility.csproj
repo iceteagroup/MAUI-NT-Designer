@@ -25,11 +25,11 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- The Ice Tea Group icon, as on every NT package. -->
     <PackageIcon>iceteagroup-icon.png</PackageIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <!-- A prerelease of the designer is a prerelease of the package (1.0.0-preview.1); the assembly version stays. -->
     <Version Condition="'$(MauiNtDesignerVersionSuffix)' != ''">$(Version)-$(MauiNtDesignerVersionSuffix)</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <FileVersion>1.1.0.0</FileVersion>
   </PropertyGroup>
   <!--
     MAUI NT (Directory.Build.targets: the MAUI-NT checkout's projects, or the IceTeaGroup.MAUI-NT package) is not a dependency of the
