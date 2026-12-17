@@ -113,6 +113,12 @@ await using (server)
                 {
                     logger.LogInformation("MCP: {Line}", line);
                 }
+
+                // The MAUI NT agent skill in the agents' user skills folders, beside the MCP entries.
+                foreach (string line in MauiNT.Designer.McpLauncher.AgentSkills.Apply(MauiNT.Designer.McpLauncher.AgentSkills.Known(home, localAppData), MauiNT.Designer.McpLauncher.AgentSkills.Content(), remove: false))
+                {
+                    logger.LogInformation("MCP: {Line}", line);
+                }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
