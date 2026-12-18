@@ -903,6 +903,12 @@ public sealed record HostProjectManifest
 
     /// <summary>Gets the project's folder: its XAML files map a clr-namespace without an assembly to the project (Phase 16g).</summary>
     public string? ProjectDirectory { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the project's code is disabled ("Disable project code"): the host takes only MAUI
+    /// NT and what it needs from the project's files, and loads none of the project's own code or its other references.
+    /// </summary>
+    public bool CodeDisabled { get; init; }
 }
 
 /// <summary>A runtime file of a project's reference.</summary>

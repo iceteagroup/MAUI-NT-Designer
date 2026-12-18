@@ -37,6 +37,16 @@ internal static class ProjectFramework
         if (manifest is not null)
         {
             files = AssemblyFiles(manifest);
+            if (manifest.CodeDisabled)
+            {
+                // Project code disabled: MAUI NT and what it references, nothing of the project's own (its assembly, its
+                // control libraries), which XAML could otherwise load by name. Their native libraries too, since the
+                // project is never loaded to bring them.
+                files = FrameworkFiles(files);
+                Dictionary<string, string> natives = NativeFiles(manifest);
+                AssemblyLoadContext.Default.ResolvingUnmanagedDll += (_, library) =>
+                    NativeNames(library).Select(natives.GetValueOrDefault).FirstOrDefault(p => p is not null) is { } native ? NativeLoader.Instance.Load(native) : IntPtr.Zero;
+            }
         }
 
         AssemblyLoadContext.Default.Resolving += (context, name) =>
@@ -66,6 +76,73 @@ internal static class ProjectFramework
         }
 
         return map;
+    }
+
+    /// <summary>MAUI NT's assemblies (MauiNt*) among <paramref name="all"/>, and every one of them they reference, by name.</summary>
+    internal static Dictionary<string, string> FrameworkFiles(Dictionary<string, string> all)
+    {
+        var framework = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var pending = new Queue<string>(all.Keys.Where(n => n.StartsWith("MauiNt", StringComparison.Ordinal)));
+        while (pending.TryDequeue(out string? name))
+        {
+            if (framework.ContainsKey(name) || !all.TryGetValue(name, out string? path))
+            {
+                continue;
+            }
+
+            framework[name] = path;
+            foreach (string reference in References(path))
+            {
+                pending.Enqueue(reference);
+            }
+        }
+
+        return framework;
+    }
+
+    private static IEnumerable<string> References(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var pe = new System.Reflection.PortableExecutable.PEReader(stream);
+            if (!pe.HasMetadata)
+            {
+                return [];
+            }
+
+            System.Reflection.Metadata.MetadataReader reader = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            return [.. reader.AssemblyReferences.Select(h => reader.GetString(reader.GetAssemblyReference(h).Name))];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or BadImageFormatException or InvalidOperationException)
+        {
+            return [];
+        }
+    }
+
+    // The project's native files by file name: those of its output folder first, then those for this machine's runtime.
+    private static Dictionary<string, string> NativeFiles(HostProjectManifest manifest)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        string rid = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+        IEnumerable<HostCopyLocalFile> all = manifest.CopyLocalFiles ?? [];
+        foreach (HostCopyLocalFile file in all.Where(f => f.SubDirectory.Length == 0)
+            .Concat(all.Where(f => f.SubDirectory.Replace('\\', '/').Contains($"runtimes/{rid}/native", StringComparison.OrdinalIgnoreCase))))
+        {
+            if (!file.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || OperatingSystem.IsWindows())
+            {
+                map.TryAdd(Path.GetFileName(file.Path), file.Path);
+            }
+        }
+
+        return map;
+    }
+
+    // The file names the runtime tries for a native library.
+    private static IEnumerable<string> NativeNames(string library)
+    {
+        string[] extensions = OperatingSystem.IsWindows() ? [".dll"] : OperatingSystem.IsMacOS() ? [".dylib", ".so"] : [".so"];
+        return extensions.SelectMany(e => new[] { library + e, "lib" + library + e }).Prepend(library);
     }
 
     /// <summary>The assemblies already in the process: the host's from now on, whatever folder they came from.</summary>

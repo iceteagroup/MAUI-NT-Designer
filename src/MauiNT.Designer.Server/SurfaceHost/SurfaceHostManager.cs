@@ -898,6 +898,11 @@ internal sealed partial class SurfaceHostManager : IAsyncDisposable
             if (ProjectCodeDisabled)
             {
                 projectProblem = "Project code is disabled, so the project's controls show as placeholders. Turn \"Disable project code\" off on the designer's toolbar to run it.";
+                if (result.Project is { } built && File.Exists(built.TargetPath) && HostFrameworks.Mismatch(built.TargetFramework, Environment.Version) is null)
+                {
+                    // The designer ships no MAUI NT: the host still takes the project's, and nothing else of it.
+                    manifest = ManifestOf(built) with { CodeDisabled = true };
+                }
             }
             else if (result.Project is { } read && HostFrameworks.Mismatch(read.TargetFramework, Environment.Version) is { } mismatch)
             {

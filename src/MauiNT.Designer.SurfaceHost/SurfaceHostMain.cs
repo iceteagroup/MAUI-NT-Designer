@@ -857,6 +857,12 @@ internal static class SurfaceHostMain
         {
             HostProjectManifest manifest = HostChannel.DeserializeManifest(await File.ReadAllTextAsync(manifestPath))
                 ?? throw new InvalidDataException("Empty project manifest.");
+            if (manifest.CodeDisabled)
+            {
+                // "Disable project code": the manifest only brings MAUI NT (ProjectFramework); nothing of the project runs.
+                return [];
+            }
+
             AppResources.ApplicationDefinition = manifest.ApplicationDefinition is { } app && File.Exists(app) ? app : null;
             ProjectImageFiles.Install(manifest.ProjectDirectory);
             if (HostFrameworks.Mismatch(manifest.TargetFramework, Environment.Version) is { } mismatch)

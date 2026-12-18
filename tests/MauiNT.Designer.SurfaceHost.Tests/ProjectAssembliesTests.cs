@@ -23,6 +23,22 @@ public sealed class ProjectAssembliesTests : IDisposable
         Assert.Equal(IntPtr.Zero, NativeLoader.Instance.Load(Path.Combine(AppContext.BaseDirectory, "missing-native.so")));
     }
 
+    // "Disable project code": the host takes MAUI NT and what it references from the project's files, and nothing that
+    // is only the project's (here this test assembly and xunit stand for the project's code and its control libraries).
+    [Fact]
+    public void WithProjectCodeDisabledOnlyMauiNtAndItsReferencesResolve()
+    {
+        Dictionary<string, string> all = Directory.GetFiles(AppContext.BaseDirectory, "*.dll")
+            .ToDictionary(f => Path.GetFileNameWithoutExtension(f), StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> framework = ProjectFramework.FrameworkFiles(all);
+
+        Assert.Contains("MauiNt", framework.Keys);
+        Assert.Contains(framework.Keys, n => n.StartsWith("Microsoft.Maui", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(typeof(ProjectAssembliesTests).Assembly.GetName().Name!, framework.Keys);
+        Assert.DoesNotContain("xunit.core", framework.Keys);
+        Assert.DoesNotContain("MauiNT.Designer.SurfaceHost", framework.Keys);
+    }
+
     private readonly string folder = Directory.CreateTempSubdirectory("designer-project-assemblies-").FullName;
 
     public void Dispose() => Directory.Delete(folder, recursive: true);
