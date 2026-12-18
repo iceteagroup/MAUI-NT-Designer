@@ -1013,8 +1013,24 @@ internal sealed partial class DesignerSession
     private Task<JsonElement> DesignSizeAsync(object parameters, CancellationToken cancellationToken)
     {
         var p = (DesignSizeParams)parameters;
-        (double? width, double? height, bool isFixed) = DesignSize.Get(Editor(p.DocumentId).Model);
-        return Task.FromResult(JsonSerializer.SerializeToElement(new DesignSizeResult { Width = width, Height = height, Fixed = isFixed }, ProtocolJsonContext.Default.DesignSizeResult));
+        DocumentEditor editor = Editor(p.DocumentId);
+        (double? width, double? height, bool isFixed) = DesignSize.Get(editor.Model);
+        return Task.FromResult(JsonSerializer.SerializeToElement(new DesignSizeResult { Width = width, Height = height, Fixed = isFixed, Device = SizingDevice(editor) }, ProtocolJsonContext.Default.DesignSizeResult));
+    }
+
+    // The previewed device a page is shown at (the surface host sizes a page root to the device's screen, whatever its
+    // design size; B22), or null. The server does not load MAUI: a root is taken as a page by its element name (a
+    // ContentPage, a Shell, a TabbedPage, a project's MainPage), and only while the host shows it at the device's size.
+    private PreviewDevice? SizingDevice(DocumentEditor editor)
+    {
+        if (Preview.Devices.FirstOrDefault(d => d.Id == hosts.Preview.Device) is not { Width: double w, Height: double h } device
+            || DocumentOf(editor).Host is not { } host || host.Width != w || host.Height != h)
+        {
+            return null;
+        }
+
+        string root = editor.Model.Root.LocalName;
+        return root.EndsWith("Page", StringComparison.Ordinal) || root.EndsWith("Shell", StringComparison.Ordinal) ? device : null;
     }
 
     private async Task<JsonElement> SetDesignSizeAsync(object parameters, CancellationToken cancellationToken)

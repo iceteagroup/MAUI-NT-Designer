@@ -295,6 +295,7 @@ export interface DesignSizeResult {
   width?: number;
   height?: number;
   fixed: boolean;
+  device?: PreviewDevice;
 }
 
 export interface DesignerOptions {
@@ -1610,6 +1611,7 @@ export const schema: Readonly<Record<string, Readonly<Record<string, FieldSchema
     width: { kind: 'number', optional: true },
     height: { kind: 'number', optional: true },
     fixed: { kind: 'boolean' },
+    device: { kind: 'object', type: 'PreviewDevice', optional: true },
   },
   DesignerOptions: {
     snapToGrid: { kind: 'boolean' },

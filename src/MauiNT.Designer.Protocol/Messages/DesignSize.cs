@@ -22,6 +22,12 @@ public sealed record DesignSizeResult
 
     /// <summary>Gets a value indicating whether the root sets its own Width or Height, which the design size does not change.</summary>
     public required bool Fixed { get; init; }
+
+    /// <summary>
+    /// Gets the previewed device that sizes the page instead of the design size (B22: a page is shown at the device's
+    /// screen), or null when the design size applies.
+    /// </summary>
+    public PreviewDevice? Device { get; init; }
 }
 
 /// <summary>

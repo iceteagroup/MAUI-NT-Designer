@@ -1,5 +1,13 @@
 {
   "width": 1.5,
   "height": 2.5,
-  "fixed": true
+  "fixed": true,
+  "device": {
+    "id": "id-5",
+    "displayName": "displayName-6",
+    "width": 7.5,
+    "height": 8.5,
+    "platform": "platform-9",
+    "idiom": "idiom-10"
+  }
 }

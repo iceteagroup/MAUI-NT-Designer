@@ -1198,12 +1198,18 @@ function setupDesignSize(connection: DesignerConnection, documentId: number, edi
   const read = async (): Promise<void> => {
     try {
       const size = await connection.request('document/designSize', { documentId });
-      fill(size.width ?? undefined, size.height ?? undefined);
-      select.disabled = size.fixed;
-      swap.disabled = size.fixed;
-      select.title = size.fixed
-        ? 'The root sets its own Width or Height; the design size applies to roots sized by their container.'
-        : 'Design size (d:DesignWidth and d:DesignHeight)';
+      // A previewed device sizes a page to its screen (B22): its size is shown, and the design size waits until the
+      // preview's device is Design size again.
+      const device = size.device ?? undefined;
+      fill(device?.width ?? size.width ?? undefined, device?.height ?? size.height ?? undefined);
+      select.disabled = size.fixed || device !== undefined;
+      swap.disabled = size.fixed || device !== undefined;
+      select.dataset.device = device?.id ?? '';
+      select.title = device
+        ? `The previewed device (${device.displayName}) sets the page's size; choose Design size in the preview menu to use the design size.`
+        : size.fixed
+          ? 'The root sets its own Width or Height; the design size applies to roots sized by their container.'
+          : 'Design size (d:DesignWidth and d:DesignHeight)';
     } catch (e) {
       setState('error', e instanceof Error ? e.message : String(e));
     }
@@ -1237,6 +1243,7 @@ function setupDesignSize(connection: DesignerConnection, documentId: number, edi
     }
   });
   editor.onSourceChanged(() => void read());
+  connection.onNotification('preview/changed', () => void read());
   void read();
 }
 

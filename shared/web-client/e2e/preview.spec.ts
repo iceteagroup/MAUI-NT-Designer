@@ -89,6 +89,10 @@ test('the Preview menu shows the page on a device, with its platform, idiom and 
   await expect(button).toHaveAttribute('data-idiom', 'Phone');
   await expect(button).toHaveAttribute('title', /Android phone/);
   await expect(surface).toHaveAttribute('data-root-size', '412x915');
+  // B22: the size box shows the device's size, not Auto; the device sizes the page, so it is not changed there.
+  await expect(page.locator('#size-select')).toHaveValue('412x915');
+  await expect(page.locator('#size-select')).toBeDisabled();
+  await expect(other.locator('#size-select')).toHaveValue('412x915');
   await expect.poll(() => pixel(page, 10, 10)).toEqual(GREEN);
   await expect.poll(() => pixel(page, 10, 50)).toEqual(RED);
   await expect(other.locator('#tb-preview')).toHaveAttribute('data-device', 'phone-android');
