@@ -165,6 +165,35 @@ public sealed class PageRootTests
     });
 
     [Fact]
+    public Task UndoingTheDeleteOfTheShownContentShowsWhatAReloadShows() => OnUi(ui =>
+    {
+        // MAUI-3: the content shown after the delete was only the Shell's fallback, not a choice: the undo's reload shows
+        // the restored content, as a fresh load of the same text does.
+        SurfaceHostMain.HostSurface surface = Open(ui, "AppShell.xaml");
+        try
+        {
+            string path = Path.Combine(Corpus, "AppShell.xaml");
+            string text = surface.Load.Document!.Text;
+            string line = "            <ShellContent Title=\"Today\" Route=\"today\" ContentTemplate=\"{DataTemplate pages:TodayPage}\" />";
+            Assert.Contains(line, text, StringComparison.Ordinal);
+            surface = surface.ReloadKeepingView(MauiXamlLoader.Load(text.Replace(line, string.Empty, StringComparison.Ordinal), path));
+            Assert.Equal("Week", ((Shell)surface.Load.Objects[0]).CurrentItem.CurrentItem.CurrentItem.Title);
+
+            surface = surface.ReloadKeepingView(MauiXamlLoader.Load(text, path));
+            Assert.Equal("Today", ((Shell)surface.Load.Objects[0]).CurrentItem.CurrentItem.CurrentItem.Title);
+
+            // A content the user chose stays shown through an edit that deletes another.
+            Select(surface, At(surface, "ShellContent", "Inbox"));
+            surface = surface.ReloadKeepingView(MauiXamlLoader.Load(text.Replace(line, string.Empty, StringComparison.Ordinal), path));
+            Assert.Equal("Inbox", ((Shell)surface.Load.Objects[0]).CurrentItem.CurrentItem.CurrentItem.Title);
+        }
+        finally
+        {
+            ui.Application.Close(surface.Renderer.Host);
+        }
+    });
+
+    [Fact]
     public Task WhatAShellShowsIsViewStateThatReloadsAndRestartsKeep() => OnUi(ui =>
     {
         SurfaceHostMain.HostSurface surface = Open(ui, "AppShell.xaml");

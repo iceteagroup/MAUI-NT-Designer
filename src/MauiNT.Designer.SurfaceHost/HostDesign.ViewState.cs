@@ -30,54 +30,68 @@ internal sealed partial class HostDesign
     public const string FlyoutOpenKind = "FlyoutOpen";
 
     /// <summary>Gets the design-time view state as element paths in the current document.</summary>
-    public HostViewState[] ViewState
+    public HostViewState[] ViewState => ViewStateOf(chosenOnly: false);
+
+    /// <summary>
+    /// Gets the view state a reload carries to the new text: <see cref="ViewState"/> without what a page root shows when
+    /// that is the root's first content or page, which a load shows anyway. So after the shown content is deleted (the
+    /// root falls back to its first), undoing the delete shows the restored content, as a reload does (MAUI-3).
+    /// </summary>
+    public HostViewState[] ChosenViewState => ViewStateOf(chosenOnly: true);
+
+    private HostViewState[] ViewStateOf(bool chosenOnly)
     {
-        get
+        XamlDocument document = Model.Document;
+        var states = new List<HostViewState>();
+        foreach ((int index, object instance) in load.Objects.OrderBy(o => o.Key))
         {
-            XamlDocument document = Model.Document;
-            var states = new List<HostViewState>();
-            foreach ((int index, object instance) in load.Objects.OrderBy(o => o.Key))
+            if (instance is ScrollView { ScrollX: var x, ScrollY: var y } && (x > 0 || y > 0) && index < document.Elements.Count)
             {
-                if (instance is ScrollView { ScrollX: var x, ScrollY: var y } && (x > 0 || y > 0) && index < document.Elements.Count)
-                {
-                    XamlElement element = document.Elements[index];
-                    states.Add(new HostViewState(XamlTextQueries.PathOf(element), element.LocalName, ScrollOffsetKind, FormatOffset(x, y), null));
-                }
+                XamlElement element = document.Elements[index];
+                states.Add(new HostViewState(XamlTextQueries.PathOf(element), element.LocalName, ScrollOffsetKind, FormatOffset(x, y), null));
             }
-
-            Func<object?, int> indexOf = PageParts.Indexer(load, intoPages: true);
-            void Add(int index, string kind)
-            {
-                if (index >= 0 && index < document.Elements.Count)
-                {
-                    XamlElement element = document.Elements[index];
-                    states.Add(new HostViewState(XamlTextQueries.PathOf(element), element.LocalName, kind, "true", null));
-                }
-            }
-
-            foreach ((int index, object instance) in load.Objects.OrderBy(o => o.Key))
-            {
-                switch (instance)
-                {
-                    case Shell shell:
-                        Add(indexOf(shell.CurrentItem?.CurrentItem?.CurrentItem), ShownKind);
-                        if (shell.FlyoutBehavior == FlyoutBehavior.Flyout && shell.FlyoutIsPresented)
-                        {
-                            Add(index, FlyoutOpenKind);
-                        }
-
-                        break;
-                    case TabbedPage tabbed:
-                        Add(indexOf(tabbed.CurrentPage), ShownKind);
-                        break;
-                    case FlyoutPage { IsPresented: true } flyout when ((IFlyoutPageController)flyout).CanChangeIsPresented:
-                        Add(index, FlyoutOpenKind);
-                        break;
-                }
-            }
-
-            return [.. states.DistinctBy(s => (s.Path, s.Kind)).OrderBy(s => s.Path.Length)];
         }
+
+        Func<object?, int> indexOf = PageParts.Indexer(load, intoPages: true);
+        void Add(int index, string kind)
+        {
+            if (index >= 0 && index < document.Elements.Count)
+            {
+                XamlElement element = document.Elements[index];
+                states.Add(new HostViewState(XamlTextQueries.PathOf(element), element.LocalName, kind, "true", null));
+            }
+        }
+
+        foreach ((int index, object instance) in load.Objects.OrderBy(o => o.Key))
+        {
+            switch (instance)
+            {
+                case Shell shell:
+                    if (!chosenOnly || !ShowsFirst(shell))
+                    {
+                        Add(indexOf(shell.CurrentItem?.CurrentItem?.CurrentItem), ShownKind);
+                    }
+
+                    if (shell.FlyoutBehavior == FlyoutBehavior.Flyout && shell.FlyoutIsPresented)
+                    {
+                        Add(index, FlyoutOpenKind);
+                    }
+
+                    break;
+                case TabbedPage tabbed:
+                    if (!chosenOnly || tabbed.CurrentPage != tabbed.Children.FirstOrDefault())
+                    {
+                        Add(indexOf(tabbed.CurrentPage), ShownKind);
+                    }
+
+                    break;
+                case FlyoutPage { IsPresented: true } flyout when ((IFlyoutPageController)flyout).CanChangeIsPresented:
+                    Add(index, FlyoutOpenKind);
+                    break;
+            }
+        }
+
+        return [.. states.DistinctBy(s => (s.Path, s.Kind)).OrderBy(s => s.Path.Length)];
     }
 
     /// <summary>
@@ -146,6 +160,12 @@ internal sealed partial class HostDesign
 
         return changed;
     }
+
+    // Whether a Shell shows the first content of the first section of its first item, as a load shows it.
+    private static bool ShowsFirst(Shell shell) =>
+        shell.CurrentItem is { } item && item == shell.Items.FirstOrDefault()
+        && item.CurrentItem is { } section && section == item.Items.FirstOrDefault()
+        && section.CurrentItem is { } content && content == section.Items.FirstOrDefault();
 
     // Shows a page root's content, section, item or page: the current one of the Shell or TabbedPage it is in.
     private static bool Show(object instance)

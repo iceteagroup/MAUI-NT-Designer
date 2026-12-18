@@ -1056,7 +1056,7 @@ internal static class SurfaceHostMain
             try
             {
                 scrolled = ScrollOffsets(load);
-                shown = Design?.ViewState.Where(s => s.Kind != HostDesign.ScrollOffsetKind).ToArray() ?? [];
+                shown = Design?.ChosenViewState.Where(s => s.Kind != HostDesign.ScrollOffsetKind).ToArray() ?? [];
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
