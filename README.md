@@ -44,9 +44,12 @@ applications never ship.
 
 ## Build and test
 
-Needs the .NET SDK named in global.json, and the runtime of each target framework the projects build for.
+Needs the .NET SDK named in global.json, the runtime of each target framework the projects build for, and Node.js.
+Build the web client first: the server copies `shared/web-client/dist` into its `wwwroot` when it builds, and a server
+built without it has no web client (rebuild the server after the web client changes):
 
 ```bash
+cd shared && npm ci && npm run build && cd ..
 dotnet build MauiNT.Designer.slnx -c Release
 dotnet test  MauiNT.Designer.slnx -c Release
 ```

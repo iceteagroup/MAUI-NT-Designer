@@ -26,6 +26,9 @@ export interface BindingTarget {
 export class BindingDialog {
   private readonly dialog: HTMLDialogElement;
   private spec: BindingSpec = { path: '', source: { kind: 'dataContext' } };
+  // Whether the property is bound already (Edit Data Binding…), and the binding as the dialog first wrote it.
+  private editing = false;
+  private original = '';
   private nodes: OutlineNode[] = [];
   private resources: ResourceInfo[] = [];
   private browsePath = '';
@@ -49,8 +52,11 @@ export class BindingDialog {
   static async open(connection: DesignerConnection, documentId: number, target: BindingTarget, commit: (text: string | null) => Promise<void>): Promise<void> {
     document.getElementById('binding-dialog')?.remove();
     const d = new BindingDialog(connection, documentId, target, commit);
-    d.spec = parseBinding(target.current) ?? { path: '', source: { kind: 'dataContext' } };
+    const existing = parseBinding(target.current);
+    d.editing = existing !== undefined;
+    d.spec = existing ?? { path: '', source: { kind: 'dataContext' } };
     d.prefixes = target.prefixes ?? DEFAULT_PREFIXES;
+    d.original = formatBinding(d.spec, d.prefixes);
     d.nodes = (await connection.request('document/outline', { documentId })).nodes;
     try {
       d.resources = (await connection.request('binding/resources', { documentId, componentId: target.componentId })).resources;
@@ -72,7 +78,7 @@ export class BindingDialog {
 
   private build(): void {
     const title = document.createElement('h2');
-    title.textContent = `Create data binding: ${this.target.property}`;
+    title.textContent = `${this.editing ? 'Edit' : 'Create'} data binding: ${this.target.property}`;
 
     // Source. TemplatedParent only inside a template being edited (Phase 16q), or when the binding already says so.
     const inTemplate = this.templatedParent() !== undefined || this.spec.source.kind === 'templatedParent';
@@ -142,11 +148,12 @@ export class BindingDialog {
     // The keys in scope: converters for the converter, every resource for a static resource source.
     this.suggest(converter, 'binding-converters', this.resources.filter(r => r.isConverter));
     this.suggest(resource, 'binding-resources', this.resources);
+    const parameter = this.input('binding-parameter', 'Converter parameter', this.spec.converterParameter ?? '');
     const format = this.input('binding-format', 'String format', this.spec.stringFormat ?? '');
     const fallback = this.input('binding-fallback', 'Fallback value', this.spec.fallbackValue ?? '');
     const nullValue = this.input('binding-null', 'Target null value', this.spec.targetNullValue ?? '');
     const options: [HTMLInputElement | HTMLSelectElement, keyof BindingSpec][] = [
-      [mode, 'mode'], [converter, 'converter'], [format, 'stringFormat'], [fallback, 'fallbackValue'], [nullValue, 'targetNullValue'],
+      [mode, 'mode'], [converter, 'converter'], [parameter, 'converterParameter'], [format, 'stringFormat'], [fallback, 'fallbackValue'], [nullValue, 'targetNullValue'],
     ];
     for (const [control, key] of options) {
       control.addEventListener(control instanceof HTMLSelectElement ? 'change' : 'input', () => {
@@ -174,7 +181,7 @@ export class BindingDialog {
     const remove = button('binding-remove', 'Remove binding', () => void this.finish(null));
     remove.hidden = parseBinding(this.target.current) === undefined;
     button('binding-cancel', 'Cancel', () => this.dialog.close());
-    button('binding-ok', 'OK', () => void this.finish(formatBinding(this.spec, this.prefixes))).classList.add('primary');
+    button('binding-ok', 'OK', () => void this.ok()).classList.add('primary');
     const problem = document.createElement('p');
     problem.id = 'binding-problem';
     problem.className = 'binding-problem';
@@ -182,12 +189,12 @@ export class BindingDialog {
 
     const sourceBox = this.group('Source', source, elementSelect, ancestor, resource);
     const pathBox = this.group('Path', path, where, list);
-    const optionBox = this.group('Options', mode, converter, format, fallback, nullValue);
+    const optionBox = this.group('Options', mode, converter, parameter, format, fallback, nullValue);
     this.dialog.append(title, sourceBox, pathBox, optionBox, preview, problem, buttons);
     this.dialog.addEventListener('keydown', e => {
       if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
         e.preventDefault();
-        void this.finish(formatBinding(this.spec, this.prefixes));
+        void this.ok();
       }
     });
     sourceDetail();
@@ -304,7 +311,7 @@ export class BindingDialog {
       });
       row.addEventListener('dblclick', () => {
         if (m.kind === 'object') void this.browse(full);
-        else void this.finish(formatBinding(this.spec, this.prefixes));
+        else void this.ok();
       });
       list.append(row);
     }
@@ -320,6 +327,16 @@ export class BindingDialog {
   private parentPath(path: string): string {
     const dot = path.lastIndexOf('.');
     return dot < 0 ? '' : path.slice(0, dot);
+  }
+
+  // OK: a binding the dialog did not change is not written again (as Visual Studio does), so it stays as written.
+  private async ok(): Promise<void> {
+    if (this.editing && formatBinding(this.spec, this.prefixes) === this.original) {
+      this.dialog.close();
+      return;
+    }
+
+    await this.finish(formatBinding(this.spec, this.prefixes));
   }
 
   private async finish(text: string | null): Promise<void> {

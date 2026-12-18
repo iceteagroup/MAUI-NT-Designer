@@ -117,7 +117,9 @@ export class ResourcesPanel {
     this.message.hidden = true;
     this.list = document.createElement('div');
     this.list.id = 'res-list';
-    this.list.setAttribute('role', 'tree');
+    // A region of scopes, each a heading (its name and an Add button) over a list of its resources: buttons cannot be
+    // part of a tree, so the panel is not one (accessibility).
+    this.list.setAttribute('role', 'region');
     this.list.setAttribute('aria-label', 'Resources by scope');
     host.append(toolbar, this.message, this.list);
   }
@@ -163,12 +165,17 @@ export class ResourcesPanel {
   }
 
   private render(): void {
+    // A brush editor left open stays open across a refresh (a change elsewhere in the document lists the resources
+    // again while it is used), beside its resource's new row.
+    const open = this.list.querySelector<HTMLElement>('.res-editor');
+    const focused = open?.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
     this.list.replaceChildren();
     let rows = 0;
     for (const scope of this.scopes) {
       const group = document.createElement('div');
       group.className = 'res-scope';
       group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', scope.name);
       group.dataset.scope = scope.id;
       group.dataset.kind = scope.kind;
       const header = document.createElement('div');
@@ -192,7 +199,12 @@ export class ResourcesPanel {
       header.append(name, add);
       group.append(header);
       const shown = filterResources(scope.resources, this.filter);
-      for (const r of shown) group.append(this.row(scope, r));
+      const items = document.createElement('div');
+      items.className = 'res-items';
+      items.setAttribute('role', 'list');
+      items.setAttribute('aria-label', `Resources of ${scope.name}`);
+      for (const r of shown) items.append(this.row(scope, r));
+      if (shown.length > 0) group.append(items);
       if (scope.resources.length === 0) {
         const none = document.createElement('p');
         none.className = 'res-none';
@@ -204,6 +216,14 @@ export class ResourcesPanel {
       this.list.append(group);
     }
 
+    if (open) {
+      const row = [...this.list.querySelectorAll<HTMLElement>('.res-row')].find(r => r.dataset.key === open.dataset.key && r.dataset.scope === open.dataset.scope);
+      if (row) {
+        row.after(open);
+        focused?.focus();
+      }
+    }
+
     this.list.dataset.rows = String(rows);
     this.list.dataset.scopes = this.scopes.map(s => s.kind).join(' ');
   }
@@ -211,7 +231,7 @@ export class ResourcesPanel {
   private row(scope: ResourceScope, r: ResourceItem): HTMLElement {
     const row = document.createElement('div');
     row.className = 'res-row';
-    row.setAttribute('role', 'treeitem');
+    row.setAttribute('role', 'listitem');
     row.tabIndex = 0;
     row.dataset.key = r.key;
     row.dataset.type = r.typeName;
@@ -447,6 +467,8 @@ export class ResourcesPanel {
     const wrap = document.createElement('div');
     wrap.className = 'res-editor';
     wrap.dataset.key = r.key;
+    wrap.dataset.scope = scope.id;
+    wrap.setAttribute('role', 'listitem');
     wrap.append(editor.element);
     row.after(wrap);
     // The picker opens at once, as from the property grid's swatch.

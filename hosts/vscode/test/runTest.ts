@@ -29,13 +29,14 @@ async function main(): Promise<void> {
   const settings = mkdtempSync(join(tmpdir(), 'mauint-vscode-settings-'));
   // A home folder of the tests' own: the designer server registers its MCP launcher and agent skill in the agents'
   // user configs (~/.claude.json, ~/.copilot/mcp-config.json, ~/.claude/skills), which must not be the user's. NuGet
-  // and the .NET CLI keep the real ones, so the fixture's restore is used as is.
+  // keeps its real package folder, so the fixture's restore is used as is.
   const home = mkdtempSync(join(tmpdir(), 'mauint-vscode-home-'));
   const isolatedHome = {
     HOME: home,
     USERPROFILE: home,
     NUGET_PACKAGES: process.env.NUGET_PACKAGES ?? join(homedir(), '.nuget', 'packages'),
-    DOTNET_CLI_HOME: process.env.DOTNET_CLI_HOME ?? homedir(),
+    // The .NET CLI's home too: Install Templates writes the template engine's ~/.templateengine there.
+    DOTNET_CLI_HOME: home,
   };
   // A DevTools port on 127.0.0.1, so a test can drive the designer's webview as a user would (keys in the page).
   const debugPort = await new Promise<number>(resolve => {
