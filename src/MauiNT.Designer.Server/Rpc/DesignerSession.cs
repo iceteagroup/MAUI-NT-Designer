@@ -691,6 +691,7 @@ internal sealed partial class DesignerSession(WebSocket socket, ServerInfo serve
             throw;
         }
 
+        WatchFile(document);
         LogDocumentOpened(logger, sessionId, id);
         var result = new DocumentOpenResult
         {
@@ -902,6 +903,8 @@ internal sealed partial class DesignerSession(WebSocket socket, ServerInfo serve
     private async Task CloseOwnedAsync(SurfaceDocument document)
     {
         registry.Remove(document.Id);
+        document.FileWatcher?.Dispose();
+        document.FileWatcher = null;
         document.Streamer.Close();
         document.Detach(this);
         byte[] closed = RpcCodec.WriteNotification("document/closed", JsonSerializer.SerializeToElement(new DocumentClosedParams { DocumentId = document.Id }, ProtocolJsonContext.Default.DocumentClosedParams));
