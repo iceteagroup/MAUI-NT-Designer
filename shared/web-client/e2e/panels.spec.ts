@@ -70,6 +70,15 @@ test('selection made in the designer, the outline page or the property page reac
   await expect(properties.locator('#prop-target')).toHaveText('grid (Grid)');
 });
 
+test('a panel page that the IDE focuses puts the focus on its first control, not on its body', async ({ page }) => {
+  const properties = await openPanel(page, 'properties');
+  await properties.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  expect(await properties.evaluate(() => document.activeElement === document.body)).toBe(true);
+  // F4 in the designer: the IDE focuses the Properties view's page (F-16).
+  await properties.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+  expect(await properties.evaluate(() => document.activeElement !== document.body && document.getElementById('properties')!.contains(document.activeElement))).toBe(true);
+});
+
 test('a property set in the separate grid changes the source and the designer', async ({ page }) => {
   const properties = await openPanel(page, 'properties');
   const outline = await openPanel(page, 'outline');

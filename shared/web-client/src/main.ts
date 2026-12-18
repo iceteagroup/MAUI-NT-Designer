@@ -560,6 +560,12 @@ async function startPanel(connection: DesignerConnection, kind: PanelKind, docum
       ? { toolDragEnded: (item: ToolboxItem, screenX: number, screenY: number) => postToHost({ type: 'toolboxDrop', itemId: item.id, screenX, screenY }) }
       : hostPassesDrags(hostKind) ? {} : { toolDragStarted: (item: ToolboxItem) => postToHost({ type: 'toolboxDrag', itemId: item.id }) }),
   });
+  // The IDE focuses a tool window's page (F4, Tab out of the designer): the focus would rest on the page's body, with
+  // no focus ring and one more Tab to reach anything (F-16). The panel's first control takes it.
+  window.addEventListener('focus', () => {
+    if (document.activeElement !== null && document.activeElement !== document.body) return;
+    host.querySelector<HTMLElement>('input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex="0"]')?.focus();
+  });
   // Closed while the panel waited for its XAML to parse: the status says so already.
   if (client.isClosed) return;
   document.body.dataset.documentId = String(documentId);
