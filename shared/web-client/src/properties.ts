@@ -1,6 +1,7 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
+import { askOnValue, parseOnValue, type OnKind } from './onvalues';
 import type { EventInfo, OutlineNode, PropertyCategory, PropertyInfo, PropertyLocateResult, ResourceInfo } from '../../protocol-ts/src/protocol';
 import type { DesignerConnection } from './connection';
 import { readOutline } from './outlineread';
@@ -813,6 +814,7 @@ export class PropertiesPanel {
 
     const display = (p.displayValue ?? '').trim();
     const current = resourceOf(display);
+    const on = parseOnValue(display);
     const group = sourceGroup(p);
     const isValue = p.valueSource === 'local' && !display.startsWith('{');
     const canLocate = single && this.reveal !== undefined;
@@ -823,6 +825,10 @@ export class PropertiesPanel {
       { command: 'reset', label: 'Reset', disabled: !local || p.isReadOnly },
       { command: 'binding', label: bound ? 'Edit Data Binding…' : 'Create Data Binding…', disabled: p.isBindable !== true || !single },
       { command: 'custom', label: 'Custom Expression…', disabled: p.isReadOnly },
+      // M1: values per platform, device idiom or theme, case by case.
+      { command: 'on:OnPlatform', label: 'Value per Platform…', disabled: p.isReadOnly, checked: on?.kind === 'OnPlatform' },
+      { command: 'on:OnIdiom', label: 'Value per Device Idiom…', disabled: p.isReadOnly, checked: on?.kind === 'OnIdiom' },
+      { command: 'on:AppThemeBinding', label: 'Value per Light/Dark Theme…', disabled: p.isReadOnly || p.isBindable !== true, checked: on?.kind === 'AppThemeBinding' },
       { command: '', label: '', separator: true },
       { command: 'tolocal', label: 'Convert to Local Value', disabled: p.isReadOnly || (group !== 'Binding' && group !== 'Resource' && group !== 'Other expression') },
       { command: 'convert', label: 'Convert to New Resource…', disabled: !single || !isValue || attached || p.isReadOnly },
@@ -852,6 +858,7 @@ export class PropertiesPanel {
       else if (command === 'reset') void this.set(p.name, undefined, targets);
       else if (command === 'binding') void this.openBinding(p, componentId);
       else if (command === 'custom') void this.customExpression(p, targets);
+      else if (command.startsWith('on:')) void this.onValue(command.slice(3) as OnKind, p, targets);
       else if (command === 'tolocal') void this.request('property/convertToLocal', { documentId: this.documentId, componentIds: [...targets], name: p.name });
       else if (command === 'convert') void this.convert(p, componentId);
       else if (command === 'editresource') void this.locate(p, componentId, true);
@@ -871,6 +878,15 @@ export class PropertiesPanel {
     const text = await askText(`Custom Expression for ${p.name}`, (p.displayValue ?? '').trim().startsWith('{') ? p.displayValue ?? '' : '{}');
     if (text === undefined) return;
     await this.set(p.name, text.trim() === '' ? undefined : text.trim(), targets);
+  }
+
+  // M1: a value per platform, device idiom or theme, case by case; no case set clears the property.
+  private async onValue(kind: OnKind, p: PropertyInfo, targets: readonly string[]): Promise<void> {
+    // A value set here starts the cases (a plain one as the default); a style's or the default value does not.
+    const current = p.valueSource === 'local' || p.valueSource === 'expression' ? p.displayValue : undefined;
+    const text = await askOnValue(kind, p.name, current, qualify(this.prefixes.maui, kind));
+    if (text === undefined) return;
+    await this.set(p.name, text ?? undefined, targets);
   }
 
   // Go To Source and Edit Resource: the server finds the text; the page shows it (the XAML pane, or the IDE's editor).

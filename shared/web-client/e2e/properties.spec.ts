@@ -323,6 +323,29 @@ test('the marker menu: Custom Expression and Reset', async ({ page }) => {
   expect(await saved(page)).toContain('<Border x:Name="box" WidthRequest="50" HeightRequest="50"/>');
 });
 
+test('the marker menu: values per platform, device idiom and theme (M1)', async ({ page }) => {
+  await menu(page, 'Text', 'on:OnPlatform');
+  const dialog = page.locator('#on-value-dialog');
+  await expect(dialog).toHaveAttribute('data-kind', 'OnPlatform');
+  // The local value starts as the default case.
+  await expect(dialog.locator('.on-value-case[data-case="Default"]')).toHaveValue('OK');
+  await dialog.locator('.on-value-case[data-case="Android"]').fill('Droid');
+  await page.click('#on-value-ok');
+  await expect(prop(page, 'Text')).toHaveAttribute('data-source', 'expression');
+  expect(await saved(page)).toContain('Text="{OnPlatform Default=OK, Android=Droid}"');
+
+  // Opened again, it shows the cases; the theme dialog writes AppThemeBinding.
+  await menu(page, 'Text', 'on:OnPlatform');
+  await expect(page.locator('#on-value-dialog .on-value-case[data-case="Android"]')).toHaveValue('Droid');
+  await page.keyboard.press('Escape');
+  await menu(page, 'TextColor', 'on:AppThemeBinding');
+  await page.locator('#on-value-dialog .on-value-case[data-case="Light"]').fill('Black');
+  await page.locator('#on-value-dialog .on-value-case[data-case="Dark"]').fill('White');
+  await page.click('#on-value-ok');
+  await expect(prop(page, 'TextColor')).toHaveAttribute('data-source', 'expression');
+  expect(await saved(page)).toContain('TextColor="{AppThemeBinding Light=Black, Dark=White}"');
+});
+
 test('the marker menu: Local Resource writes StaticResource or DynamicResource', async ({ page }) => {
   await openRich(page, 'e8');
   await menu(page, 'Background', 'use:DynamicResource:Accent', 'Local Resource', 'DynamicResource');
