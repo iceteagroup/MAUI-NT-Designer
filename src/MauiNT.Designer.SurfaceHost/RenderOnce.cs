@@ -72,6 +72,15 @@ internal static class RenderOnce
                 return ((PixelBuffer?)null, openError, Array.Empty<string>());
             }
 
+            if (size is (double w, double h) && surface.Renderer.Host.Root?.VirtualWindow is Window window)
+            {
+                // Laid out at the size asked for (F-22), not drawn at the root's size and cropped or padded to it: a
+                // previewed device's page shows its bottom (a Shell's tab bar) at the bottom of the shot.
+                window.Width = w;
+                window.Height = h;
+                surface.Renderer.UpdateLayout();
+            }
+
             (double width, double height) = size ?? surface.Renderer.RootSize;
             PixelBuffer pixels = surface.Renderer.Render(new RenderViewport
             {

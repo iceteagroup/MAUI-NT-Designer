@@ -43,7 +43,7 @@ internal sealed record ServerOptions
           --render-out <path>                Render --file once to a raw BGRA file and exit (tests, diagnostics):
                                              "BGRA", u32 width, u32 height (little-endian), premultiplied pixels.
           --render-scale <s>                 Scale for --render-out (zoom, default 1).
-          --render-size <WxH>                Size for --render-out in design units (default: the root's size).
+          --render-size <WxH>                Layout size for --render-out in design units (default: the root's).
           --device <id>                      The MAUI preview for --render-out (M5): a device (phone-android, phone-ios,
           --platform <name>                  tablet-android, tablet-ios, desktop-windows, desktop-mac; default desktop,
           --idiom <name>                     the design size), the platform and idiom the XAML sees (default: the

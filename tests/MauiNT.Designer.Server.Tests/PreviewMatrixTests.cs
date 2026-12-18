@@ -94,6 +94,29 @@ public sealed class PreviewMatrixTests : IDisposable
         Assert.Equal(cells.Length, rendered.Select(r => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(r.Pixels))).Distinct().Count());
     }
 
+    [Fact]
+    public async Task ARenderSizeLaysAPreviewedPageOutAtThatSize()
+    {
+        // F-22: the page is laid out at --render-size, not at the device's screen and then cropped: what sits at the
+        // page's bottom (a Shell's tab bar, here a red box) is at the bottom of the shot.
+        string page = Path.Combine(dir, "Bottom.xaml");
+        await File.WriteAllTextAsync(page, """
+            <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui">
+                <Grid RowDefinitions="*,40">
+                    <BoxView Grid.Row="1" Color="Red"/>
+                </Grid>
+            </ContentPage>
+            """);
+        string output = Path.Combine(dir, "bottom.bgra");
+        using var server = new ServerProcess(ServerDll, ["--file", page, "--render-out", output, "--device", "phone-android", "--render-size", "300x500"], token: null);
+        Assert.True(await server.ExitAsync(TimeSpan.FromSeconds(120)) == 0, server.Stderr);
+        byte[] data = await File.ReadAllBytesAsync(output);
+        (int w, int h) = (BitConverter.ToInt32(data, 4), BitConverter.ToInt32(data, 8));
+        Assert.Equal((300, 500), (w, h));
+        Assert.Equal(((byte)0, (byte)0, (byte)255), Pixel(data[12..], w, 150, 480));
+        Assert.NotEqual(((byte)0, (byte)0, (byte)255), Pixel(data[12..], w, 150, 440));
+    }
+
     private static (byte B, byte G, byte R) Pixel(byte[] pixels, int width, int x, int y)
     {
         int at = ((y * width) + x) * 4;
