@@ -125,8 +125,15 @@ test('an item dragged from a separate toolbox drops into the container under the
     const over = new DragEvent('dragover', { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y, dataTransfer: data });
     surface.dispatchEvent(over);
     if (!over.defaultPrevented) throw new Error('The surface refused the drag.');
+  }, { x: box.x + 260, y: box.y + 140 });
+  // While it is over the surface, where it will land shows (F-9): the layout under the point is the target.
+  await expect(page.locator('#surface')).toHaveAttribute('data-drop-target', /^e\d+$/);
+  await page.locator('#surface').evaluate((surface, at) => {
+    const data = new DataTransfer();
+    data.setData('application/x-mauint-toolbox-item', 'maui:Button');
     surface.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y, dataTransfer: data }));
   }, { x: box.x + 260, y: box.y + 140 });
+  await expect(page.locator('#surface')).not.toHaveAttribute('data-drop-target', /./);
 
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   await page.keyboard.press('Control+S');
