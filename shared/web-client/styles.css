@@ -88,7 +88,8 @@
   color-scheme: dark;
   --background: Canvas;
   --foreground: CanvasText;
-  --muted: GrayText;
+  /* Not GrayText: on a light high-contrast theme (VS Code High Contrast Light) it is #808080, 3.9:1 on white (F-11). */
+  --muted: CanvasText;
   --error: CanvasText;
   --warning: CanvasText;
   --info: CanvasText;
@@ -2047,6 +2048,11 @@ body[data-split="true"] #xaml-pane {
 #side-tabs [role="tab"][aria-selected="true"] {
   background: var(--pressed);
   border-color: var(--chrome-border);
+}
+
+/* High contrast: the selected tab's text is the highlight's own text colour, not the page's (F-11). */
+:root[data-theme="high-contrast"] #side-tabs [role="tab"][aria-selected="true"] {
+  color: var(--selected-foreground);
 }
 
 /* Data panel (Phase 9d): the design-time data context and its members. */

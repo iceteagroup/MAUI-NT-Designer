@@ -79,6 +79,24 @@ describe('host colours over the base tokens (Phase 16j)', () => {
     expect(ratio(tokens['--selected-foreground']!, tokens['--selected-background']!)).toBeGreaterThanOrEqual(MIN_CONTRAST);
   });
 
+  it('keep the text readable in the theme\'s own boxes, hovered rows and muted text (F-10, VS Code Abyss)', () => {
+    const tokens = hostColorTokens(
+      { background: '#000c18', foreground: '#6688cc', accent: '#596f99', selectionBackground: '#08286b', selectionForeground: '#ffffff', border: '#2b2b4a' },
+      base({ ...DARK, '--control-background': '#333337', '--hover': '#3e3e40', '--muted': '#a8a8a8' }),
+    );
+    expect(ratio('#6688cc', '#333337')).toBeLessThan(MIN_CONTRAST);
+    expect(tokens['--foreground']).toBe('#6688cc');
+    expect(ratio(tokens['--foreground']!, tokens['--control-background']!)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    expect(ratio(tokens['--foreground']!, tokens['--hover']!)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    for (const token of Object.keys(tokens)) expect(HOST_TOKENS).toContain(token);
+  });
+
+  it('make muted text the text where it falls below 4.5:1 on the host\'s background', () => {
+    const tokens = hostColorTokens({ background: '#ffffff', foreground: '#292929' }, base({ ...LIGHT, '--muted': '#808080' }));
+    expect(ratio('#808080', '#ffffff')).toBeLessThan(MIN_CONTRAST);
+    expect(tokens['--muted']).toBe('#292929');
+  });
+
   it('fall back to the base token for a text colour below 4.5:1 against its background', () => {
     // Grey text on a dark background (about 2.6:1): the base foreground stays, the background is used.
     expect(ratio('#555555', '#202020')).toBeLessThan(MIN_CONTRAST);

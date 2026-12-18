@@ -85,7 +85,7 @@ export const HOST_COLOR_TOKENS: Readonly<Record<keyof HostColors, readonly strin
 };
 
 /** Every token a host colour can set (cleared before the host's colours are applied again). */
-export const HOST_TOKENS: readonly string[] = Object.values(HOST_COLOR_TOKENS).flat();
+export const HOST_TOKENS: readonly string[] = [...Object.values(HOST_COLOR_TOKENS).flat(), '--control-background', '--hover', '--muted'];
 
 /**
  * The token values the host's colours give (Phase 16j), laid over the base tokens (`base(token)`, the theme's
@@ -147,6 +147,21 @@ export function hostColorTokens(colors: HostColors, base: (token: string) => str
 
   const border = parseColor(colors.border, background);
   if (border) set('border', border);
+
+  // The theme's own surfaces that carry the text without being one of the host's colours (F-10): the boxes of selects
+  // and search boxes, a hovered row, and the muted text. A host text colour that does not read on them (Abyss's blue
+  // text on the dark theme's grey boxes) takes the host's background for them, and the muted text becomes the text.
+  const text = main.fg ?? parseColor(base('--foreground'));
+  if (text && background) {
+    for (const token of ['--control-background', '--hover']) {
+      const surface = parseColor(base(token), background);
+      if (surface && contrastRatio(text, surface) < MIN_CONTRAST && contrastRatio(text, background) >= MIN_CONTRAST) out[token] = toHex(background);
+    }
+
+    const muted = parseColor(base('--muted'), background);
+    if (muted && contrastRatio(muted, background) < MIN_CONTRAST) out['--muted'] = toHex(text);
+  }
+
   return out;
 }
 
