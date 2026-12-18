@@ -199,6 +199,11 @@ internal static class AppResources
                 return [new HostDiagnostic { Message = $"{Path.GetFileName(path)} is not an Application; its resources are not used.", Path = path, Code = "app-resources" }];
             }
 
+            if (MarkupPolicy.Refused(document).FirstOrDefault() is { Key: { } refusedElement, Value: { } refusal })
+            {
+                return [new HostDiagnostic { Message = $"The application resources in {Path.GetFileName(path)} were not loaded: {refusedElement.Name}: {refusal}", Path = path, Code = "app-resources" }];
+            }
+
             DesignXamlLoadResult result = DesignXamlLoader.Load(application, MauiXamlLoader.WithoutUnloadableAttributes(document), MauiXamlLoader.LocalAssembly ?? typeof(Application).Assembly);
             return [.. result.Errors.Select(e => MauiXamlLoader.ToDiagnostic(e, path) with { Path = path, IsError = false })];
         }
@@ -241,6 +246,12 @@ internal static class AppResources
                 try
                 {
                     string text = File.ReadAllText(file);
+                    if (MarkupPolicy.RefusedFile(text, file) is { } refused)
+                    {
+                        // Markup that would run code the designer does not run: the file does not load (MarkupPolicy).
+                        throw new Microsoft.Maui.Controls.Xaml.XamlParseException(refused);
+                    }
+
                     provided?.TryAdd(Path.GetFullPath(file), text);
                     return text;
                 }

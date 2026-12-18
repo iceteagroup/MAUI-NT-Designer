@@ -859,6 +859,7 @@ internal static class SurfaceHostMain
                 ?? throw new InvalidDataException("Empty project manifest.");
             if (manifest.CodeDisabled)
             {
+                MarkupPolicy.ProjectCodeDisabled = true;
                 // "Disable project code": the manifest only brings MAUI NT (ProjectFramework); nothing of the project runs.
                 return [];
             }

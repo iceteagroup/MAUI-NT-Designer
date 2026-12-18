@@ -140,6 +140,14 @@ internal static class MauiXamlLoader
             return Failed(document, Problem(document, rootElement, $"The root element's type '{rootElement.Name}' was not found.", "document-load"));
         }
 
+        // Markup that would run code the designer does not run (MarkupPolicy): such elements are never created; they
+        // fail under a name no type has and become placeholders that say why.
+        Dictionary<XamlElement, string> refused = MarkupPolicy.Refused(document);
+        if (refused.TryGetValue(rootElement, out string? rootRefused))
+        {
+            return Failed(document, Problem(document, rootElement, rootRefused, "document-load"));
+        }
+
         object root;
         try
         {
@@ -154,7 +162,7 @@ internal static class MauiXamlLoader
         // Event handlers name methods of the x:Class, which the base type the designer creates does not have, and MAUI
         // would try to set the designer's own d: attributes (d:DesignWidth) as properties: those attributes are blanked
         // in the text MAUI reads (same length, so every position stays).
-        string loaded = WithoutUnloadableAttributes(document);
+        string loaded = MarkupPolicy.Neutralized(WithoutUnloadableAttributes(document), refused.Keys);
         Assembly rootAssembly = LocalAssembly ?? rootType.Assembly;
         (DesignXamlLoadResult result, IReadOnlyDictionary<string, string> resourceFiles) = LoadInto(root, loaded, rootAssembly);
         Dictionary<int, object> objects = Objects(document, document, result, null);
@@ -164,6 +172,11 @@ internal static class MauiXamlLoader
         // are shown as placeholders with their name, selectable on the surface: the document is loaded again with a
         // placeholder in place of each, and the problem is reported on the element.
         Dictionary<XamlElement, string> failed = FailedElements(document, objects, result.Errors);
+        foreach ((XamlElement element, string message) in refused)
+        {
+            failed[element] = message;
+        }
+
         var late = new LateLoadProblems(result.Errors, e => ToDiagnostic(e, path));
         for (int attempt = 0; failed.Count > 0 && attempt < 3; attempt++)
         {
@@ -638,6 +651,9 @@ internal static class MauiXamlLoader
     /// assembly maps with <c>[XmlnsDefinition]</c> (MAUI's global namespace, a library's own URI).
     /// </summary>
     public static Type? ResolveType(XamlElement element) => ResolveType(element.NamespaceUri, element.LocalName, depth: 0);
+
+    /// <summary>The type a XAML namespace and name map to, or null.</summary>
+    public static Type? ResolveType(string ns, string name) => ResolveType(ns, name, depth: 0);
 
     private static Type? ResolveType(string? ns, string name, int depth)
     {
