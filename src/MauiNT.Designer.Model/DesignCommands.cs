@@ -367,6 +367,34 @@ public sealed partial class DesignCommands
         return result with { Selection = added is { IsAttached: true } ? [added.Element.Index] : [] };
     }
 
+    /// <summary>
+    /// Whether <see cref="Add"/> finds a place for an element that is not a view (a page-root element, M6) added with
+    /// <paramref name="parent"/> selected: a page around it for a toolbar or menu bar item, else an element around it
+    /// that takes the type. A view is not checked here (its parent's adapter refuses it at the add).
+    /// </summary>
+    /// <param name="parent">The element the item would be added to.</param>
+    /// <param name="type">The element type.</param>
+    /// <returns>False when the add would be refused because nothing there takes the type.</returns>
+    public bool CanAdd(XamlModelItem parent, Type type)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(type);
+        if (typeof(View).IsAssignableFrom(type))
+        {
+            return true;
+        }
+
+        for (XamlModelItem? up = parent; up is not null; up = up.Parent as XamlModelItem)
+        {
+            if (PageCollectionOf(type) is not null ? typeof(Page).IsAssignableFrom(up.ItemType) : CanParent(up, type))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // The page collection a page-root element goes into wherever it is dropped on a page (M6), or null.
     private static string? PageCollectionOf(Type type) =>
         typeof(ToolbarItem).IsAssignableFrom(type) ? "ToolbarItems"

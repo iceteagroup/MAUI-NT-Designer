@@ -504,7 +504,7 @@ internal sealed partial class HostDesign
     /// against the element's (ToolboxRules.Supported); where a <c>Custom</c> filter leaves it to the designer, whether
     /// the element can parent the type. Elements other than views (a Shell's items, a page's bar items) go into the
     /// root's collections wherever they are dropped (DesignCommands.Add), so the root is their context. A type that does
-    /// not resolve is not refused here.
+    /// not resolve is not refused here. Nor is an element that is not a view where nothing around the selection takes it.
     /// </summary>
     public bool[] ToolboxSupport(int index, HostTypeRef[] types)
     {
@@ -522,7 +522,11 @@ internal sealed partial class HostDesign
             }
 
             XamlModelItem into = typeof(View).IsAssignableFrom(type) ? context : (XamlModelItem)Model.Root;
-            return ToolboxRules.Supported(type, into.ItemType, item => Commands.CanParent(into, item));
+            return ToolboxRules.Supported(type, into.ItemType, item => Commands.CanParent(into, item))
+
+                // An element that is not a view and that nothing around the selection takes (a MenuFlyoutItem with a
+                // layout selected, B17) would only be refused at the add.
+                && Commands.CanAdd(context, type);
         })];
     }
 

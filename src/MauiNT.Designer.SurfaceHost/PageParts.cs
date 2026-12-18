@@ -241,7 +241,8 @@ internal static class PageParts
     /// <summary>How a part takes children, as the server's placement adapters know them.</summary>
     public static HostContainerKind ContainerOf(object instance) => instance switch
     {
-        Shell or ShellItem or ShellSection or TabbedPage => HostContainerKind.Panel,
+        // A menu takes its items (B17: a MenuFlyoutItem added from the toolbox goes into the selected menu).
+        Shell or ShellItem or ShellSection or TabbedPage or MenuBarItem => HostContainerKind.Panel,
         ShellContent => HostContainerKind.Content,
         _ => HostContainerKind.None,
     };

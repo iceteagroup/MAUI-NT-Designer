@@ -82,7 +82,9 @@ public sealed class ShellDesignTests : IAsyncLifetime
         Assert.Contains("MenuFlyoutItem", page);
         Assert.DoesNotContain("ContentPage", page);
 
-        Assert.All(items, i => Assert.False(i.TryGetProperty("disabled", out JsonElement d) && d.GetBoolean(), i.GetProperty("id").GetString()));
+        // All available, but the items of a MenuBarItem, which nothing in this Shell takes (B17).
+        string[] menu = ["MenuFlyoutItem", "MenuFlyoutSeparator", "MenuFlyoutSubItem"];
+        Assert.All(items, i => Assert.Equal(menu.Contains(i.GetProperty("displayName").GetString()), i.TryGetProperty("disabled", out JsonElement d) && d.GetBoolean()));
 
         // Another document's toolbox lists them disabled (as Visual Studio greys what the designer does not take), and
         // the server refuses adding them there.
