@@ -582,6 +582,12 @@ function imageEditor(value: string, id: string, commit: Commit, placeholder: str
   return { element: wrap, focus: text };
 }
 
+/** Reverses a gradient: each stop's offset becomes 1 - offset, in order of offset (Visual Studio's Reverse). */
+export function reverseGradient(spec: GradientSpec): void {
+  for (const stop of spec.stops) stop.offset = Math.round((1 - stop.offset) * 1000) / 1000;
+  spec.stops.sort((a, b) => a.offset - b.offset);
+}
+
 /** The text the brush editor's No brush tab writes: `{x:Null}`, with the document's prefix for the XAML language. */
 export function nullBrush(prefixes: XamlPrefixes = DEFAULT_PREFIXES): string {
   return `{${qualify(prefixes.x, 'Null')}}`;
@@ -840,7 +846,17 @@ function renderGradient(pane: HTMLElement, spec: GradientSpec, write: (markup: s
     apply(formatGradient(spec));
     close();
   });
-  buttons.append(add, ok);
+  const reverse = document.createElement('button');
+  reverse.type = 'button';
+  reverse.className = 'gradient-reverse';
+  reverse.textContent = 'Reverse';
+  reverse.title = 'Reverse the gradient stops';
+  reverse.addEventListener('click', () => {
+    reverseGradient(spec);
+    renderGradient(pane, spec, write, close);
+    apply(formatGradient(spec));
+  });
+  buttons.append(add, reverse, ok);
   pane.append(buttons);
   refresh();
 }

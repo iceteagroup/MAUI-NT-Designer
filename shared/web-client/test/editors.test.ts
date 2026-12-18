@@ -78,3 +78,12 @@ describe('opacity as a percentage (X6)', () => {
     expect(editorKind({ name: 'Width', type: 'Double' } as never)).toBe('number');
   });
 });
+
+describe('reversed gradients (W6)', () => {
+  it('reverses the stops', async () => {
+    const { reverseGradient } = await import('../src/editors');
+    const spec = { kind: 'linear' as const, angle: 90, stops: [{ color: '#FFFF0000', offset: 0 }, { color: '#FF00FF00', offset: 0.25 }, { color: '#FF0000FF', offset: 1 }] };
+    reverseGradient(spec);
+    expect(spec.stops).toEqual([{ color: '#FF0000FF', offset: 0 }, { color: '#FF00FF00', offset: 0.75 }, { color: '#FFFF0000', offset: 1 }]);
+  });
+});
