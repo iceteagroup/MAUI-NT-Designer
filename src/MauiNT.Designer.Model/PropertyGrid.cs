@@ -371,10 +371,10 @@ public static class PropertyGrid
             // {x:Null} is a value, not an expression.
             valueSource = source.StartsWith('{') && !IsNull(source) ? "expression" : "local";
         }
-        else if (live is BindableObject o && bp is not null && o.IsSet(bp) && !item.Properties.Find(id).IsSet)
+        else if (live is BindableObject o && bp is not null && o.IsSet(bp) && !item.Properties.Find(id).IsSet && FromStyle(o, bp))
         {
-            // Set, but not by this element's XAML: a style (MAUI's only other source of a set value, apart from
-            // inheritance, which the grid shows as the style's).
+            // Set, but not by this element's XAML: by a style (its setters, triggers, visual states). Inheritance shows
+            // as the style's. A value MAUI sets itself (IsEnabled, InputTransparent, from the handler) is a default (B18).
             valueSource = "style";
         }
         else
@@ -384,7 +384,7 @@ public static class PropertyGrid
 
         Type? editorType = EditorType(item, features, attached ? name : id.Name, type);
         XamlElement? element = item.PropertyElementObject(id);
-        string? display = source ?? Display(value, type);
+        string? display = source ?? (valueSource == "default" && IsUnsetSentinel(id.Name, value) ? null : Display(value, type));
         string[]? standard = StandardValues(type);
         if (standard is not null && display is not null && display.EndsWith("AndExpand", StringComparison.Ordinal) && !standard.Contains(display, StringComparer.Ordinal))
         {
@@ -396,6 +396,49 @@ public static class PropertyGrid
             IsSet: source is not null || item.Properties.Find(id).IsSet,
             ExtendedEditor: typeof(Extensibility.PropertyEditing.ExtendedPropertyValueEditor).IsAssignableFrom(editorType),
             FlagValues: FlagValues(type));
+    }
+
+    // A default that means "not set, the platform decides" (B18): a Button's Padding of NaN, a BorderWidth or
+    // CornerRadius of -1. Shown empty rather than as the raw number.
+    private static bool IsUnsetSentinel(string name, object? value) => value switch
+    {
+        Thickness t => double.IsNaN(t.Left) || double.IsNaN(t.Top) || double.IsNaN(t.Right) || double.IsNaN(t.Bottom),
+        double d => double.IsNaN(d) || (d == -1 && name is "BorderWidth" or "CornerRadius"),
+        int i => i == -1 && name is "CornerRadius",
+        _ => false,
+    };
+
+    // BindableObject.GetContext(property).Values.GetSpecificity(): who set the value. Internal in MAUI (NT), so read
+    // by reflection; when that fails, a set value is taken as a style's, as before.
+    private static readonly MethodInfo? GetContextMethod = typeof(BindableObject).GetMethod("GetContext", BindingFlags.NonPublic | BindingFlags.Instance, [typeof(BindableProperty)]);
+
+    private static bool FromStyle(BindableObject o, BindableProperty bp)
+    {
+        try
+        {
+            object? context = GetContextMethod?.Invoke(o, [bp]);
+            object? values = context?.GetType().GetField("Values")?.GetValue(context);
+            object? specificity = values?.GetType().GetMethod("GetSpecificity", Type.EmptyTypes)?.Invoke(values, null);
+            if (specificity is null)
+            {
+                return true;
+            }
+
+            Type t = specificity.GetType();
+            bool Flag(string name) => t.GetProperty(name)?.GetValue(specificity) is true;
+            if (Flag("IsHandler") || Flag("IsManual") || Flag("IsDefault"))
+            {
+                return false;
+            }
+
+            return t.GetProperty("StyleInfo")?.GetValue(specificity) is not ValueTuple<ushort, byte, byte, byte> style
+                || style.Item1 != 0 || Flag("IsVsm") || t.GetProperty("TriggerIndex")?.GetValue(specificity) is ushort and not 0
+                || Flag("IsDynamicResource") || Flag("IsBinding");
+        }
+        catch (Exception e) when (e is TargetInvocationException or InvalidOperationException or ArgumentException or MemberAccessException)
+        {
+            return true;
+        }
     }
 
     /// <summary>For a [Flags] enumeration, the value of each name <see cref="StandardValues"/> lists, in its order; else null.</summary>
@@ -701,6 +744,10 @@ public static class PropertyGrid
                 return time.ToString("c", CultureInfo.InvariantCulture);
             case Keyboard:
                 return KeyboardName(value);
+            case IVisual visual:
+                // The names VisualTypeConverter reads (B18), not the marker's type name.
+                return visual == VisualMarker.MatchParent ? "MatchParent" : visual == VisualMarker.Default ? "Default"
+                    : visual.GetType().Name;
         }
 
         if (value.GetType().IsClass && value is not string && !HasTextForm(value.GetType()))
