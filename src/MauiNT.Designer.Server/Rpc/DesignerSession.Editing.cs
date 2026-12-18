@@ -323,6 +323,7 @@ internal sealed partial class DesignerSession
                 },
                 HasEditor = r.HasEditor,
                 StandardValues = r.StandardValues,
+                FlagValues = r.FlagValues,
                 IsBindable = r.IsBindable ? true : null,
                 Markup = r.Markup,
                 ObjectId = r.ObjectIndex >= 0 ? ComponentIds.Of(r.ObjectIndex) : null,

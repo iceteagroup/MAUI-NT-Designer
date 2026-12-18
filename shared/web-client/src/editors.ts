@@ -148,8 +148,12 @@ export function percentValue(text: string): string {
 }
 
 /** Which editor a property gets, from its type name and standard values. */
-export function editorKind(p: PropertyInfo): 'boolean' | 'brush' | 'color' | 'thickness' | 'corner' | 'combo' | 'select' | 'number' | 'percent' | 'image' | 'transform' | 'object' | 'text' {
+export function editorKind(p: PropertyInfo): 'boolean' | 'brush' | 'color' | 'thickness' | 'corner' | 'combo' | 'select' | 'flags' | 'bounds' | 'number' | 'percent' | 'image' | 'transform' | 'object' | 'text' {
   const type = p.type.replace(/\?$/, '');
+  // A [Flags] enumeration (AbsoluteLayout.LayoutFlags; M3): its values combine, one box each.
+  if (p.flagValues && p.standardValues) return 'flags';
+  // AbsoluteLayout.LayoutBounds (M3): x, y, width and height, each absolute or proportional.
+  if (p.name === 'AbsoluteLayout.LayoutBounds') return 'bounds';
   // Opacity, as Visual Studio shows it: a percentage that writes 0 to 1.
   if (type === 'Double' && (p.name === 'Opacity' || p.name.endsWith('.Opacity'))) return 'percent';
   if (type === 'Transform') return 'transform';
@@ -258,6 +262,10 @@ export function createEditor(p: PropertyInfo, id: string, commit: Commit, placeh
       select.id = id;
       return { element: select, focus: select };
     }
+    case 'flags':
+      return flagsEditor(p, value, id, commit);
+    case 'bounds':
+      return boundsEditor(p, value, id, commit);
     case 'number': {
       const integer = !['Double', 'Single', 'Decimal'].includes(p.type.replace(/\?$/, ''));
       const text = textBox(value, commit, placeholder);
@@ -1076,4 +1084,103 @@ function transformEditor(p: PropertyInfo, value: string, id: string, commit: Com
   });
   wrap.append(edit);
   return { element: wrap, focus: text };
+}
+
+/** The flags set in a [Flags] value as written ("XProportional, WidthProportional"), by the names' values. */
+export function flagBits(text: string, names: readonly string[], values: readonly number[]): number {
+  let bits = 0;
+  for (const part of text.split(/[\s,|]+/)) {
+    const i = names.indexOf(part);
+    if (i >= 0) bits |= values[i]!;
+  }
+  return bits;
+}
+
+/** A [Flags] value as XAML writes it: the single flags set, joined, or the zero value's name. */
+export function flagText(bits: number, names: readonly string[], values: readonly number[]): string {
+  const set = names.filter((_, i) => isSingleFlag(values[i]!) && (bits & values[i]!) === values[i]!);
+  return set.length > 0 ? set.join(', ') : names[values.indexOf(0)] ?? '0';
+}
+
+function isSingleFlag(v: number): boolean {
+  return v > 0 && (v & (v - 1)) === 0;
+}
+
+// M3: a [Flags] enumeration gets a box for each single flag, so values combine (AbsoluteLayout.LayoutFlags).
+function flagsEditor(p: PropertyInfo, value: string, id: string, commit: Commit): ValueEditor {
+  const names = p.standardValues!;
+  const values = p.flagValues!.map(Number);
+  const wrap = document.createElement('span');
+  wrap.className = 'prop-flags';
+  wrap.id = id;
+  wrap.setAttribute('role', 'group');
+  wrap.setAttribute('aria-label', p.name);
+  let bits = flagBits(value, names, values);
+  const boxes: HTMLInputElement[] = [];
+  names.forEach((name, i) => {
+    const flag = values[i]!;
+    if (!isSingleFlag(flag)) return;
+    const label = document.createElement('label');
+    label.className = 'prop-flag';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.dataset.flag = name;
+    box.checked = (bits & flag) === flag;
+    box.indeterminate = p.displayValue === undefined || p.displayValue === null;
+    box.addEventListener('change', () => {
+      bits = box.checked ? bits | flag : bits & ~flag;
+      commit(flagText(bits, names, values));
+    });
+    boxes.push(box);
+    label.append(box, document.createTextNode(name));
+    wrap.append(label);
+  });
+  return { element: wrap, focus: boxes[0] ?? wrap };
+}
+
+// M3: AbsoluteLayout.LayoutBounds as x, y, width and height. A value from 0 to 1 is a proportion of the layout when
+// the matching LayoutFlags flag is set; AutoSize (or -1) sizes the element to its content.
+function boundsEditor(p: PropertyInfo, value: string, id: string, commit: Commit): ValueEditor {
+  const wrap = document.createElement('span');
+  wrap.className = 'prop-bounds';
+  wrap.id = id;
+  const markup = value.trim().startsWith('{');
+  const parts = markup ? [] : value.split(',').map(x => x.trim());
+  const hints = [
+    'X: device-independent units, or 0 to 1 with XProportional (0 left, 1 right)',
+    'Y: device-independent units, or 0 to 1 with YProportional (0 top, 1 bottom)',
+    'Width: device-independent units, 0 to 1 with WidthProportional, or AutoSize',
+    'Height: device-independent units, 0 to 1 with HeightProportional, or AutoSize',
+  ];
+  const boxes = ['X', 'Y', 'Width', 'Height'].map((axis, i) => {
+    const box = document.createElement('input');
+    box.type = 'text';
+    box.className = 'prop-number prop-bounds-part';
+    box.inputMode = 'decimal';
+    box.value = parts[i] ?? '';
+    box.placeholder = markup ? value : i < 2 ? '0' : 'AutoSize';
+    box.title = hints[i]!;
+    box.setAttribute('aria-label', `${p.name} ${axis}`);
+    return box;
+  });
+  const send = (): void => {
+    const typed = boxes.map((b, i) => b.value.trim() || (i < 2 ? '0' : 'AutoSize'));
+    if (boxes.every(b => b.value.trim() === '')) return;
+    const written = typed.join(',');
+    if (written !== value.replace(/\s+/g, '')) commit(written);
+  };
+  for (const box of boxes) {
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Enter') send();
+      else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && box.value.trim() !== 'AutoSize') {
+        e.preventDefault();
+        const proportional = Number(box.value) >= 0 && Number(box.value) <= 1 && box.value.includes('.');
+        box.value = stepNumber(box.value === '' ? '0' : box.value, (e.key === 'ArrowUp' ? 1 : -1) * (proportional ? 0.05 : 1) * (e.shiftKey ? 10 : 1), false);
+        send();
+      }
+    });
+    box.addEventListener('change', send);
+  }
+  wrap.append(...boxes);
+  return { element: wrap, focus: boxes[0]! };
 }

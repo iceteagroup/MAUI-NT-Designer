@@ -71,6 +71,12 @@ public sealed record PropertyInfo
     /// <summary>Gets the allowed values for enumerations and standard values, if any.</summary>
     public string[]? StandardValues { get; init; }
 
+    /// <summary>
+    /// Gets, for a [Flags] enumeration, the value of each of <see cref="StandardValues"/> in order, so the grid can
+    /// combine them; omitted for any other type.
+    /// </summary>
+    public long[]? FlagValues { get; init; }
+
     /// <summary>Gets a value indicating whether a data binding can be set (a writable dependency property); omitted when not.</summary>
     public bool? IsBindable { get; init; }
 

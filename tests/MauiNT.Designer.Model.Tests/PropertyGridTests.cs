@@ -58,6 +58,37 @@ public sealed class PropertyGridTests
         return true;
     });
 
+    // M2: a FlexLayout's children list its attached properties; M3: AbsoluteLayout.LayoutFlags is a [Flags] enumeration
+    // whose values the grid can combine.
+    [Fact]
+    public Task FlexAndAbsoluteChildrenListTheirLayoutsAttachedProperties() => LiveDocument.RunAsync("""
+        <VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+            <FlexLayout><Label x:Name="flexed" Text="A" FlexLayout.Grow="1"/></FlexLayout>
+            <AbsoluteLayout><Label x:Name="placed" Text="B" AbsoluteLayout.LayoutBounds="0,0,1,40" AbsoluteLayout.LayoutFlags="XProportional,WidthProportional"/></AbsoluteLayout>
+            <Label x:Name="stacked" Text="C"/>
+        </VerticalStackLayout>
+        """, doc =>
+    {
+        (PropertyRow[] flexed, _) = PropertyGrid.List([doc.Model.ItemAt(doc.IndexOf("flexed"))], doc.Features, withEvents: false);
+        Assert.Equal(("Layout", "1", "local"), (Row(flexed, "FlexLayout.Grow").Category, Row(flexed, "FlexLayout.Grow").DisplayValue, Row(flexed, "FlexLayout.Grow").ValueSource));
+        foreach (string name in new[] { "FlexLayout.Order", "FlexLayout.Shrink", "FlexLayout.AlignSelf", "FlexLayout.Basis" })
+        {
+            Assert.Equal("Layout", Row(flexed, name).Category);
+        }
+
+        Assert.Contains("Center", Row(flexed, "FlexLayout.AlignSelf").StandardValues!);
+        (PropertyRow[] stacked, _) = PropertyGrid.List([doc.Model.ItemAt(doc.IndexOf("stacked"))], doc.Features, withEvents: false);
+        Assert.DoesNotContain(stacked, r => r.Name.StartsWith("FlexLayout.", StringComparison.Ordinal));
+
+        (PropertyRow[] placed, _) = PropertyGrid.List([doc.Model.ItemAt(doc.IndexOf("placed"))], doc.Features, withEvents: false);
+        PropertyRow flags = Row(placed, "AbsoluteLayout.LayoutFlags");
+        Assert.NotNull(flags.FlagValues);
+        Assert.Equal(flags.StandardValues!.Length, flags.FlagValues!.Length);
+        Assert.Equal(1L, flags.FlagValues[Array.IndexOf(flags.StandardValues, "XProportional")]);
+        Assert.Null(Row(placed, "HorizontalOptions").FlagValues);
+        return true;
+    });
+
     [Fact]
     public Task AStyledLabelShowsTheStylesValueAndItsBinding() => LiveDocument.RunAsync(Form, doc =>
     {

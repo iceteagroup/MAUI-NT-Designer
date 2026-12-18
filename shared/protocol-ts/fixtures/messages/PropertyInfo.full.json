@@ -17,13 +17,16 @@
   "standardValues": [
     "standardValues-10"
   ],
+  "flagValues": [
+    1012
+  ],
   "isBindable": true,
-  "markup": "markup-12",
-  "objectId": "objectId-13",
-  "objectType": "objectType-14",
+  "markup": "markup-14",
+  "objectId": "objectId-15",
+  "objectType": "objectType-16",
   "canCreate": true,
   "isSet": false,
-  "designTimeValue": "designTimeValue-17",
+  "designTimeValue": "designTimeValue-19",
   "extendedEditor": false,
-  "categoryEditor": "categoryEditor-19"
+  "categoryEditor": "categoryEditor-21"
 }

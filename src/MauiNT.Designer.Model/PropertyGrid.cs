@@ -23,6 +23,7 @@ namespace MauiNT.Designer.Model;
 /// <param name="ValueSource">default, local, style or expression.</param>
 /// <param name="HasEditor">Whether a property value editor is registered.</param>
 /// <param name="StandardValues">Allowed values (enumerations, booleans, layout options), or null.</param>
+/// <param name="FlagValues">For a [Flags] enumeration, the value of each of <paramref name="StandardValues"/>, in order (M3); else null.</param>
 /// <param name="IsBindable">Whether a data binding can be set (a writable bindable property).</param>
 /// <param name="Markup">The object markup when the value is written as a property element (a gradient brush), else null.</param>
 /// <param name="ObjectIndex">The element index of the object the value is written as (a property element's one object element), or -1.</param>
@@ -30,7 +31,7 @@ namespace MauiNT.Designer.Model;
 /// <param name="CanCreate">Whether "New" can create an object for the value.</param>
 /// <param name="IsSet">Whether the source sets the property (on at least one element of a multi-selection).</param>
 /// <param name="ExtendedEditor">Whether the registered editor is an extended editor.</param>
-public sealed record PropertyRow(string Name, string Category, string Type, string? DisplayValue, bool IsReadOnly, string ValueSource, bool HasEditor, string[]? StandardValues, bool IsBindable = false, string? Markup = null, int ObjectIndex = -1, string? ObjectType = null, bool CanCreate = false, bool IsSet = false, bool ExtendedEditor = false);
+public sealed record PropertyRow(string Name, string Category, string Type, string? DisplayValue, bool IsReadOnly, string ValueSource, bool HasEditor, string[]? StandardValues, bool IsBindable = false, string? Markup = null, int ObjectIndex = -1, string? ObjectType = null, bool CanCreate = false, bool IsSet = false, bool ExtendedEditor = false, long[]? FlagValues = null);
 
 /// <summary>An event of the property grid's events tab.</summary>
 /// <param name="Name">The event name.</param>
@@ -393,7 +394,20 @@ public static class PropertyGrid
         return new PropertyRow(name, category, TypeName(type), display, IsReadOnly: false, valueSource, editorType is not null,
             standard, IsBindable: bp is { IsReadOnly: false }, item.PropertyElementMarkup(id), element?.Index ?? -1, element?.LocalName,
             IsSet: source is not null || item.Properties.Find(id).IsSet,
-            ExtendedEditor: typeof(Extensibility.PropertyEditing.ExtendedPropertyValueEditor).IsAssignableFrom(editorType));
+            ExtendedEditor: typeof(Extensibility.PropertyEditing.ExtendedPropertyValueEditor).IsAssignableFrom(editorType),
+            FlagValues: FlagValues(type));
+    }
+
+    /// <summary>For a [Flags] enumeration, the value of each name <see cref="StandardValues"/> lists, in its order; else null.</summary>
+    /// <param name="type">The property's type.</param>
+    /// <returns>The values, or null.</returns>
+    public static long[]? FlagValues(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        Type t = Nullable.GetUnderlyingType(type) ?? type;
+        return t.IsEnum && t.IsDefined(typeof(FlagsAttribute), inherit: false)
+            ? [.. Enum.GetNames(t).Select(n => Convert.ToInt64(Enum.Parse(t, n), System.Globalization.CultureInfo.InvariantCulture))]
+            : null;
     }
 
     /// <summary>Whether a property's type is a collection of items (not text, not a template).</summary>

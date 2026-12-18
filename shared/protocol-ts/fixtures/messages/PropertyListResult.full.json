@@ -19,36 +19,39 @@
       "standardValues": [
         "standardValues-12"
       ],
+      "flagValues": [
+        1014
+      ],
       "isBindable": true,
-      "markup": "markup-14",
-      "objectId": "objectId-15",
-      "objectType": "objectType-16",
+      "markup": "markup-16",
+      "objectId": "objectId-17",
+      "objectType": "objectType-18",
       "canCreate": true,
       "isSet": false,
-      "designTimeValue": "designTimeValue-19",
+      "designTimeValue": "designTimeValue-21",
       "extendedEditor": false,
-      "categoryEditor": "categoryEditor-21"
+      "categoryEditor": "categoryEditor-23"
     }
   ],
   "events": [
     {
-      "name": "name-24",
-      "category": "category-25",
-      "handler": "handler-26"
+      "name": "name-26",
+      "category": "category-27",
+      "handler": "handler-28"
     }
   ],
-  "title": "title-27",
-  "typeName": "typeName-28",
-  "componentName": "componentName-29",
+  "title": "title-29",
+  "typeName": "typeName-30",
+  "componentName": "componentName-31",
   "categories": [
     {
-      "name": "name-32",
+      "name": "name-34",
       "editor": {
-        "id": "id-34",
-        "title": "title-35"
+        "id": "id-36",
+        "title": "title-37"
       }
     }
   ],
-  "mauiPrefix": "mauiPrefix-36",
-  "xamlPrefix": "xamlPrefix-37"
+  "mauiPrefix": "mauiPrefix-38",
+  "xamlPrefix": "xamlPrefix-39"
 }

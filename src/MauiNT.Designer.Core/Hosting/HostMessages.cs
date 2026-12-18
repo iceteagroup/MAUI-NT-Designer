@@ -589,8 +589,11 @@ public sealed record HostTrack(bool Rows, string Action, double Position, int In
 /// <param name="Text">The value, or null to reset.</param>
 public sealed record HostPropertyValue(string Name, string? Text);
 
-/// <summary>A property grid row; ExtendedEditor and CategoryEditor (the id of the category editor that takes it over) are Phase 16d's.</summary>
-public sealed record HostProperty(string Name, string Category, string Type, string? DisplayValue, bool IsReadOnly, string ValueSource, bool HasEditor, string[]? StandardValues, bool IsBindable = false, string? Markup = null, int ObjectIndex = -1, string? ObjectType = null, bool CanCreate = false, bool IsSet = false, bool ExtendedEditor = false, string? CategoryEditor = null);
+/// <summary>
+/// A property grid row; ExtendedEditor and CategoryEditor (the id of the category editor that takes it over) are Phase
+/// 16d's; FlagValues, the values of a [Flags] enumeration's StandardValues, M3's.
+/// </summary>
+public sealed record HostProperty(string Name, string Category, string Type, string? DisplayValue, bool IsReadOnly, string ValueSource, bool HasEditor, string[]? StandardValues, bool IsBindable = false, string? Markup = null, int ObjectIndex = -1, string? ObjectType = null, bool CanCreate = false, bool IsSet = false, bool ExtendedEditor = false, string? CategoryEditor = null, long[]? FlagValues = null);
 
 /// <summary>A category editor of a component (Phase 16d).</summary>
 /// <param name="Id">The editor's id.</param>

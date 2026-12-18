@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { PropertyInfo } from '../../protocol-ts/src/protocol';
-import { cssColor, editorKind, fourParts, hexColor, joinParts, stepNumber } from '../src/editors';
+import { cssColor, editorKind, flagBits, flagText, fourParts, hexColor, joinParts, stepNumber } from '../src/editors';
 
 function prop(type: string, standardValues?: string[]): PropertyInfo {
   return { name: 'P', category: 'C', type, isReadOnly: false, valueSource: 'default', hasEditor: false, ...(standardValues ? { standardValues } : {}) };
@@ -85,5 +85,25 @@ describe('reversed gradients (W6)', () => {
     const spec = { kind: 'linear' as const, angle: 90, stops: [{ color: '#FFFF0000', offset: 0 }, { color: '#FF00FF00', offset: 0.25 }, { color: '#FF0000FF', offset: 1 }] };
     reverseGradient(spec);
     expect(spec.stops).toEqual([{ color: '#FF0000FF', offset: 0 }, { color: '#FF00FF00', offset: 0.75 }, { color: '#FFFF0000', offset: 1 }]);
+  });
+});
+
+describe('flags and layout bounds (M3)', () => {
+  const names = ['None', 'XProportional', 'YProportional', 'WidthProportional', 'HeightProportional', 'PositionProportional', 'SizeProportional', 'All'];
+  const values = [0, 1, 2, 4, 8, 3, 12, 15];
+  const row = (extra: Partial<PropertyInfo>): PropertyInfo => ({ name: 'X', category: 'Layout', type: 'AbsoluteLayoutFlags', isReadOnly: false, valueSource: 'local', hasEditor: false, ...extra }) as PropertyInfo;
+
+  it('gives a [Flags] enumeration the flags editor and LayoutBounds its four parts', () => {
+    expect(editorKind(row({ standardValues: names, flagValues: values }))).toBe('flags');
+    expect(editorKind(row({ standardValues: names }))).toBe('select');
+    expect(editorKind(row({ name: 'AbsoluteLayout.LayoutBounds', type: 'Rect' }))).toBe('bounds');
+  });
+
+  it('reads composite names and writes the single flags set', () => {
+    expect(flagBits('PositionProportional', names, values)).toBe(3);
+    expect(flagBits('XProportional, WidthProportional', names, values)).toBe(5);
+    expect(flagText(5, names, values)).toBe('XProportional, WidthProportional');
+    expect(flagText(15, names, values)).toBe('XProportional, YProportional, WidthProportional, HeightProportional');
+    expect(flagText(0, names, values)).toBe('None');
   });
 });

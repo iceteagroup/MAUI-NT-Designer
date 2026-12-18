@@ -774,6 +774,7 @@ export interface PropertyInfo {
   valueSource: PropertyValueSource;
   hasEditor: boolean;
   standardValues?: string[];
+  flagValues?: number[];
   isBindable?: boolean;
   markup?: string;
   objectId?: string;
@@ -2016,6 +2017,7 @@ export const schema: Readonly<Record<string, Readonly<Record<string, FieldSchema
     valueSource: { kind: 'enum', values: PropertyValueSourceValues },
     hasEditor: { kind: 'boolean' },
     standardValues: { kind: 'array', items: { kind: 'string' }, optional: true },
+    flagValues: { kind: 'array', items: { kind: 'integer' }, optional: true },
     isBindable: { kind: 'boolean', optional: true },
     markup: { kind: 'string', optional: true },
     objectId: { kind: 'string', optional: true },

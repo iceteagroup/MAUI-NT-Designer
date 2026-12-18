@@ -131,6 +131,28 @@ test('check boxes, numbers, four-side boxes, text boxes and the colour pickers w
   expect(text).toContain('TextColor="#80FF0000"');
 });
 
+test('LayoutFlags combines its flags and LayoutBounds edits its four parts (M3)', async ({ page }) => {
+  await page.click('#prop-show-all');
+  const flags = row(page, 'AbsoluteLayout.LayoutFlags');
+  await expect(flags).toHaveAttribute('data-editor', 'flags');
+  await flags.locator('input[data-flag="XProportional"]').check();
+  await expect(row(page, 'AbsoluteLayout.LayoutFlags').locator('input[data-flag="XProportional"]')).toBeChecked();
+  await row(page, 'AbsoluteLayout.LayoutFlags').locator('input[data-flag="WidthProportional"]').check();
+  await expect(row(page, 'AbsoluteLayout.LayoutFlags').locator('input[data-flag="WidthProportional"]')).toBeChecked();
+  await expect(row(page, 'AbsoluteLayout.LayoutFlags').locator('input[data-flag="XProportional"]')).toBeChecked();
+
+  const bounds = row(page, 'AbsoluteLayout.LayoutBounds');
+  await expect(bounds).toHaveAttribute('data-editor', 'bounds');
+  await expect(bounds.locator('.prop-bounds-part')).toHaveCount(4);
+  await bounds.locator('.prop-bounds-part').nth(0).fill('0.5');
+  await bounds.locator('.prop-bounds-part').nth(2).fill('0.25');
+  await bounds.locator('.prop-bounds-part').nth(2).press('Enter');
+
+  const text = await saved(page);
+  expect(text).toContain('AbsoluteLayout.LayoutFlags="XProportional, WidthProportional"');
+  expect(text).toContain('AbsoluteLayout.LayoutBounds="0.5,20,0.25,AutoSize"');
+});
+
 test('the brush picker writes linear and radial gradients as property elements and edits them again', async ({ page }) => {
   const swatch = row(page, 'Background').locator('.prop-swatch');
   await swatch.click();
@@ -427,7 +449,9 @@ test('the Text category block edits FontSize and FontAttributes', async ({ page 
   // The block survives the grid's redraw (the same surface) and its editor was rebuilt: Bold writes FontAttributes.
   await page.mouse.click(box.x + 24 * box.s, box.y + 52 * box.s);
   await page.click('#prop-show-all');
-  await expect(row(page, 'FontAttributes').locator('input, select').first()).toHaveValue('Bold');
+  // FontAttributes is a [Flags] enumeration: a box for each flag (M3).
+  await expect(row(page, 'FontAttributes').locator('input[data-flag="Bold"]')).toBeChecked();
+  await expect(row(page, 'FontAttributes').locator('input[data-flag="Italic"]')).not.toBeChecked();
   await expect(row(page, 'FontSize').locator('input').first()).toHaveValue('20');
   await page.click('#prop-target');
   const text = await saved(page);

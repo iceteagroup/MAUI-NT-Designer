@@ -422,8 +422,23 @@ public sealed class ContentPlacementAdapter : GridPlacementAdapter
 /// </summary>
 public sealed class FlowPlacementAdapter : PlacementAdapter
 {
+    // A FlexLayout's children (M2): their order, how they grow and shrink, their own alignment and their basis.
+    private static readonly PropertyIdentifier[] FlexAttached =
+    [
+        PropertyIdentifier.Attached(typeof(FlexLayout), "Order"), PropertyIdentifier.Attached(typeof(FlexLayout), "Grow"),
+        PropertyIdentifier.Attached(typeof(FlexLayout), "Shrink"), PropertyIdentifier.Attached(typeof(FlexLayout), "AlignSelf"),
+        PropertyIdentifier.Attached(typeof(FlexLayout), "Basis"),
+    ];
+
     /// <inheritdoc/>
     public override bool IsFreeForm => false;
+
+    /// <inheritdoc/>
+    public override IEnumerable<PropertyIdentifier> GetAttachedProperties(ModelItem panel)
+    {
+        ArgumentNullException.ThrowIfNull(panel);
+        return panel.ItemType.IsAssignableTo(typeof(FlexLayout)) ? FlexAttached : [];
+    }
 
     /// <inheritdoc/>
     public override void SetPosition(ModelItem panel, PlacementRequest request)

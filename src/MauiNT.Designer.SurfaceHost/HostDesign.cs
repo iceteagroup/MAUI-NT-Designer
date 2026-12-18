@@ -81,7 +81,7 @@ internal sealed partial class HostDesign
             Id = id,
             Ok = true,
             Properties = [.. rows.Select(r => new HostProperty(r.Name, r.Category, r.Type, r.DisplayValue, r.IsReadOnly, r.ValueSource, r.HasEditor, r.StandardValues, r.IsBindable, r.Markup,
-                r.ObjectIndex, r.ObjectType, r.CanCreate, r.IsSet, r.ExtendedEditor, editors.FirstOrDefault(e => e.Category == r.Category && e.Properties.Contains(r.Name))?.Id))],
+                r.ObjectIndex, r.ObjectType, r.CanCreate, r.IsSet, r.ExtendedEditor, editors.FirstOrDefault(e => e.Category == r.Category && e.Properties.Contains(r.Name))?.Id, r.FlagValues))],
             Events = [.. events.Select(e => new HostEvent(e.Name, e.Category, e.Handler))],
             CategoryEditors = editors.Length == 0 ? null : [.. editors.Select(e => new HostCategoryEditor(e.Id, e.Category, e.Title))],
         };
