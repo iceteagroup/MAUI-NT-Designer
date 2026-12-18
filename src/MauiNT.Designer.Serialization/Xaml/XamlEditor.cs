@@ -242,12 +242,21 @@ public static partial class XamlEditor
         return edits;
     }
 
-    /// <summary>Removes an element; when it is alone on its lines, the lines go too.</summary>
+    /// <summary>
+    /// Removes an element; when it is alone on its lines, the lines go too. The last element of a property element
+    /// (&lt;ContentPage.ToolbarItems&gt;) takes the property element with it, as it would be left empty (M7).
+    /// </summary>
     public static IReadOnlyList<SourceEdit> RemoveElement(XamlDocument document, XamlElement element)
     {
         if (element.Parent is null)
         {
             throw new InvalidOperationException("The root element cannot be removed.");
+        }
+
+        if (element.Parent is { IsPropertyElement: true, Parent: not null, Attributes.Count: 0 } property
+            && property.Children.All(c => c == element || c is XamlText { IsWhitespace: true }))
+        {
+            element = property;
         }
 
         TextSpan span = WholeLines(document, element.Span);
