@@ -279,6 +279,7 @@
         "label": "MAUI NT",
         "languages": [
           "csharp",
+          "vb",
           "xaml"
         ],
         "configurationAttributes": {
