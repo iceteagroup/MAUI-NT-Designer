@@ -94,6 +94,24 @@ public sealed class McpBulkTests : IAsyncLifetime
         Assert.Contains(unparsed.GetProperty("problems").EnumerateArray(), p => p.GetProperty("code").GetString() == "xaml-syntax" && p.GetProperty("severity").GetString() == "error");
     }
 
+
+    [Fact]
+    public async Task AWriteThatLeavesXamlThatDoesNotParseIsUndoneAndRedone()
+    {
+        // WPF-2 (MAUI too): undo after a write of XAML that does not parse brings the text back, and redo the broken text.
+        string before = await mcp.Source();
+        await mcp.Call("maui_write_source", new { edits = new[] { new { oldText = "<Button x:Name=\"ok\"", newText = "<Button x:Name=\"ok\" <" } } });
+        string broken = await mcp.Source();
+        Assert.NotEqual(before, broken);
+
+        await mcp.Call("maui_invoke_command", new { command = "undo" });
+        Assert.Equal(before, await mcp.Source());
+        await mcp.Call("maui_invoke_command", new { command = "redo" });
+        Assert.Equal(broken, await mcp.Source());
+        await mcp.Call("maui_invoke_command", new { command = "undo" });
+        Assert.Equal(before, await mcp.Source());
+    }
+
     [Fact]
     public async Task CheckFindsOverlapsAndElementsOutsideTheirParent()
     {
