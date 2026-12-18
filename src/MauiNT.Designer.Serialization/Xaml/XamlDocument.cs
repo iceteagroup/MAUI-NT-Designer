@@ -14,12 +14,22 @@ public sealed class XamlDocument
 {
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    private XamlDocument(string text, Encoding encoding, bool byteOrderMark)
+    private XamlDocument(string text, Encoding encoding, bool byteOrderMark, string? inheritedIndent = null)
     {
         Text = text;
+        InheritedIndent = inheritedIndent;
         Encoding = encoding;
         HasByteOrderMark = byteOrderMark;
         (Nodes, Root, Elements) = XamlParser.Parse(text);
+    }
+
+    private XamlDocument(XamlDocument document, string inheritedIndent)
+    {
+        Text = document.Text;
+        Encoding = document.Encoding;
+        HasByteOrderMark = document.HasByteOrderMark;
+        InheritedIndent = inheritedIndent;
+        (Nodes, Root, Elements) = (document.Nodes, document.Root, document.Elements);
     }
 
     /// <summary>Gets the document text (without the byte order mark).</summary>
@@ -39,6 +49,12 @@ public sealed class XamlDocument
 
     /// <summary>Gets every element in document order (<see cref="XamlElement.Index"/>).</summary>
     public IReadOnlyList<XamlElement> Elements { get; }
+
+    /// <summary>
+    /// Gets the indentation unit an earlier version of this document showed (<see cref="Apply"/>), for when this one has
+    /// no nested elements left to show it (MAUI-5: a tab-indented root whose only child was deleted).
+    /// </summary>
+    internal string? InheritedIndent { get; }
 
     /// <summary>Gets the line ending the document uses most (for inserted text).</summary>
     public string LineEnding => Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
@@ -80,6 +96,14 @@ public sealed class XamlDocument
         return [.. preamble, .. body];
     }
 
+    /// <summary>
+    /// Returns this document remembering the indentation unit an earlier version of it used, for
+    /// <see cref="XamlEditor.IndentUnit"/> when the text has no nested elements left to show it.
+    /// </summary>
+    /// <param name="unit">The unit (a tab, spaces), or null to keep this document.</param>
+    public XamlDocument WithIndentUnit(string? unit) =>
+        string.IsNullOrEmpty(unit) || !string.IsNullOrWhiteSpace(unit) || unit == InheritedIndent ? this : new XamlDocument(this, unit);
+
     /// <summary>Returns a new document with <paramref name="edits"/> applied, keeping the encoding.</summary>
     /// <param name="edits">Non-overlapping edits against this document's text, in any order.</param>
     public XamlDocument Apply(IReadOnlyList<SourceEdit> edits)
@@ -98,7 +122,7 @@ public sealed class XamlDocument
         }
 
         builder.Append(Text, position, Text.Length - position);
-        return new XamlDocument(builder.ToString(), Encoding, HasByteOrderMark);
+        return new XamlDocument(builder.ToString(), Encoding, HasByteOrderMark, XamlEditor.MeasuredIndentUnit(this) ?? InheritedIndent);
     }
 
     /// <summary>Gets the 1-based line and column of an offset.</summary>

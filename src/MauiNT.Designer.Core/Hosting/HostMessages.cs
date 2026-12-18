@@ -690,6 +690,12 @@ public sealed record HostEdit
 
     /// <summary>Gets the resource to create (<see cref="HostEditKind.Resource"/>; Phase 15b).</summary>
     public HostResourceEdit? Resource { get; init; }
+
+    /// <summary>
+    /// Gets the indentation unit of the designer's document, for when the text alone no longer shows it (MAUI-5: a
+    /// tab-indented root whose only child was deleted); null when unknown.
+    /// </summary>
+    public string? IndentUnit { get; init; }
 }
 
 /// <summary>

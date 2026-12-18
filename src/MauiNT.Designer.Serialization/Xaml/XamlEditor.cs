@@ -416,7 +416,10 @@ public static partial class XamlEditor
     }
 
     /// <summary>Gets the indentation unit the document uses (the smallest step between nested elements).</summary>
-    public static string IndentUnit(XamlDocument document)
+    public static string IndentUnit(XamlDocument document) => MeasuredIndentUnit(document) ?? document.InheritedIndent ?? "    ";
+
+    /// <summary>Gets the smallest step between nested elements on their own lines, or null when there are none.</summary>
+    internal static string? MeasuredIndentUnit(XamlDocument document)
     {
         string? best = null;
         foreach (XamlElement element in document.Elements)
@@ -438,7 +441,7 @@ public static partial class XamlEditor
             }
         }
 
-        return best ?? "    ";
+        return best;
     }
 
     private static string Reindent(string markup, string oldIndent, string newIndent, string lineEnding)

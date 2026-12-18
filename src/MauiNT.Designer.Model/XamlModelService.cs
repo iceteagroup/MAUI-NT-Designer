@@ -80,6 +80,13 @@ public sealed class XamlModelService : ModelService
     /// <summary>Gets the current document.</summary>
     public XamlDocument Document { get; private set; }
 
+    /// <summary>
+    /// Remembers the indentation unit the designer's document uses (<see cref="XamlDocument.WithIndentUnit"/>), for
+    /// elements inserted when the text no longer shows it.
+    /// </summary>
+    /// <param name="unit">The unit, or null for none.</param>
+    public void RememberIndentUnit(string? unit) => Document = Document.WithIndentUnit(unit);
+
     /// <summary>Gets the editing context.</summary>
     public EditingContext Context { get; }
 

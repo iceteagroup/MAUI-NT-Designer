@@ -127,6 +127,7 @@ internal sealed partial class HostDesign
     public HostResponse Run(long id, HostEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
+        Model.RememberIndentUnit(edit.IndentUnit);
         var failures = new List<FeatureFailure>();
         Features.Failed += failures.Add;
         try

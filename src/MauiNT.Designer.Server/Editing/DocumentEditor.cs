@@ -1109,7 +1109,7 @@ internal sealed class DocumentEditor
 
     private async Task<EditResult?> RunAsync(HostEdit edit)
     {
-        HostResponse response = await (Host ?? throw new InvalidOperationException("The document has no surface host.")).Invoke(edit);
+        HostResponse response = await (Host ?? throw new InvalidOperationException("The document has no surface host.")).Invoke(edit with { IndentUnit = XamlEditor.IndentUnit(Model) });
         LastFailures = response.Failures ?? [];
         LastViewChanged = response.ViewChanged;
         LastResourceKey = response.ResourceKey;
