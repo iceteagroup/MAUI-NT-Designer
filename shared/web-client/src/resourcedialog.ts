@@ -38,7 +38,9 @@ export function askResource(options: { title: string; key: string; canApplyToAll
     keyRadio.type = 'radio';
     keyRadio.name = 'resource-name';
     keyRadio.checked = true;
-    keyRadio.hidden = !options.canApplyToAll;
+    // Without "Apply to all" the radio keeps its column, invisible: hidden, it would leave the label in the radio's
+    // narrow column, clipped (B19).
+    if (!options.canApplyToAll) keyRadio.style.visibility = 'hidden';
     const nameLabel = document.createElement('span');
     nameLabel.textContent = 'Name (Key)';
     const key = document.createElement('input');

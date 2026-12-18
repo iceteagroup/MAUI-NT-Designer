@@ -86,6 +86,9 @@ test.describe('Edit Style, Edit Template and the property marker (Phase 15b)', (
     await expect(page.locator('.context-menu-item[data-command="reset"]')).not.toHaveAttribute('aria-disabled', 'true');
     await page.locator('.context-menu-item[data-command="convert"]').click();
     await expect(page.locator('.resource-dialog h2')).toHaveText('Create Resource');
+    // B19: the "Name (Key)" label is shown whole.
+    const label = page.locator('.resource-row span', { hasText: 'Name (Key)' });
+    expect(await label.evaluate(e => e.scrollWidth <= e.clientWidth && e.clientWidth > 30)).toBe(true);
     await page.fill('#resource-key', 'FrameThickness');
     await page.click('#resource-ok');
     await expect(page.locator('.prop-row[data-name="StrokeThickness"] input')).toHaveValue('{StaticResource FrameThickness}');
