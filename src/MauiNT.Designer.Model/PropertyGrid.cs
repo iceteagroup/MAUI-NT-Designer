@@ -415,7 +415,9 @@ public static class PropertyGrid
         Type? editorType = EditorType(item, features, attached ? name : id.Name, type);
         XamlElement? element = item.PropertyElementObject(id);
         string? display = source ?? (valueSource == "default" && IsUnsetSentinel(id.Name, value) ? null : Display(value, type));
-        string[]? standard = StandardValues(type);
+        // FontFamily is a string in MAUI: the families installed on this machine are offered (the font editor lists
+        // them), and any other name (an app font's alias) is still taken.
+        string[]? standard = StandardValues(type) ?? (!attached && id.Name == "FontFamily" && type == typeof(string) ? SystemFonts.Families : null);
         if (standard is not null && display is not null && display.EndsWith("AndExpand", StringComparison.Ordinal) && !standard.Contains(display, StringComparer.Ordinal))
         {
             standard = [.. standard, display];

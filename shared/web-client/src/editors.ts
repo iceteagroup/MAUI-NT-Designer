@@ -3,6 +3,7 @@
 
 import type { PropertyInfo, ProjectImagesResult, ResourceInfo } from '../../protocol-ts/src/protocol';
 import { argbHex, createColorPicker, type ListedColor, type NamedColor } from './colorpicker';
+import { cssFontFamily } from './fonteditor';
 import { cssGradient, formatGradient, parseGradient, stopHex, type GradientSpec } from './gradient';
 import { DEFAULT_PREFIXES, qualify, type XamlPrefixes } from './prefixes';
 
@@ -36,6 +37,8 @@ export interface EditorServices {
   setOther?: (name: string, text: string | undefined) => void;
   /** The element's RenderTransformOrigin as shown, for the Transform editor's centre point. */
   transformOrigin?: string;
+  /** Opens the font editor (fonteditor.ts) in the row's editor, under its button, for the FontFamily row. */
+  openFont?: (host: HTMLElement, anchor: HTMLElement) => void;
   /** The document's prefixes, for the markup the editors write ({x:Null}, {StaticResource …}). */
   prefixes?: XamlPrefixes;
 }
@@ -151,8 +154,11 @@ export function percentValue(text: string): string {
 }
 
 /** Which editor a property gets, from its type name and standard values. */
-export function editorKind(p: PropertyInfo): 'boolean' | 'brush' | 'color' | 'thickness' | 'corner' | 'combo' | 'select' | 'flags' | 'bounds' | 'number' | 'percent' | 'image' | 'transform' | 'object' | 'text' {
+export function editorKind(p: PropertyInfo): 'boolean' | 'brush' | 'color' | 'thickness' | 'corner' | 'font' | 'combo' | 'select' | 'flags' | 'bounds' | 'number' | 'percent' | 'image' | 'transform' | 'object' | 'text' {
   const type = p.type.replace(/\?$/, '');
+  // A font family (a string in MAUI): any family's name, and the font editor (family, size, attributes and decorations
+  // together).
+  if (p.name === 'FontFamily' && type === 'String') return 'font';
   // A [Flags] enumeration (AbsoluteLayout.LayoutFlags; M3): its values combine, one box each.
   if (p.flagValues && p.standardValues) return 'flags';
   // AbsoluteLayout.LayoutBounds (M3): x, y, width and height, each absolute or proportional.
@@ -168,7 +174,8 @@ export function editorKind(p: PropertyInfo): 'boolean' | 'brush' | 'color' | 'th
   if (type === 'Thickness') return 'thickness';
   if (type === 'CornerRadius') return 'corner';
   if (type === 'ImageSource' || type === 'BitmapSource' || type === 'BitmapImage') return 'image';
-  if (p.standardValues && (type === 'FontFamily' || type === 'Cursor')) return 'combo';
+  // A list that also takes other text: a cursor file.
+  if (p.standardValues && type === 'Cursor') return 'combo';
   if (p.standardValues) return 'select';
   if (['Double', 'Single', 'Int32', 'Int64', 'Int16', 'Byte', 'Decimal'].includes(type)) return 'number';
   return 'text';
@@ -244,6 +251,8 @@ export function createEditor(p: PropertyInfo, id: string, commit: Commit, placeh
       return fourSideEditor(p.name, value, id, commit, ['Left', 'Top', 'Right', 'Bottom'], placeholder, state);
     case 'corner':
       return fourSideEditor(p.name, value, id, commit, ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'], placeholder, state);
+    case 'font':
+      return fontFamilyEditor(p, value, id, commit, placeholder, services.openFont);
     case 'combo': {
       const text = textBox(value, commit, placeholder);
       const list = document.createElement('datalist');
@@ -313,6 +322,34 @@ export function createEditor(p: PropertyInfo, id: string, commit: Commit, placeh
       return { element: text, focus: text };
     }
   }
+}
+
+// The FontFamily row: the family's name (typed, or picked from the machine's fonts), and "Aa", which opens the font
+// editor with the element's whole font.
+function fontFamilyEditor(p: PropertyInfo, value: string, id: string, commit: Commit, placeholder: string, openFont?: (host: HTMLElement, anchor: HTMLElement) => void): ValueEditor {
+  const wrap = document.createElement('span');
+  wrap.className = 'prop-combo prop-font';
+  const text = textBox(value, commit, placeholder);
+  text.id = id;
+  const list = document.createElement('datalist');
+  list.id = `${id}-values`;
+  for (const v of p.standardValues ?? []) list.append(new Option(v, v));
+  text.setAttribute('list', list.id);
+  if (openFont) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'prop-font-button';
+    button.textContent = 'Aa';
+    button.title = 'Edit the font';
+    button.setAttribute('aria-label', 'Edit the font');
+    button.setAttribute('aria-haspopup', 'dialog');
+    if (value) button.style.fontFamily = cssFontFamily(value);
+    button.addEventListener('click', () => openFont(wrap, button));
+    wrap.append(button);
+  }
+
+  wrap.append(text, list);
+  return { element: wrap, focus: text };
 }
 
 // A swatch that opens a picker (named colours, a colour well, hex and alpha) beside a text box for any brush text.

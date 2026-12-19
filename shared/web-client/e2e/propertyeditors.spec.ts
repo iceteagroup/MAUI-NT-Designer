@@ -105,8 +105,10 @@ test('check boxes, numbers, four-side boxes, text boxes and the colour pickers w
   await row(page, 'Margin').locator('.prop-part[data-side="Left"]').press('Enter');
   await expect(page.locator('#prop-Margin')).toHaveValue('10,0,0,0');
 
-  // FontFamily: in MAUI a string (a font's alias), so a text box taking any name.
-  await expect(row(page, 'FontFamily')).toHaveAttribute('data-editor', 'text');
+  // FontFamily: in MAUI a string (a font's alias), so a box taking any name, offering the machine's fonts, and the font
+  // editor's "Aa".
+  await expect(row(page, 'FontFamily')).toHaveAttribute('data-editor', 'font');
+  await expect(row(page, 'FontFamily').locator('.prop-font-button')).toHaveText('Aa');
   await page.locator('#prop-FontFamily').fill('Consolas');
   await page.locator('#prop-FontFamily').press('Enter');
 
@@ -156,6 +158,52 @@ test('LayoutFlags combines its flags and LayoutBounds edits its four parts (M3)'
   const text = await saved(page);
   expect(text).toContain('AbsoluteLayout.LayoutFlags="XProportional, WidthProportional"');
   expect(text).toContain('AbsoluteLayout.LayoutBounds="0.5,20,0.25,AutoSize"');
+});
+
+test('the font editor writes the family, size, attributes and decorations in one step each', async ({ page }) => {
+  // The Font row under the Text block shows the whole font and opens the editor.
+  const fontRow = page.locator('.prop-category-editor[data-category="Text"] + .prop-font-row');
+  await expect(fontRow.locator('.prop-font-text')).toContainText('units');
+  await fontRow.locator('.prop-font-summary').click();
+  const editor = page.locator('.font-editor');
+  await expect(editor).toBeVisible();
+  await expect(editor).toHaveAttribute('role', 'dialog');
+  await expect(editor.locator('.font-preview')).toHaveValue('OK');
+  // Bold and Italic are FontAttributes; a Button has no TextDecorations.
+  await expect(editor.locator('.font-toggle-bold')).toHaveCount(1);
+  await expect(editor.locator('.font-toggle-underline')).toHaveCount(0);
+  await expect(editor.locator('select.font-weight')).toHaveCount(0);
+
+  // The machine's fonts are listed; search, then Enter takes the first match.
+  const families = await editor.locator('.font-family').evaluateAll(rows => rows.map(r => (r as HTMLElement).dataset.family!));
+  expect(families.length).toBeGreaterThan(1);
+  const family = families[families.length - 1]!;
+  await editor.locator('.font-search').fill(family);
+  await editor.locator('.font-search').press('Enter');
+  await expect(editor.locator(`.font-family[data-family="${family}"]`).first()).toHaveAttribute('aria-selected', 'true');
+
+  await editor.locator('.font-size-chip', { hasText: /^20$/ }).click();
+  await editor.locator('.font-toggle-bold').click();
+  await editor.locator('.font-toggle-italic').click();
+  await expect(editor.locator('.font-summary')).toContainText(`${family} · 20 units · Bold · Italic`);
+  await fontRow.locator('.prop-font-summary').click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('.prop-font-row .prop-font-text')).toContainText('20 units · Bold · Italic');
+  let text = await saved(page);
+  expect(text).toContain(`FontFamily="${family}"`);
+  expect(text).toContain('FontSize="20"');
+  expect(text).toContain('FontAttributes="Bold, Italic"');
+
+  // Escape puts back the font it opened with: a property that was not set is not set again.
+  await page.locator('.prop-font-row .prop-font-summary').click();
+  await page.locator('.font-editor .font-toggle-bold').click();
+  await page.locator('.font-editor .font-toggle-italic').click();
+  await page.locator('.font-editor .font-size-chip', { hasText: /^32$/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.font-editor')).toHaveCount(0);
+  text = await saved(page).catch(() => readFileSync(file, 'utf8'));
+  expect(text).toContain('FontSize="20"');
+  expect(text).toContain('FontAttributes="Bold, Italic"');
 });
 
 test('the brush picker writes linear and radial gradients as property elements and edits them again', async ({ page }) => {
