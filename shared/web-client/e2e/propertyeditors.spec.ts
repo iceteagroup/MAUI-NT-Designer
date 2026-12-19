@@ -99,11 +99,23 @@ test('check boxes, numbers, four-side boxes, text boxes and the colour pickers w
   await width.press('Shift+ArrowUp');
   await expect(page.locator('#prop-WidthRequest')).toHaveValue('91');
 
-  // Thickness: four side boxes, written in the shortest form.
-  await row(page, 'Margin').locator('.prop-expand').click();
-  await row(page, 'Margin').locator('.prop-part[data-side="Left"]').fill('10');
-  await row(page, 'Margin').locator('.prop-part[data-side="Left"]').press('Enter');
+  // Thickness: the drop-down's side boxes, written at once in the shortest form, as its link moves them: one side, a
+  // pair, then all four from a value. Its link labels stay on one line each.
+  await row(page, 'Margin').locator('.prop-drop').click();
+  const margin = row(page, 'Margin').locator('.thickness-editor');
+  for (const link of await margin.locator('.thickness-link').all()) expect((await link.boundingBox())!.height).toBeLessThan(30);
+  await margin.locator('.thickness-link[data-link="each"]').click();
+  await margin.locator('.thickness-side[data-side="Left"]').fill('10');
+  await margin.locator('.thickness-side[data-side="Left"]').press('Enter');
   await expect(page.locator('#prop-Margin')).toHaveValue('10,0,0,0');
+  await margin.locator('.thickness-link[data-link="pairs"]').click();
+  await margin.locator('.thickness-side[data-side="Top"]').fill('4');
+  await margin.locator('.thickness-side[data-side="Top"]').press('Enter');
+  await expect(page.locator('#prop-Margin')).toHaveValue('10,4,0,4');
+  await margin.locator('.thickness-preset', { hasText: /^8$/ }).click();
+  await expect(page.locator('#prop-Margin')).toHaveValue('8');
+  await margin.press('Escape');
+  await expect(margin).toHaveCount(0);
 
   // FontFamily: in MAUI a string (a font's alias), so a box taking any name, offering the machine's fonts, and the font
   // editor's "Aa".
@@ -132,7 +144,7 @@ test('check boxes, numbers, four-side boxes, text boxes and the colour pickers w
   const text = await saved(page);
   expect(text).toContain('IsEnabled="False"');
   expect(text).toContain('WidthRequest="91"');
-  expect(text).toContain('Margin="10,0,0,0"');
+  expect(text).toContain('Margin="8"');
   expect(text).toContain('FontFamily="Consolas"');
   expect(text).toContain('Background="Crimson"');
   expect(text).toContain('TextColor="#80FF0000"');
@@ -277,9 +289,11 @@ test('the editors work the same in a separate property page', async ({ page }) =
   await row(properties, 'BorderColor').locator('.prop-swatch').click();
   // Padding is the Layout block's (Phase 16d): its row is listed with Show all properties.
   await properties.click('#prop-show-all');
-  await properties.locator('.prop-row[data-name="Padding"] .prop-expand').click();
-  for (const side of ['Left', 'Top', 'Right', 'Bottom']) await row(properties, 'Padding').locator(`.prop-part[data-side="${side}"]`).fill('2');
-  await row(properties, 'Padding').locator('.prop-part[data-side="Bottom"]').press('Enter');
+  await properties.locator('.prop-row[data-name="Padding"] .prop-drop').click();
+  await row(properties, 'Padding').locator('.thickness-link[data-link="all"]').click();
+  await row(properties, 'Padding').locator('.thickness-side[data-side="Left"]').fill('2');
+  await row(properties, 'Padding').locator('.thickness-side[data-side="Left"]').press('Enter');
+  await row(properties, 'Padding').locator('.thickness-editor').press('Escape');
 
   const text = await saved(page);
   expect(text).toContain('BorderColor="SteelBlue"');
