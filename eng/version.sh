@@ -7,11 +7,13 @@
 # same for the .NET projects. Each package gets the form it accepts (docs/CI.md, "Versions"):
 #
 #   eng/version.sh [full]     1.0.0-preview.1   NuGet, .NET (Version, AssemblyInformationalVersion), Rider's plugin.xml
-#   eng/version.sh base       1.0.0             VS Code's package.json (vsce takes no prerelease tag)
+#   eng/version.sh base       1.0.0             VS Code's package.json (vsce takes no prerelease tag); 1.0.<build> in a release
+#                                               build (MAUINT_BUILD_NUMBER, the workflow's run number), like WinForms NT's
 #   eng/version.sh suffix     preview.1         empty for a release
 #   eng/version.sh prerelease true / false
 #   eng/version.sh vsix       1.0.0.1           Visual Studio's VSIX manifest: four numbers; preview.N -> N,
-#                                               rc.N -> 500 + N, a release -> 1000, so later builds have higher versions
+#                                               rc.N -> 500 + N, a release -> 1000, so later builds have higher versions;
+#                                               1.0.<build> in a release build (MAUINT_BUILD_NUMBER)
 #   eng/version.sh --check    fail if package.json or the VSIX manifest disagree with VERSION (CI)
 #   eng/version.sh --stamp    write the version into package.json and the VSIX manifest (a release build)
 #
@@ -40,6 +42,16 @@ case "$label" in
   *) vsix="$base.1000" ;;
 esac
 suffix="${version#"$base"}"
+# A release build gives each IDE package its own version, MAJOR.MINOR.<build>, as WinForms NT's do: VS Code and Visual Studio
+# keep an installed extension of the same version, and show this one.
+if [ -n "${MAUINT_BUILD_NUMBER:-}" ]; then
+  if [[ ! "$MAUINT_BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+    echo "error: MAUINT_BUILD_NUMBER '$MAUINT_BUILD_NUMBER' is not a number." >&2
+    exit 1
+  fi
+  base="${base%.*}.$((10#$MAUINT_BUILD_NUMBER))"
+  vsix="$base"
+fi
 suffix="${suffix#-}"
 
 json_version() { node -p "require(process.argv[1]).version" "$1"; }

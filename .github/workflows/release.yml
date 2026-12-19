@@ -6,9 +6,9 @@
 # https://github.com/<this repository>/releases/latest/download/<name> serves the IDE extensions under fixed names:
 #   mauint-designer-server-<version>-net10.0.zip               the designer server (framework-dependent, every OS)
 #                                                                with its surface host and web client
-#   maui-nt-designer-vscode.vsix                                 VS Code (package.json 0.1.0, --pre-release)
+#   maui-nt-designer-vscode.vsix                                 VS Code (package.json 1.0.<run>, --pre-release)
 #   maui-nt-designer-rider.zip                                   Rider
-#   maui-nt-designer-visualstudio.vsix                           Visual Studio (manifest 0.1.0.N; built on Windows)
+#   maui-nt-designer-visualstudio.vsix                           Visual Studio (manifest 1.0.<run>; built on Windows)
 #   IceTeaGroup.MAUI-NT.Designer.Extensibility.<1.x.y[-suffix]>.nupkg        the extensibility API (its own 1.x version)
 # Runs on demand with the version input, else the VERSION file's, and on a pushed v* tag with that version; it releases
 # only when the release v<version> does not exist yet (the version job checks; otherwise every other job is skipped).
@@ -70,6 +70,7 @@ jobs:
         id: version
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          MAUINT_BUILD_NUMBER: ${{ github.run_number }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="${INPUT_VERSION#v}"; fi
           if [ -n "$v" ]; then export MAUINT_DESIGNER_VERSION="$v"; fi
@@ -155,6 +156,8 @@ jobs:
     timeout-minutes: 20
     env:
       MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+      # The IDE package's own version, 1.0.<run> (eng/version.sh), as WinForms NT's: an IDE keeps an installed extension of the same version.
+      MAUINT_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -234,6 +237,8 @@ jobs:
     timeout-minutes: 30
     env:
       MAUINT_DESIGNER_VERSION: ${{ needs.version.outputs.version }}
+      # The IDE package's own version, 1.0.<run> (eng/version.sh), as WinForms NT's: an IDE keeps an installed extension of the same version.
+      MAUINT_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
         with:

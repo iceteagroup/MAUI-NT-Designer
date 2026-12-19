@@ -89,6 +89,11 @@ optionally `-preview.N` or `-rc.N` (N from 1 to 499).
 them (`eng/version.sh --check`). A release with another version stamps them first (`eng/version.sh --stamp`). To
 change the repository's version, edit `VERSION` and run `eng/version.sh --stamp`.
 
+A release build (`release.yml`) also sets `MAUINT_BUILD_NUMBER` to the workflow's run number: VS Code's package.json and
+the Visual Studio manifest then get `1.0.<run>` (for example `1.0.42`) in place of the forms above, as the WinForms NT
+designer's do, so each released extension has its own, higher version and the IDE shows it (an IDE keeps an installed
+extension of the same version). The file names, the .NET, NuGet and Rider versions stay `1.0.0-preview.1`.
+
 ## Releases (`release.yml`)
 
 A manual run (`workflow_dispatch`, Actions > Release > Run workflow) uses its `version` input, else the `VERSION`
