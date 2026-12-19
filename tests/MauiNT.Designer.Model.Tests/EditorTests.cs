@@ -57,11 +57,14 @@ public sealed class EditorTests
     {
         PropertyRow[] stack = PropertyGrid.List([doc.Model.ItemAt(doc.IndexOf("stack"))], doc.Features, withEvents: false).Properties;
         PropertyRow children = Assert.Single(stack, r => r.Name == "Children");
-        Assert.Equal(("(Collection)", true), (children.DisplayValue, children.HasEditor));
+        // Its number of items, not "(Collection)": a collection with items does not look empty.
+        Assert.Equal(("(3 Items)", true), (children.DisplayValue, children.HasEditor));
         Assert.Contains(stack, r => r.Name == "GestureRecognizers" && r.HasEditor);
 
         PropertyRow[] grid = PropertyGrid.List([doc.Model.ItemAt(doc.IndexOf("grid"))], doc.Features, withEvents: false).Properties;
         Assert.True(Assert.Single(grid, r => r.Name == "RowDefinitions").HasEditor);
+        Assert.Equal("(2 Items)", Assert.Single(grid, r => r.Name == "RowDefinitions").DisplayValue);
+        Assert.Equal("(0 Items)", Assert.Single(grid, r => r.Name == "ColumnDefinitions").DisplayValue);
         Assert.True(Assert.Single(grid, r => r.Name == "ColumnDefinitions").HasEditor);
         return true;
     });

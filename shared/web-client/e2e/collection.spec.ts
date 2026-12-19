@@ -40,7 +40,7 @@ test('the Children collection editor adds an item', async ({ page }) => {
   await page.locator('.outline-row[data-id="e1"]').click();
   await page.click('#tb-properties');
   const items = page.locator('.prop-row[data-name="Children"]');
-  await expect(items.locator('input')).toHaveValue('(Collection)');
+  await expect(items.locator('input')).toHaveValue('(1 Item)');
   await expect(items.locator('input')).toBeDisabled();
   await items.locator('.prop-editor').click();
 

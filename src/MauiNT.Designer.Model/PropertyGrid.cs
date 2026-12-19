@@ -199,7 +199,7 @@ public static class PropertyGrid
             {
                 // A collection (a layout's Children, a Grid's RowDefinitions, GestureRecognizers) appears when an editor
                 // handles it, also when the grid hides it otherwise.
-                yield return new PropertyRow(p.Name, "Common", TypeName(p.PropertyType), "(Collection)", IsReadOnly: true, "default", HasEditor: true, null);
+                yield return new PropertyRow(p.Name, "Common", TypeName(p.PropertyType), CollectionText(LiveValue(live, XamlModelItem.BindablePropertyOf(type, p.Name), p)), IsReadOnly: true, "default", HasEditor: true, null);
                 continue;
             }
 
@@ -229,7 +229,7 @@ public static class PropertyGrid
             else if (p.SetMethod is { IsPublic: true } && features.GetAttributes<PropertyValueEditorAttribute>(type, p.Name).Count > 0)
             {
                 // Other values without a text form appear only when an editor handles them.
-                yield return new PropertyRow(p.Name, "Common", TypeName(p.PropertyType), "(Collection)", IsReadOnly: true, "default", HasEditor: true, null);
+                yield return new PropertyRow(p.Name, "Common", TypeName(p.PropertyType), CollectionText(LiveValue(live, XamlModelItem.BindablePropertyOf(type, p.Name), p)), IsReadOnly: true, "default", HasEditor: true, null);
             }
         }
 
@@ -237,7 +237,7 @@ public static class PropertyGrid
         if (typeof(System.Collections.IEnumerable).IsAssignableFrom(type) && type.GetProperty("Items") is null && !collections.Contains("Items")
             && features.GetAttributes<PropertyValueEditorAttribute>(type, "Items").Count > 0)
         {
-            yield return new PropertyRow("Items", "Common", "Collection", "(Collection)", IsReadOnly: true, "default", HasEditor: true, null);
+            yield return new PropertyRow("Items", "Common", "Collection", CollectionText(live), IsReadOnly: true, "default", HasEditor: true, null);
         }
 
         var listed = new HashSet<string>(StringComparer.Ordinal);
@@ -335,6 +335,36 @@ public static class PropertyGrid
         }
 
         return null;
+    }
+
+    /// <summary>
+    ///  A collection's text in the grid: its number of items ("(3 Items)", "(1 Item)", "(0 Items)"), so a collection with
+    ///  items does not look empty; "(Collection)" when it cannot be counted (no live view, not a collection).
+    /// </summary>
+    internal static string CollectionText(object? value)
+    {
+        try
+        {
+            int? count = value switch
+            {
+                System.Collections.ICollection c => c.Count,
+                // The views' lists (a layout's Children, a Grid's RowDefinitions) are generic only: IList<IView>.
+                not null => value.GetType().GetInterfaces()
+                    .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>))
+                    ?.GetProperty(nameof(ICollection<object>.Count))?.GetValue(value) as int?,
+                null => null,
+            };
+            return count switch
+            {
+                null => "(Collection)",
+                1 => "(1 Item)",
+                _ => string.Create(CultureInfo.InvariantCulture, $"({count} Items)"),
+            };
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return "(Collection)";
+        }
     }
 
     private static object? LiveValue(object? live, BindableProperty? bp, PropertyInfo? p)
