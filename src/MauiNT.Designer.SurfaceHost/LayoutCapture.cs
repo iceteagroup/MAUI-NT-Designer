@@ -224,14 +224,71 @@ internal static class LayoutCapture
 
     // The cell (x, y, width, height in root coordinates) a view is aligned in by its options and margin (its alignment
     // pins): a Grid child's cell, or the content box of a single-child container (ContentPage, ContentView, Border).
-    // A container that draws no border of its own: a Layout (Grid, StackLayout, AbsoluteLayout ...), a ContentView, and a
-    // Border without a stroke. The designer outlines it, as Visual Studio does a borderless Panel.
+    // A container that draws no border of its own: a Layout (Grid, StackLayout, AbsoluteLayout ...), a ContentView, a
+    // Border without a stroke, and an empty modern control that draws nothing of its extent (IsEmptyModern). The designer outlines it, as Visual Studio does a borderless Panel.
     internal static bool HasNoBorder(Element element) => element switch
     {
-        Layout or ContentView => true,
+        Layout => true,
+        // A plain ContentView, not a control built on it (QueryBuilder, NumericUpDown), which draws its own.
+        ContentView when element.GetType() == typeof(ContentView) => true,
         Border border => border.Stroke is null || border.StrokeThickness <= 0,
-        _ => false,
+        _ => IsEmptyModern(element),
     };
+
+    // The modern controls that draw nothing of their extent while they are empty, by type (a derived one too), with
+    // what they show: the collections, arrays or sources that are all empty or unset while they are.
+    private static readonly Dictionary<string, string[]> EmptyModern = new(StringComparer.Ordinal)
+    {
+        ["MauiNt.Modern.ActivityTimeline"] = ["Items"],
+        ["MauiNt.Modern.ApprovalTrail"] = ["Steps"],
+        ["MauiNt.Modern.AvatarGroup"] = ["Items"],
+        ["MauiNt.Modern.ChartView"] = ["Series"],
+        ["MauiNt.Modern.ChipGroup"] = ["ItemsSource"],
+        ["MauiNt.Modern.KanbanBoard"] = ["Columns"],
+        ["MauiNt.Modern.OrgChart"] = ["Roots"],
+        ["MauiNt.Modern.ProgressStepper"] = ["Steps"],
+        ["MauiNt.Modern.SegmentedButton"] = ["Segments"],
+        ["MauiNt.Modern.Sparkline"] = ["Values"],
+    };
+
+    // Whether an element is one of those modern controls, and empty: the designer outlines it until it shows something.
+    internal static bool IsEmptyModern(object element)
+    {
+        for (Type? type = element.GetType(); type is not null; type = type.BaseType)
+        {
+            if (type.FullName is not { } name || !EmptyModern.TryGetValue(name, out string[]? shown))
+            {
+                continue;
+            }
+
+            foreach (string property in shown)
+            {
+                System.Reflection.PropertyInfo? info = null;
+                for (Type? t = element.GetType(); t is not null && info is null; t = t.BaseType)
+                {
+                    info = t.GetProperty(property, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly);
+                }
+
+                object? value = info?.GetIndexParameters().Length == 0 ? info.GetValue(element) : null;
+                bool empty = value switch
+                {
+                    null => true,
+                    string text => text.Length == 0,
+                    System.Collections.ICollection collection => collection.Count == 0,
+                    System.Collections.IEnumerable sequence => !sequence.GetEnumerator().MoveNext(),
+                    _ => false,
+                };
+                if (!empty)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
 
     private static double[]? CellOf(View child)
     {
