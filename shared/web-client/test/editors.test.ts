@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { PropertyInfo } from '../../protocol-ts/src/protocol';
-import { cssColor, editorKind, flagBits, flagText, fourParts, hexColor, joinParts, stepNumber } from '../src/editors';
+import { cssColor, editorKind, flagBits, flagText, fourParts, hexColor, joinParts, resourceColors, stepNumber } from '../src/editors';
 
 function prop(type: string, standardValues?: string[]): PropertyInfo {
   return { name: 'P', category: 'C', type, isReadOnly: false, valueSource: 'default', hasEditor: false, ...(standardValues ? { standardValues } : {}) };
@@ -105,5 +105,21 @@ describe('flags and layout bounds (M3)', () => {
     expect(flagText(5, names, values)).toBe('XProportional, WidthProportional');
     expect(flagText(15, names, values)).toBe('XProportional, YProportional, WidthProportional, HeightProportional');
     expect(flagText(0, names, values)).toBe('None');
+  });
+});
+
+describe('the color picker in the property grid', () => {
+  it('lists the colour resources in scope with their previews, written as StaticResource', async () => {
+    const listed = await resourceColors(
+      async () => [
+        { key: 'Primary', typeName: 'Color', isConverter: false, source: 'Colors.xaml' },
+        { key: 'Accent', typeName: 'SolidColorBrush', isConverter: false },
+      ],
+      async () => new Map([['Primary', '#FF512BD4']]),
+    );
+    expect(listed.map(c => [c.name, c.color, c.text])).toEqual([
+      ['Primary', '#FF512BD4', '{StaticResource Primary}'],
+      ['Accent', undefined, '{StaticResource Accent}'],
+    ]);
   });
 });

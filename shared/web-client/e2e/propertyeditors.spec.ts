@@ -110,17 +110,22 @@ test('check boxes, numbers, four-side boxes, text boxes and the colour pickers w
   await page.locator('#prop-FontFamily').fill('Consolas');
   await page.locator('#prop-FontFamily').press('Enter');
 
-  // Brush: the picker's named colours.
+  // Brush: the picker's web colours, searched; a pick is written at once and the picker stays open.
   await row(page, 'Background').locator('.prop-swatch').click();
-  await page.locator('.color-filter').fill('crim');
-  await page.locator('.color-cell[data-color="Crimson"]').click();
+  const background = row(page, 'Background').locator('.cp');
+  await background.locator('.cp-tab[data-tab="web"]').click();
+  await background.locator('.cp-search').fill('crim');
+  await background.locator('.cp-row[data-text="Crimson"]').click();
   await expect(row(page, 'Background').locator('.prop-swatch')).toHaveAttribute('style', /220, 20, 60/);
+  await row(page, 'Background').locator('.prop-swatch').click();
+  await expect(background).toHaveCount(0);
 
-  // Color: a custom colour with alpha.
+  // Color: a custom colour with alpha, typed in the hex box.
   await expect(row(page, 'TextColor')).toHaveAttribute('data-editor', 'color');
   await row(page, 'TextColor').locator('.prop-swatch').click();
-  await page.locator('.color-hex').fill('#80FF0000');
-  await page.locator('.color-apply').click();
+  await row(page, 'TextColor').locator('.cp-hex-input').fill('80FF0000');
+  await row(page, 'TextColor').locator('.cp-hex-input').press('Enter');
+  await row(page, 'TextColor').locator('.prop-swatch').click();
 
   const text = await saved(page);
   expect(text).toContain('IsEnabled="False"');
@@ -201,7 +206,8 @@ test('the brush picker writes linear and radial gradients as property elements a
   // A named colour replaces the gradient.
   await swatch.click();
   await row(page, 'Background').locator('.brush-tab[data-kind="solid"]').click();
-  await row(page, 'Background').locator('.color-cell[data-color="Gold"]').click();
+  await row(page, 'Background').locator('.cp-tab[data-tab="web"]').click();
+  await row(page, 'Background').locator('.cp-row[data-text="Gold"]').click();
   text = await saved(page);
   expect(text).toContain(`${OK} Background="Gold"/>`);
   expect(text).not.toContain('Button.Background');
@@ -218,7 +224,9 @@ test('the editors work the same in a separate property page', async ({ page }) =
   await expect(properties.locator('#prop-target')).toHaveText('ok (Button)');
 
   await row(properties, 'BorderColor').locator('.prop-swatch').click();
-  await properties.locator('.color-cell[data-color="SteelBlue"]').click();
+  await properties.locator('.cp-tab[data-tab="web"]').click();
+  await properties.locator('.cp-row[data-text="SteelBlue"]').click();
+  await row(properties, 'BorderColor').locator('.prop-swatch').click();
   // Padding is the Layout block's (Phase 16d): its row is listed with Show all properties.
   await properties.click('#prop-show-all');
   await properties.locator('.prop-row[data-name="Padding"] .prop-expand').click();
@@ -262,7 +270,7 @@ test('the brush editor: No brush writes {x:Null}, the eyedropper follows the bro
   await expect(picker.locator('.brush-tab')).toHaveText(['No brush', 'Solid', 'Linear', 'Radial', 'Brush Resources']);
   // The eyedropper is offered exactly where the browser has the EyeDropper API.
   const hasApi = await page.evaluate(() => 'EyeDropper' in window);
-  await expect(picker.locator('.color-eyedropper')).toHaveCount(hasApi ? 1 : 0);
+  await expect(picker.locator('.cp-eyedropper')).toHaveCount(hasApi ? 1 : 0);
 
   await picker.locator('.brush-tab[data-kind="none"]').click();
   await expect(row(page, 'Background').locator('.color-picker')).toHaveCount(0);
@@ -274,6 +282,50 @@ test('the brush editor: No brush writes {x:Null}, the eyedropper follows the bro
   // Reopened on No brush.
   await swatch.click();
   await expect(row(page, 'Background').locator('.color-picker')).toHaveAttribute('data-kind', 'none');
+});
+
+test('the color picker: swatches, the Resources tab, Custom, recent colours, and Escape puts back what the property had', async ({ page }) => {
+  const swatch = row(page, 'Background').locator('.prop-swatch');
+  await swatch.click();
+  const picker = row(page, 'Background').locator('.cp');
+  await expect(picker.locator('.cp-tab')).toHaveText(['Swatches', 'Web', 'Resources', 'Custom']);
+  await expect(picker.locator('.cp-palette .cp-chip')).toHaveCount(60);
+
+  // A swatch is written as #RRGGBB and kept in the recent colours.
+  const chip = picker.locator('.cp-palette .cp-chip').nth(14);
+  const hex = (await chip.getAttribute('data-color'))!;
+  await chip.click();
+  await expect(page.locator('#prop-Background')).toHaveValue(hex);
+  await expect(picker.locator('.cp-recent .cp-chip').first()).toHaveAttribute('data-color', `#FF${hex.slice(1)}`);
+
+  // Resources: MAUI has no system colours; the document has no colour resources.
+  await picker.locator('.cp-tab[data-tab="system"]').click();
+  await expect(picker.locator('.cp-system-list .cp-none')).toHaveText('No colour resources in scope.');
+
+  // Custom: RGB and the opacity slider.
+  await picker.locator('.cp-tab[data-tab="custom"]').click();
+  await picker.locator('.cp-channel input[aria-label="Red"]').fill('18');
+  await picker.locator('.cp-channel input[aria-label="Red"]').press('Tab');
+  const red = await page.locator('#prop-Background').inputValue();
+  expect(red).toMatch(/^#12[0-9A-F]{4}$/);
+  await picker.locator('.cp-alpha').evaluate((input: HTMLInputElement) => {
+    input.value = '128';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.locator('#prop-Background')).toHaveValue(`#80${red.slice(1)}`);
+  await swatch.click();
+  await expect(picker).toHaveCount(0);
+  expect(await saved(page)).toContain(`Background="#80${red.slice(1)}"`);
+
+  // Escape puts back the value the picker opened with.
+  await swatch.click();
+  await picker.locator('.cp-tab[data-tab="web"]').click();
+  await picker.locator('.cp-row[data-text="Gold"]').click();
+  await expect(page.locator('#prop-Background')).toHaveValue('Gold');
+  await picker.locator('.cp-search').press('Escape');
+  await expect(picker).toHaveCount(0);
+  await expect(page.locator('#prop-Background')).toHaveValue(`#80${red.slice(1)}`);
 });
 
 test('the brush editor: Brush Resources says when no brush is in scope', async ({ page }) => {

@@ -119,11 +119,11 @@ test('Ctrl+S saves from a non-modal picker\'s text box, does nothing in a modal 
   const saveKeys = () => page.evaluate(() => (window as unknown as { saveKeys: boolean[] }).saveKeys);
   const dirty = page.locator('body');
 
-  // A non-modal dialog: the brush picker's filter box has the focus.
+  // A non-modal dialog: the colour picker's hex box has the focus.
   await type(page, 'WidthRequest', '90');
   await expect(dirty).toHaveAttribute('data-dirty', 'true');
   await prop(page, 'Background').locator('.prop-swatch').click();
-  await page.locator('.color-filter').focus();
+  await page.locator('.cp-hex-input').focus();
   await page.keyboard.press('Control+S');
   await expect(dirty).toHaveAttribute('data-dirty', 'false');
   expect(readFileSync(file, 'utf8')).toContain('WidthRequest="90"');

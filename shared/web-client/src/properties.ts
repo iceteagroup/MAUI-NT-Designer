@@ -555,6 +555,7 @@ export class PropertiesPanel {
       commitMarkup: markup => void this.setMarkup(p.name, markup, targets),
       images: () => this.connection.request('project/images', { documentId: this.documentId }),
       brushResources: single ? () => this.resources(targets[0]!, p.name, true) : undefined,
+      resourceColors: single ? () => this.resourceColors(targets[0]!) : undefined,
       setTransform: values => void this.request('property/setTransform', { documentId: this.documentId, componentIds: [...targets], name: p.name, values }),
       setOther: (name, text) => void this.set(name, text, targets),
       transformOrigin: depth === 0 ? origin?.displayValue ?? undefined : undefined,
@@ -769,6 +770,19 @@ export class PropertiesPanel {
     }
 
     this.refresh();
+  }
+
+  // The colour of each keyed resource in scope, as the Resources panel previews it (the nearest of a key first).
+  private async resourceColors(componentId: string): Promise<ReadonlyMap<string, string>> {
+    const { scopes } = await this.connection.request('resource/tree', { documentId: this.documentId, componentId });
+    const colors = new Map<string, string>();
+    for (const scope of scopes) {
+      for (const r of scope.resources) {
+        if (r.previewKind === 'color' && r.preview && !colors.has(r.key)) colors.set(r.key, r.preview);
+      }
+    }
+
+    return colors;
   }
 
   // The keyed resources in scope that fit a property, and with system, the system resources that fit it.
