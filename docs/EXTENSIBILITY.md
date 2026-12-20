@@ -25,7 +25,12 @@ content property's element text converted to the property type). `ModelProperty.
 writes a new `ModelItem` as a property element and refuses a value that has no text form, rather than writing its type
 name.
 
-**1.1** adds `SnapLineProvider`, `SnapLine` and `SnapLineType`: snap lines a control declares itself.
+**1.1** adds `SnapLineProvider`, `SnapLine` and `SnapLineType`: snap lines a control declares itself, and change notifications: `ModelService.ModelChanged`
+(`ModelChangedEventArgs`: the items added and removed and the properties changed, once per outermost editing scope,
+for the user's edits too), `ModelItem.PropertyChanged` (`ModelItem` implements `INotifyPropertyChanged`), and
+`ServiceManager.Subscribe` / `Unsubscribe` (called when a service is published, at once when it already is) with
+`ServiceManager.CallbackFailed`. The document is loaded again after each change: a provider subscribes from the
+context it is given and finds the new items there.
 
 - The assembly version is `1.0.0.0` for every 1.x release, so a design assembly built against any 1.x loads in every
   later 1.x designer. The package and file versions carry the minor and patch numbers.
@@ -111,8 +116,8 @@ win over earlier ones (the built-ins).
 
 | Area | Types | Used for |
 | --- | --- | --- |
-| Model | `ModelItem`, `ModelProperty`, `ModelItemCollection`, `ModelEditingScope`, `ModelFactory`, `ModelService`, `ViewItem` | Reading and changing the document. Every change is a minimal edit of the XAML text; a scope is one undo step and is reverted when disposed without `Complete()`. |
-| Context | `EditingContext`, `ServiceManager`, `ContextItemManager`, `Selection`, `Tool`, `DesignView` | Document services and state. The designer sets `Selection` on every selection change, `Tool` when a toolbox item is picked and when the pointer is back, and `DesignView` (zoom, visible area, template scope) when one of them changes; `Items.Subscribe<T>` calls back on each change. A subscriber that throws is reported like any extension failure. The context belongs to one load of the document: after a reload (an edit, a rebuild) providers get a new one, with the tool and view carried over and the selection sent again. |
+| Model | `ModelItem`, `ModelProperty`, `ModelItemCollection`, `ModelEditingScope`, `ModelFactory`, `ModelService`, `ViewItem` | Reading and changing the document. Every change is a minimal edit of the XAML text; a scope is one undo step and is reverted when disposed without `Complete()`. `ModelService.ModelChanged` and `ModelItem.PropertyChanged` tell of every change once its outermost scope completes, the user's edits included (1.1). |
+| Context | `EditingContext`, `ServiceManager`, `ContextItemManager`, `Selection`, `Tool`, `DesignView` | Document services and state. The designer sets `Selection` on every selection change, `Tool` when a toolbox item is picked and when the pointer is back, and `DesignView` (zoom, visible area, template scope) when one of them changes; `Items.Subscribe<T>` calls back on each change. `Services.Subscribe<T>` calls back when a service is published, at once when it already is (1.1). A subscriber that throws is reported like any extension failure. The context belongs to one load of the document: after a reload (an edit, a rebuild) providers get a new one, with the tool and view carried over and the selection sent again. |
 | Layout | `PlacementAdapter`, `PlacementRequest`, `ParentAdapter` | How a layout positions children after a move, resize or drop (an `AbsoluteLayout`'s `LayoutBounds`, a `Grid`'s cell); which elements take children and in which order. |
 | Visual | `AdornerProvider`, `AdornerPanel`, `AdornerPlacement` | MAUI NT views drawn above the selected element, in the server-rendered glyph layer (a transparent layer the IDE shows over the surface). |
 | Selection | `SelectionBehavior` | Design-time views that follow the selection (a `ScrollView` scrolling it into view, a Shell showing the selected tab); they change the live view only, never the source. |

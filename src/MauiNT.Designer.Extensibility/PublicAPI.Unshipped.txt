@@ -13,3 +13,17 @@ MauiNT.Designer.Extensibility.Interaction.SnapLineType.Left = 0 -> MauiNT.Design
 MauiNT.Designer.Extensibility.Interaction.SnapLineType.Right = 1 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
 MauiNT.Designer.Extensibility.Interaction.SnapLineType.Top = 2 -> MauiNT.Designer.Extensibility.Interaction.SnapLineType
 virtual MauiNT.Designer.Extensibility.Interaction.SnapLineProvider.GetSnapLines(MauiNT.Designer.Extensibility.Model.ModelItem! item) -> System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Interaction.SnapLine!>!
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs.Description.get -> string!
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs.ItemsAdded.get -> System.Collections.Generic.IReadOnlyList<MauiNT.Designer.Extensibility.Model.ModelItem!>!
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs.ItemsRemoved.get -> System.Collections.Generic.IReadOnlyList<MauiNT.Designer.Extensibility.Model.ModelItem!>!
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs.ModelChangedEventArgs(string! description, System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Model.ModelItem!>! itemsAdded, System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Model.ModelItem!>! itemsRemoved, System.Collections.Generic.IEnumerable<MauiNT.Designer.Extensibility.Model.ModelProperty!>! propertiesChanged) -> void
+MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs.PropertiesChanged.get -> System.Collections.Generic.IReadOnlyList<MauiNT.Designer.Extensibility.Model.ModelProperty!>!
+MauiNT.Designer.Extensibility.Model.ModelItem.OnPropertyChanged(string! propertyName, System.Func<System.Type!, System.Exception!, bool>? failed = null) -> void
+MauiNT.Designer.Extensibility.Model.ModelItem.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+MauiNT.Designer.Extensibility.Model.ModelService.ModelChanged -> System.EventHandler<MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs!>?
+MauiNT.Designer.Extensibility.Model.ModelService.OnModelChanged(MauiNT.Designer.Extensibility.Model.ModelChangedEventArgs! e, System.Func<System.Type!, System.Exception!, bool>? failed = null) -> void
+MauiNT.Designer.Extensibility.ServiceManager.CallbackFailed.get -> System.Func<System.Type!, System.Exception!, bool>?
+MauiNT.Designer.Extensibility.ServiceManager.CallbackFailed.set -> void
+MauiNT.Designer.Extensibility.ServiceManager.Subscribe<TService>(System.Action<TService!>! callback) -> void
+MauiNT.Designer.Extensibility.ServiceManager.Unsubscribe<TService>(System.Action<TService!>! callback) -> void

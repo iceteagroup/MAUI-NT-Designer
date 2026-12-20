@@ -37,7 +37,17 @@ internal sealed partial class HostDesign
             features.ReportFailure(type, e);
             return !features.IsDisabled(type);
         };
+        Context.Services.CallbackFailed = (type, e) =>
+        {
+            features.ReportFailure(type, e);
+            return !features.IsDisabled(type);
+        };
         Model = new XamlModelService(document, Context, ViewOf, localAssembly: MauiXamlLoader.LocalAssembly);
+        Model.CallbackFailed = (type, e) =>
+        {
+            features.ReportFailure(type, e);
+            return !features.IsDisabled(type);
+        };
         Commands = new DesignCommands(Model, features);
     }
 
