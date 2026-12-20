@@ -6,7 +6,9 @@ it (paths are relative to this repository unless they name another one). The ven
 [EXTENSIBILITY.md](EXTENSIBILITY.md); this document is the "how it works" companion and should not duplicate its API
 table.
 
-Checked against `main` at `1bd4a86` (December 2026). Extensibility API 1.1 (frozen 1.x surface), protocol version 1
+Checked against `main` at `1bd4a86` (December 2026). Extensibility API 1.1 (frozen 1.x surface). The change notifications
+in section 9.3 are described as on branch `claude/project-thread-ckibs9` (`2d33ca1`), which adds them to 1.1 and **is not
+merged to `main` yet**: check that it has merged before publishing. Protocol version 1
 (`src/MauiNT.Designer.Protocol/ProtocolInfo.cs`).
 
 **Lineage.** The MAUI-NT Designer started as a copy of the WPF-NT Designer, renamed, and keeps its
@@ -185,8 +187,12 @@ All of them run in the surface host (`HostDesign.Actions.cs`, `HostDesign.Contex
   `Subscribe<T>`). The host publishes the server's selection, the tool and the view, and carries them over a reload
   (`HostDesign.Context.cs`). The context belongs to one load: since every edit is a full reload here (section 8),
   providers get a new context after **every** edit.
-- **Not in the API:** no `ModelService.ModelChanged` and no `ModelItem.PropertyChanged`. A provider learns of changes
-  only through context items or by being asked again. `System.ComponentModel.Design` services are not offered.
+- **Change notifications (1.1, gap-fix branch).** `ModelService.ModelChanged` (`ModelChangedEventArgs`: the items
+  added and removed and the properties changed) and `ModelItem.PropertyChanged` fire once per outermost editing scope,
+  the user's own edits included. `ServiceManager.Subscribe<T>` / `Unsubscribe<T>` call back when a service is
+  published (at once if it already is), and `ServiceManager.CallbackFailed` reports a subscriber that throws. The
+  document is loaded again after each change, so a provider subscribes from the context it is given. On `main` none
+  of these exist.
 
 ### 9.4 Property editors
 
@@ -203,7 +209,7 @@ editor is rebuilt on the new model (`SurfaceHostMain.cs`, `RebuildEditors`).
 a `designer-extension` warning is reported with the stack trace. After **3 failures** it is disabled for the session.
 A design assembly that cannot load, or whose metadata provider throws, is reported on every document; documents still
 open. The API is **frozen at 1.x** (M8): `PublicAPI.Shipped.txt`, public API analyzers, assembly version `1.0.0.0`;
-1.1 added snap lines. There is no vendor analyzer like WinForms-NT's WFDA rules.
+1.1 added snap lines, and on the gap-fix branch the change notifications of 9.3. There is no vendor analyzer like WinForms-NT's WFDA rules.
 
 ## 10. Porting existing designer code
 
@@ -214,8 +220,8 @@ Live Preview, not a design surface with vendor extensions). Two realistic source
   `VisualElement`, MAUI graphics types, `MauiQualifier`). `samples/ThirdPartyControl` (a `GraphicsView` gauge) and
   `samples/CustomControls/Design` (an `AbsoluteLayout` panel) are ports of the WPF samples.
 - **A Visual Studio WPF designer extension**: the same mapping as for the WPF-NT designer (see the WPF-NT-Designer
-  repo's `docs/DESIGNER-ARCHITECTURE.md`, section 10), then to MAUI types. Tasks, custom tools and model-changed events
-  are not available.
+  repo's `docs/DESIGNER-ARCHITECTURE.md`, section 10), then to MAUI types. Tasks and custom tools are not available;
+  model-changed events exist from 1.1 on the gap-fix branch.
 
 ## 11. Agents (MCP)
 
@@ -233,7 +239,7 @@ Live Preview, not a design surface with vendor extensions). Two realistic source
 | Hide while dragging | Empty `Control.Region` | `Opacity = 0` | `Opacity = 0` |
 | After an edit | Full reload from text | In place when possible | Full reload every time |
 | Extensibility | WinForms designer model (declarative `ControlDesigner`, input adorners, drop slots, `PropertyEditor`) | XAML designer model | Same as WPF, on MAUI types |
-| Design-time services | `System.ComponentModel.Design` interfaces; change events and `LoadComplete` do not fire | `EditingContext`; no model-changed event | Same as WPF |
+| Design-time services | `System.ComponentModel.Design` interfaces, change events, menu commands, event binding (gap-fix branch) | `EditingContext`; `ModelChanged`, `PropertyChanged` and service subscriptions in 1.1 (gap-fix branch) | Same as WPF |
 | API versioning | Levels 1 to 3 | Frozen 1.x | Frozen 1.x |
 | Vendor analyzer | WFDA001 to 006 | None | None |
 | Stack-specific | Component tray, inheritance, localizable forms, VB | Template scope, resources panel, `d:` values, rotate/skew | Preview (device, platform, idiom, theme), Shell and page roots, App.xaml resources, Shell route checks |
