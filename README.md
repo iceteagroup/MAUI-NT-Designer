@@ -62,8 +62,8 @@ they reference the `IceTeaGroup.MAUI-NT` package from nuget.org at its newest ve
 global.json repeats MAUI-NT's `msbuild-sdks` (Arcade): MSBuild resolves those SDKs from the solution's
 global.json, so keep the versions in step with MAUI-NT's.
 
-CI and releases (GitHub Actions, MAUI NT from nuget.org, the version in `VERSION`, a release per new
-`VERSION` on `main`): [docs/CI.md](docs/CI.md).
+CI and releases (GitHub Actions, MAUI NT from nuget.org, the version in `VERSION`, releases
+started by hand or by a pushed `v*` tag): [docs/CI.md](docs/CI.md).
 
 samples/MauiNtApp is a MAUI NT application as the MAUI template makes it (App.xaml merging Resources/Styles),
 referencing the `IceTeaGroup.MAUI-NT` package; in source mode it is built like MAUI-NT's own samples against the MAUI-NT checkout
@@ -116,7 +116,7 @@ The designer uses no P/Invoke or Win32 (enforced by tests/MauiNT.Designer.Archit
 
 | Project | What it is | Website | Source |
 |---|---|---|---|
-| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [system-drawing.org](https://system-drawing.org) | [iceteagrouplab/System.Drawing.Managed](https://github.com/iceteagrouplab/System.Drawing.Managed) |
+| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [systemdrawing-nt.org](https://systemdrawing-nt.org) | [iceteagroup/System.Drawing.Managed](https://github.com/iceteagroup/System.Drawing.Managed) |
 | WinForms-NT | Windows Forms on every platform | [winforms-nt.org](https://winforms-nt.org) | [iceteagroup/WinForms-NT](https://github.com/iceteagroup/WinForms-NT) |
 | WPF-NT | WPF on every platform | [wpf-nt.org](https://wpf-nt.org) | [iceteagroup/WPF-NT](https://github.com/iceteagroup/WPF-NT) |
 | MAUI-NT | .NET MAUI on every platform, every control drawn | [maui-nt.org](https://maui-nt.org) | [iceteagroup/MAUI-NT](https://github.com/iceteagroup/MAUI-NT) |
