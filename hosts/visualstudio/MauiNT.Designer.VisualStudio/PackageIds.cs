@@ -17,6 +17,7 @@ internal static class PackageIds
     public const string ToolboxWindowGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda06";
     public const string DataWindowGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda08";
     public const string ResourcesWindowGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda09";
+    public const string OptionsPageGuidString = "09f630c5-f2f3-43e5-af35-d5956afdda0b"; // also in registration.json
 
     public static readonly Guid CommandSet = new(CommandSetGuidString);
 

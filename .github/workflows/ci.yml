@@ -291,7 +291,14 @@ jobs:
           $version = [regex]::Match($pack, '^ProjectTemplates/IceTeaGroup\.MAUI-NT\.Templates\.(.+)\.nupkg$').Groups[1].Value
           $entry = $zip.Entries | Where-Object { $_.FullName -eq 'Templates.pkgdef' }
           if (-not $entry) { $zip.Dispose(); throw "Templates.pkgdef is missing from $($vsix.Name)." }
-          $reader = New-Object System.IO.StreamReader($entry.Open()); $templates = $reader.ReadToEnd(); $reader.Dispose(); $zip.Dispose()
+          $reader = New-Object System.IO.StreamReader($entry.Open()); $templates = $reader.ReadToEnd(); $reader.Dispose()
+          $settings = $zip.Entries.FullName -contains 'registration.json'
+          $reader = New-Object System.IO.StreamReader(($zip.Entries | Where-Object { $_.FullName -eq 'MauiNT.Designer.VisualStudio.pkgdef' }).Open())
+          $pkgdef = $reader.ReadToEnd(); $reader.Dispose(); $zip.Dispose()
+          # The options in Visual Studio's Options page, and the older dialog's page hidden while that one is shown.
+          if (-not $settings) { throw "registration.json is missing from $($vsix.Name)." }
+          if ($pkgdef -notmatch '"ManifestPath"="\$PackageFolder\$\\registration.json"') { throw "The pkgdef does not register registration.json." }
+          if ($pkgdef -notmatch '"IsInUnifiedSettings"=dword:00000001') { throw "The pkgdef does not mark the options page as migrated." }
           if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\IceTeaGroup.MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register IceTeaGroup.MAUI-NT.Templates $version." }
 
       - name: Test
