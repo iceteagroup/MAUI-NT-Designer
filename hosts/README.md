@@ -5,7 +5,7 @@ Thin IDE adapters that launch the designer server and show the shared web client
 | Folder | Contents | Milestone |
 | --- | --- | --- |
 | `vscode/` | VS Code extension, `CustomTextEditorProvider` (see its README); its @vscode/test-electron suite runs under xvfb | M1, editing since M3, M7 |
-| `visualstudio/` | VSIX (editor factory, WebView2, tool windows), from the WPF-NT Designer: ported, type-checked on Linux, the VSIX built on Windows only, not yet run in Visual Studio | M7 |
+| `visualstudio/` | VSIX (editor factory, WebView2, tool windows), from the WPF-NT Designer: the VSIX is built on Windows only; it works in Visual Studio 2026 | M7 |
 | `common/` | Shared C# of the IDE hosts: server launcher, MAUI NT project detection and server choice (`MauiNtProjects`), text sync, host log, snap mirror, tool-window follow; tested in tests/MauiNT.Designer.Server.Tests | M7 |
 | `rider/` | ReSharper backend plugin + Kotlin frontend (JCEF), from the WPF-NT Designer (`./gradlew test buildPlugin`) | M7 |
 

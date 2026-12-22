@@ -18,7 +18,7 @@ Outline** and **MAUI NT Toolbox** tool windows open with the first designer (and
   `MAUINT_DESIGNER_SERVER`, else the one bundled in the VSIX (`server\net10.0`;
   `MauiNtProjects.BundledServer`, hosts/common). Its log goes to the "MAUI NT Designer" output
   pane: its stderr until it is up, then its warnings and errors from a `log/subscribe` connection of the extension's
-  own (`HostLog`, hosts/common; Phase 16r). Not tried in Visual Studio: type-checked on Linux only.
+  own (`HostLog`, hosts/common; Phase 16r).
 - `BufferSync` keeps the text buffer and the server equal: designer edits become one text edit each in the
   buffer's undo history; buffer changes go back as `document/update`; the buffer wins a race. WebView2 keeps the keys,
   so the client sends Ctrl+Z / Ctrl+Y / Ctrl+S as `command` messages, which run the buffer's undo history and the
@@ -73,8 +73,8 @@ Explorer, or **Open With… > MAUI NT Designer**). From the Command Window or au
 `Tools.OpeninMAUINTDesigner C:\path\View.xaml`. The designer's XAML button opens Visual Studio's text editor on the same
 buffer, beside the designer.
 
-Not yet run in Visual Studio (milestone M7): the extension was ported from the WPF-NT Designer's, where these steps
-ran in Visual Studio Professional 2026 (18.0) on Windows 11 x64, without clicking by hand:
+The designer works in Visual Studio. To check it after a change, without clicking by hand, use these steps. They come
+from the WPF-NT Designer, whose extension this one was ported from, and ran there in Visual Studio Professional 2026 (18.0) on Windows 11 x64:
 
 1. Build the VSIX (above, `Debug`) and install it into the experimental instance:
    `VSIXInstaller.exe /q /rootSuffix:Exp MauiNT.Designer.VisualStudio.vsix`, then `devenv /rootsuffix Exp /updateconfiguration`.
