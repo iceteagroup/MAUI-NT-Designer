@@ -380,7 +380,7 @@ c2296edce99dc486f8731c58a58a2f7f66339aa488cbb8faac83c11eec36a128  shared/web-cli
 87f2af83efe12fb1acc6a256e9f3e413e101553f15635eb22af6d9cf9a1bc0ef  shared/web-client/e2e/collection.spec.ts
 f59132dbd464b5eb1947bfd24fcfde663f23a2388fccb5e913dffefbe2c765fb  shared/web-client/e2e/contextmenu.spec.ts
 d9021433abbc82950f97edcf25156d1a541e7eb31d0d229fff97e235118bca03  shared/web-client/e2e/databinding.spec.ts
-a57cb0ac1b942343ad706e3553b714fd7121e82b4c14097d5d4daf64bd1748a4  shared/web-client/e2e/designers.spec.ts
+b23819cfd09b423ae577528c1425cd212f74218d6697f06ae2ceb00f036dd10f  shared/web-client/e2e/designers.spec.ts
 2929506d1779723e9552bde302a1acdd497c7cd382fcdf86c482598169589b19  shared/web-client/e2e/designtime.spec.ts
 8371114eb13f4bc8113820498a7b4628fb9a83576ade115012164aed48b08edb  shared/web-client/e2e/editing.spec.ts
 19564bb6cf8f90fe336a76c6d97c9df8c26fff01c874c7ef7f2c519004ea6e2a  shared/web-client/e2e/extensions.spec.ts
@@ -434,7 +434,7 @@ d19d9980039018dc14f1b9221daa76a77d5965aa455f3cedbd8876b61e96b887  shared/web-cli
 c3076cd925886dc056c34852767e71b915b5ea61f18a2673b455a8092467f542  shared/web-client/e2e/shellpage.spec.ts
 99b7cf7249316b22543dff68655427968d2b4f6438fa0d2dc42ba33439d4a8ac  shared/web-client/e2e/smarttags.spec.ts
 f9b09ffff61d6212ee713532caf01fb99e0ba5c6615f349a4b32b7da03d7a91c  shared/web-client/e2e/splitview.spec.ts
-83065f13889a6f6ed5b0cdf450c22d934e99c83dca27ed0c80eb6644f21e8880  shared/web-client/e2e/standalone.spec.ts
+cba1b95f8cb1a1aedbfe3ddb0c40409544f664d4502eddd4d882180265504510  shared/web-client/e2e/standalone.spec.ts
 7250eed80418242127fc6377ecc6e538d09f074a996b8e4156aa498d6cfc51b5  shared/web-client/e2e/template.spec.ts
 6be245c1139775962200cd1847278ea11831637b16e655319af85d6d58e51d80  shared/web-client/e2e/templatescode.spec.ts
 ec1090afb740a16d12d362484b48d08460061afdc9fc20bff1b71526b6a8513f  shared/web-client/e2e/textcontent.spec.ts

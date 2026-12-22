@@ -72,6 +72,8 @@ test('a reload takes the open document over with its unsaved edits and undo hist
     const body = page.locator('body');
     const surface = page.locator('#surface');
     await expect(surface).toHaveAttribute('data-frames', /^[1-9]/);
+    // The toolbox, shown once it is filled, moves the surface: measure and click after that.
+    await expect(body).toHaveAttribute('data-editing', 'true');
     const documentId = await body.getAttribute('data-document-id');
     const session = await body.getAttribute('data-session-id');
     const box = (await page.locator('#overlay').boundingBox())!;
@@ -90,6 +92,7 @@ test('a reload takes the open document over with its unsaved edits and undo hist
     expect(readFileSync(file, 'utf8')).toBe(XAML);
     // Nothing is selected in the new page; the moved box is where the edit put it.
     await expect(surface).not.toHaveAttribute('data-selection', /e/);
+    await expect(body).toHaveAttribute('data-editing', 'true');
     await page.mouse.click(box.x + 61, box.y + 40);
     await expect(page.locator('#selection-info')).toHaveAttribute('data-bounds', '21 20 80 40');
 

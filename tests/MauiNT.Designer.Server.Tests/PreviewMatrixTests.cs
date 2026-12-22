@@ -31,10 +31,15 @@ public sealed class PreviewMatrixTests : IDisposable
     private static readonly string ServerDll = typeof(PreviewMatrixTests).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "ServerDll").Value!;
 
+    // MAUI NT's own platform is the operating system's: WinUI (Purple) on Windows, MacCatalyst (Orange) on macOS, else the
+    // page's default (Gray).
+    private static readonly (byte, byte, byte) OwnPlatform =
+        OperatingSystem.IsWindows() ? ((byte)128, (byte)0, (byte)128) : OperatingSystem.IsMacOS() ? ((byte)0, (byte)165, (byte)255) : ((byte)128, (byte)128, (byte)128);
+
     // Device, its size, the platform's and the idiom's colours (B, G, R) in the page.
     private static readonly (string Device, int Width, int Height, (byte, byte, byte) Platform, (byte, byte, byte) Idiom)[] Devices =
     [
-        ("desktop", 1024, 768, (128, 128, 128), (128, 0, 0)),          // the design size; MAUI NT's own platform, Desktop (Navy)
+        ("desktop", 1024, 768, OwnPlatform, (128, 0, 0)),              // the design size; MAUI NT's own platform, Desktop (Navy)
         ("phone-android", 412, 915, (0, 128, 0), (0, 0, 255)),         // Green, Red
         ("tablet-ios", 820, 1180, (255, 0, 0), (128, 128, 0)),         // Blue, Teal
         ("desktop-mac", 1440, 900, (0, 165, 255), (128, 0, 0)),        // Orange, Navy

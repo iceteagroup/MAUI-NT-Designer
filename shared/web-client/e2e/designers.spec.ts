@@ -254,7 +254,9 @@ test('a ScrollView keeps its scrolled offset when the document is edited', async
   await page.mouse.wheel(0, 100);
   await expect.poll(() => colourAt(page, 60, 40)).toEqual([0, 255, 0]);
 
-  // Nudged right: the source changes, the view is loaded again, and it still shows the lime band.
+  // Nudged right: the source changes, the view is loaded again, and it still shows the lime band. The keys are the
+  // outline's after a click on its row, so the surface takes the focus first.
+  await page.locator('#surface').focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('body')).toHaveAttribute('data-dirty', 'true');
   await expect.poll(() => colourAt(page, 61, 40)).toEqual([0, 255, 0]);

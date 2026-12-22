@@ -20,6 +20,14 @@ public sealed class CorpusEditGoldenTests
 
     private sealed record Case(string Name, string Source, int ChangedLines, Func<LiveDocument, HostEdit> Edit);
 
+    // The height the star rows of Grids.xaml's second Grid share (160 less its Auto row, whose Label's height depends on
+    // the system's fonts).
+    private static double StarSpace(LiveDocument doc)
+    {
+        int header = doc.Model.Document.Elements.First(e => e.LocalName == "Label" && e.Attribute("Text")?.Value == "Header").Index;
+        return 160 - SurfaceHost.LayoutCapture.Capture(doc.Design.Load, doc.Design).Single(e => e.Index == header).Height;
+    }
+
     // The index of the n-th element with a local name.
     private static int Nth(LiveDocument doc, string localName, int skip = 0) =>
         doc.Model.Document.Elements.Where(e => e.LocalName == localName).Skip(skip).First().Index;
@@ -38,7 +46,7 @@ public sealed class CorpusEditGoldenTests
         new("grid-size-kind-compact", "Grids.xaml", 1, d => Track(Nth(d, "Grid"), rows: false, "setKind", index: 2, kind: "pixel")),
         new("grid-insert-row-element-form", "Grids.xaml", 3, d => Track(Nth(d, "Grid", 1), rows: true, "insertBefore", index: 2)),
         new("grid-remove-column-element-form", "Grids.xaml", 7, d => Track(Nth(d, "Grid", 1), rows: false, "remove", index: 0)),
-        new("grid-resize-row-element-form", "Grids.xaml", 2, d => Track(Nth(d, "Grid", 1), rows: true, "resize", index: 1, size: 30)),
+        new("grid-resize-row-element-form", "Grids.xaml", 2, d => Track(Nth(d, "Grid", 1), rows: true, "resize", index: 1, size: 0.21 * StarSpace(d))),
 
         // Layouts-Shapes.xaml: an AbsoluteLayout's children by position, absolute and proportional.
         new("absolute-move-layout-bounds", "Layouts-Shapes.xaml", 1, d => Move(d, Nth(d, "BoxView"), 30, 20)),

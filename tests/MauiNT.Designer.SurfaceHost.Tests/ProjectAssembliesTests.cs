@@ -51,7 +51,8 @@ public sealed class ProjectAssembliesTests : IDisposable
         string library = Copy(typeof(Xunit.FactAttribute).Assembly.Location, "pkg", "Library.dll");
         string french = Write("pkg/fr/Library.resources.dll", "fr");
         string german = Write("pkg/de/Library.resources.dll", "de");
-        string native = Write("pkg/native/libthing.so", "elf");
+        string nativeName = OperatingSystem.IsWindows() ? "thing.dll" : OperatingSystem.IsMacOS() ? "libthing.dylib" : "libthing.so";
+        string native = Write("pkg/native/" + nativeName, "native");
         string own = Write("out/fr/Project.resources.dll", "own fr");
         var manifest = new HostProjectManifest
         {
@@ -66,7 +67,7 @@ public sealed class ProjectAssembliesTests : IDisposable
         Assert.Equal("fr", File.ReadAllText(Path.Combine(shadow, "fr", "Library.resources.dll")));
         Assert.Equal("de", File.ReadAllText(Path.Combine(shadow, "de", "Library.resources.dll")));
         Assert.Equal("own fr", File.ReadAllText(Path.Combine(shadow, "fr", "Project.resources.dll")));
-        Assert.Equal(Path.Combine(shadow, "libthing.so"), ProjectAssemblies.NativeLibraryIn(shadow, "thing"));
+        Assert.Equal(Path.Combine(shadow, nativeName), ProjectAssemblies.NativeLibraryIn(shadow, "thing"));
         Assert.True(File.Exists(Path.Combine(shadow, "evil.dll"))); // a folder outside the shadow folder is not followed
         Assert.Equal(Path.Combine(shadow, "Library.dll"), copied.Assemblies["Library"]);
         Assert.Equal(Path.Combine(shadow, "Project.dll"), copied.Assemblies["Project"]);
@@ -218,7 +219,7 @@ public sealed class ProjectImageFilesTests : IDisposable
         Assert.Equal(Path.Combine(images, "logo.png"), ProjectImageFiles.Find(folder, "logo.png"));
         Assert.Equal(Path.Combine(images, "logo.png"), ProjectImageFiles.Find(folder, "LOGO.png"));
         Assert.Equal(Path.Combine(other, "photo.jpg"), ProjectImageFiles.Find(folder, "photo.jpg"));
-        Assert.Equal(Path.Combine(other, "logo.png"), ProjectImageFiles.Find(folder, "Assets/logo.png"));
+        Assert.Equal(Path.Combine(other, "logo.png"), Path.GetFullPath(ProjectImageFiles.Find(folder, "Assets/logo.png")!));
         Assert.Null(ProjectImageFiles.Find(folder, "only.png"));
         Assert.Null(ProjectImageFiles.Find(folder, "../outside.png"));
     }

@@ -177,7 +177,7 @@ public sealed class MauiNtProjectsTests : IDisposable
 
     private string Write(string relative, string text)
     {
-        string path = Path.Combine(folder, relative);
+        string path = Path.GetFullPath(Path.Combine(folder, relative)); // with the system's separators
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text);
         return path;
