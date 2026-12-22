@@ -24,7 +24,7 @@
     <PackageProjectUrl>https://github.com/iceteagroup/MAUI-NT-Designer</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- The Ice Tea Group icon, as on every NT package. -->
-    <PackageIcon>iceteagroup-icon.png</PackageIcon>
+    <PackageIcon>maui-nt-icon.png</PackageIcon>
     <Version>1.1.0</Version>
     <!-- A prerelease of the designer is a prerelease of the package (1.0.0-preview.1); the assembly version stays. -->
     <Version Condition="'$(MauiNtDesignerVersionSuffix)' != ''">$(Version)-$(MauiNtDesignerVersionSuffix)</Version>
@@ -52,6 +52,6 @@
   <ItemGroup>
     <!-- The package page on nuget.org. -->
     <None Include="README.md" Pack="true" PackagePath="/" />
-    <None Include="iceteagroup-icon.png" Pack="true" PackagePath="/" />
+    <None Include="maui-nt-icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>
