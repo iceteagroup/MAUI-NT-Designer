@@ -300,6 +300,14 @@ jobs:
           if ($pkgdef -notmatch '"ManifestPath"="\$PackageFolder\$\\registration.json"') { throw "The pkgdef does not register registration.json." }
           if ($pkgdef -notmatch '"IsInUnifiedSettings"=dword:00000001') { throw "The pkgdef does not mark the options page as migrated." }
           if (-not $templates.Contains("[`$RootKey`$\TemplateEngine\Templates\IceTeaGroup.MAUI-NT.Templates\$version]")) { throw "Templates.pkgdef does not register IceTeaGroup.MAUI-NT.Templates $version." }
+          Copy-Item $vsix.FullName "$env:RUNNER_TEMP/MauiNT.Designer.VisualStudio.vsix"
+
+      - name: Upload the VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: mauint-designer-visualstudio
+          path: ${{ runner.temp }}/MauiNT.Designer.VisualStudio.vsix
+          if-no-files-found: error
 
       - name: Test
         run: dotnet test MauiNT.Designer.slnx -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
