@@ -31,7 +31,7 @@
     to it, where SurfaceHostProcess starts it: the host built for the server's own framework.
   -->
   <ItemGroup>
-    <ProjectReference Include="../MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=$(TargetFramework)" Private="false" />
+    <ProjectReference Include="../MauiNT.Designer.SurfaceHost/MauiNT.Designer.SurfaceHost.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
   </ItemGroup>
   <Target Name="CopySurfaceHost" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
     <ItemGroup>
