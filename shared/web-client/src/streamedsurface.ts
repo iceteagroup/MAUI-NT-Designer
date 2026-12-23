@@ -208,6 +208,44 @@ export class StreamedSurface {
     });
   }
 
+  /**
+   * Sends the wheel over the surface to the editor, for a surface shown in a dialog; an inline editor leaves the wheel
+   * to the property panel, which scrolls.
+   */
+  takeWheel(): void {
+    // MAUI NT scrolls 48 units for a notch, which the server reads from a delta of 100: this many for each pixel, so
+    // the editor scrolls as far as the page would.
+    const perPixel = 100 / 48;
+    let turned = 0;
+    let sending = false;
+    this.canvas.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey || e.deltaY === 0) return;
+      const r = this.canvas.getBoundingClientRect();
+      const scale = r.width > 0 ? this.width / r.width : 1;
+      turned += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 16 : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? e.deltaY * r.height : e.deltaY;
+      if (sending) return;
+      sending = true;
+      const params = {
+        documentId: this.documentId,
+        kind: 'wheel' as const,
+        position: { x: (e.clientX - r.left) * scale, y: (e.clientY - r.top) * scale },
+        buttons: e.buttons,
+        modifiers: { shift: e.shiftKey, ctrl: false, alt: e.altKey, meta: false },
+        clickCount: 0,
+      };
+      // One request at a time: what the wheel turns meanwhile (a touchpad's many small steps) goes in the next.
+      void (async () => {
+        while (turned !== 0 && !this.closed) {
+          const deltaY = turned * perPixel;
+          turned = 0;
+          await this.send('input/pointer', { ...params, deltaY });
+        }
+
+        sending = false;
+      })();
+    }, { passive: true });
+  }
+
   private async send<M extends 'input/pointer' | 'input/key'>(method: M, params: Requests[M]['params']): Promise<void> {
     try {
       await this.connection.request(method, params);
