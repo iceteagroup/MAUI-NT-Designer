@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Layouts;
 
@@ -29,6 +30,7 @@ public sealed class EditorListView : ContentView
         frame = new Border
         {
             StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 4 },
             Stroke = Color.FromArgb("#cccedb"),
             Padding = new Microsoft.Maui.Thickness(1),
             Content = new ScrollView { Content = rows },
@@ -131,6 +133,9 @@ public sealed class EditorListView : ContentView
 /// <summary>The parts the built-in editors are made of.</summary>
 internal static class EditorParts
 {
+    /// <summary>The <c>ClassId</c> of an editor's main button, which the editor surface fills with the theme's accent.</summary>
+    public const string Primary = "designer-primary";
+
     /// <summary>An editor's surface: an absolute layout of a fixed size.</summary>
     public static AbsoluteLayout Surface(double width, double height) => new() { WidthRequest = width, HeightRequest = height };
 

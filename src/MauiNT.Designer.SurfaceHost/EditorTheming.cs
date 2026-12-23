@@ -22,12 +22,15 @@ internal static class EditorTheming
         string Border,
         string SelectionBackground,
         string SelectionForeground,
-        string Muted);
+        string Muted,
+        string Primary,
+        string PrimaryForeground,
+        string PrimaryBorder);
 
     // The client's own tokens of each theme (shared/web-client/styles.css): the editor's background is the panel's.
-    private static readonly Palette Light = new("#f5f5f5", "#1e1e1e", "#ffffff", "#cccedb", "#cce4f7", "#1e1e1e", "#6d6d6d");
-    private static readonly Palette Dark = new("#2b2b2b", "#f1f1f1", "#333337", "#3f3f46", "#094771", "#ffffff", "#a8a8a8");
-    private static readonly Palette HighContrast = new("#000000", "#ffffff", "#000000", "#ffffff", "#1aebff", "#000000", "#3ff23f");
+    private static readonly Palette Light = new("#f5f5f5", "#1e1e1e", "#ffffff", "#cccedb", "#cce4f7", "#1e1e1e", "#6d6d6d", "#005fb8", "#ffffff", "#005fb8");
+    private static readonly Palette Dark = new("#2b2b2b", "#f1f1f1", "#333337", "#3f3f46", "#094771", "#ffffff", "#a8a8a8", "#0078d4", "#ffffff", "#0078d4");
+    private static readonly Palette HighContrast = new("#000000", "#ffffff", "#000000", "#ffffff", "#1aebff", "#000000", "#3ff23f", "#000000", "#ffffff", "#ffffff");
 
     // The designer's own editors (MauiNT.Designer.Design) follow the theme.
     private static readonly System.Reflection.Assembly BuiltIn = typeof(TextCategoryEditor).Assembly;
@@ -57,7 +60,10 @@ internal static class EditorTheming
             Pick(theme.Border, defaults.Border),
             Pick(theme.SelectionBackground, defaults.SelectionBackground),
             Pick(theme.SelectionForeground, defaults.SelectionForeground),
-            Pick(theme.Muted, defaults.Muted));
+            Pick(theme.Muted, defaults.Muted),
+            defaults.Primary,
+            defaults.PrimaryForeground,
+            defaults.PrimaryBorder);
     }
 
     /// <summary>Draws an editor's page in a theme's colours (a third-party editor, <paramref name="themed"/> false, in light ones).</summary>
@@ -86,9 +92,13 @@ internal static class EditorTheming
                     break;
                 case Button button:
                     bool marked = button.ClassId == "designer-marked";
-                    button.BackgroundColor = marked ? selection : control;
-                    button.TextColor = marked ? selectionText : text;
-                    button.BorderColor = marked ? selectionText : border;
+                    bool primary = button.ClassId == "designer-primary";
+                    button.BackgroundColor = marked ? selection : primary ? Color.FromArgb(p.Primary) : control;
+                    button.TextColor = marked ? selectionText : primary ? Color.FromArgb(p.PrimaryForeground) : text;
+                    button.BorderColor = marked ? selectionText : primary ? Color.FromArgb(p.PrimaryBorder) : border;
+                    break;
+                case Microsoft.Maui.Controls.Shapes.Path icon:
+                    icon.Stroke = text;
                     break;
                 case Entry entry:
                     entry.BackgroundColor = control;

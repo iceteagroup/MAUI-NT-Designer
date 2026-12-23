@@ -4,7 +4,9 @@
 using MauiNT.Designer.Extensibility.Model;
 using MauiNT.Designer.Extensibility.PropertyEditing;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Graphics;
+using Path = Microsoft.Maui.Controls.Shapes.Path;
 
 namespace MauiNT.Designer.Design;
 
@@ -143,17 +145,38 @@ public class CollectionEditor : DialogPropertyValueEditor
         typeList.SelectedIndex = types.Count > 0 ? 0 : -1;
         Type? SelectedType() => typeList.SelectedIndex >= 0 && typeList.SelectedIndex < types.Count ? types[typeList.SelectedIndex] : null;
 
-        void Add(string label, double top, Action click)
+        Button Add(string label, double top, Action click)
         {
             Button button = EditorParts.Button(label, 96);
+            button.CornerRadius = 4;
             button.Clicked += (_, _) => click();
             EditorParts.Place(surface, button, 216, top);
+            return button;
+        }
+
+        // A button that shows a line arrow; its name is in its tooltip and for a screen reader.
+        void AddArrow(string name, string data, double top, Action click)
+        {
+            Button button = Add(string.Empty, top, click);
+            ToolTipProperties.SetText(button, name);
+            SemanticProperties.SetDescription(button, name);
+            var arrow = new Path
+            {
+                Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(data),
+                WidthRequest = 16,
+                HeightRequest = 16,
+                StrokeThickness = 1.3,
+                StrokeLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                InputTransparent = true,
+            };
+            EditorParts.Place(surface, arrow, 256, top + 4);
         }
 
         EditorParts.Place(surface, text, 8, 8);
         EditorParts.Place(surface, list, 8, 40);
         EditorParts.Place(surface, typeList, 320, 8);
-        Add("Add", 8, () =>
+        Button add = Add("Add", 8, () =>
         {
             if (SelectedType() is { } type)
             {
@@ -161,9 +184,10 @@ public class CollectionEditor : DialogPropertyValueEditor
                 Edit(owner, "Add item", () => AddItem(owner, items, type, typed.Length > 0 ? typed : DefaultText(items.Count)));
             }
         });
+        add.ClassId = EditorParts.Primary;
         Add("Remove", 40, () => Selected(items, list, item => Edit(owner, "Remove item", () => items.Remove(item))));
-        Add("Up", 72, () => Selected(items, list, item => Move(owner, items, item, -1)));
-        Add("Down", 104, () => Selected(items, list, item => Move(owner, items, item, +1)));
+        AddArrow("Move up", "M8,13 L8,3 M4,7 L8,3 L12,7", 72, () => Selected(items, list, item => Move(owner, items, item, -1)));
+        AddArrow("Move down", "M8,3 L8,13 M4,9 L8,13 L12,9", 104, () => Selected(items, list, item => Move(owner, items, item, +1)));
         return surface;
     }
 

@@ -43,7 +43,7 @@ public sealed class EditorTests
     }
 
     private static void Click(View editor, string text) =>
-        ((IButtonController)Assert.Single(Descendants(editor).OfType<Button>(), b => b.Text == text)).SendClicked();
+        ((IButtonController)Assert.Single(Descendants(editor).OfType<Button>(), b => b.Text == text || SemanticProperties.GetDescription(b) == text)).SendClicked();
 
     private static View Editor(LiveDocument doc, string name, string property)
     {
@@ -95,7 +95,7 @@ public sealed class EditorTests
         list = Descendants(editor).OfType<EditorListView>().First();
         Assert.Equal(4, list.Items.Count);
         list.SelectedIndex = 3;
-        Click(editor, "Up");
+        Click(editor, "Move up");
         int added = doc.Text.IndexOf("Item 4", StringComparison.Ordinal);
         Assert.True(added < doc.Text.IndexOf("x:Name=\"box\"", StringComparison.Ordinal));
 
