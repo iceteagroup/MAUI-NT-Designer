@@ -1,3 +1,7 @@
+<p align="center">
+<a href="https://maui-nt.org/designer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/banner-dark.svg"><img src="docs/images/banner/banner-light.svg" alt="MAUI-NT Designer: one designer, every IDE, every OS. Visual Studio, VS Code and Rider." width="100%"></picture></a>
+</p>
+
 # MAUI-NT Designer
 
 **Website, samples and docs of MAUI-NT: [maui-nt.org](https://maui-nt.org)**

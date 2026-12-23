@@ -1,3 +1,5 @@
+[![MAUI-NT Designer: one designer, every IDE, every OS. Visual Studio, VS Code and Rider.](https://raw.githubusercontent.com/iceteagroup/MAUI-NT-Designer/main/docs/images/banner/banner-dark.svg)](https://maui-nt.org/designer)
+
 # IceTeaGroup.MAUI-NT.Designer.Extensibility
 
 The extensibility API of the [MAUI-NT Designer](https://github.com/iceteagroup/MAUI-NT-Designer), the visual XAML designer of
