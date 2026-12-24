@@ -92,14 +92,14 @@ public sealed class PageRootTests
         {
             Dictionary<int, HostElementLayout> layouts = Layouts(surface);
 
-            // At 1024x768: the navigation bar to 56, the top tabs Today and Week, the bottom tabs Overview and Inbox.
+            // At 1024x768: the navigation bar to 56, the search box to 108, the top tabs Today and Week, the bottom tabs Overview and Inbox.
             Assert.Equal((0, 56, 1024, 712), Box(layouts[At(surface, "FlyoutItem", "Home")]));
             Assert.Equal((0, 704, 512, 64), Box(layouts[At(surface, "Tab", "Overview")]));
             Assert.Equal((512, 704, 512, 64), Box(layouts[At(surface, "ShellContent", "Inbox")]));
-            Assert.Equal((512, 56, 512, 48), Box(layouts[At(surface, "ShellContent", "Week")]));
+            Assert.Equal((512, 108, 512, 48), Box(layouts[At(surface, "ShellContent", "Week")]));
 
             // The current content is its tab and its page (a click on the page selects it); a sibling's tab is above it.
-            Assert.Equal((0, 56, 1024, 648), Box(layouts[At(surface, "ShellContent", "Today")]));
+            Assert.Equal((0, 108, 1024, 596), Box(layouts[At(surface, "ShellContent", "Today")]));
             Assert.True(layouts[At(surface, "ShellContent", "Week")].InMenu);
 
             // What is not shown is listed (the outline) with no bounds: the TabBar and its contents, the closed flyout's
@@ -144,14 +144,14 @@ public sealed class PageRootTests
             Select(surface, At(surface, "ShellContent", "Week"));
             Assert.False(shell.FlyoutIsPresented);
             Assert.Equal("Week", shell.CurrentItem.CurrentItem.CurrentItem.Title);
-            Assert.Equal((0, 56, 1024, 648), Box(Layouts(surface)[At(surface, "ShellContent", "Week")]));
+            Assert.Equal((0, 108, 1024, 596), Box(Layouts(surface)[At(surface, "ShellContent", "Week")]));
 
             // A content of another item (the TabBar) makes that item current; its inline page is laid out.
             Select(surface, At(surface, "Label", "About this app"));
             Assert.IsType<TabBar>(shell.CurrentItem);
             Assert.Equal("About", shell.CurrentItem.CurrentItem.CurrentItem.Title);
             Dictionary<int, HostElementLayout> about = Layouts(surface);
-            Assert.Equal((0, 56, 1024, 648), Box(about[At(surface, "ContentPage", "About")]));
+            Assert.Equal((0, 108, 1024, 596), Box(about[At(surface, "ContentPage", "About")]));
             Assert.Equal((0, 0, 0, 0), Box(about[At(surface, "FlyoutItem", "Home")]));
 
             // The flyout header's elements open the flyout too.
