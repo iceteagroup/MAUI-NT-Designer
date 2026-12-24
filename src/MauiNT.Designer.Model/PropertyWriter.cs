@@ -236,6 +236,11 @@ public static class PropertyWriter
     private static void SetName(IReadOnlyList<XamlModelItem> items, string? text)
     {
         string? value = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        if (items.FirstOrDefault(i => i.Inherited is not null && i.Name != value) is { } inherited)
+        {
+            throw new ArgumentException($"'{inherited.Name}' is inherited; its name cannot be changed.", nameof(text));
+        }
+
         if (value is not null && !System.Text.RegularExpressions.Regex.IsMatch(value, @"^[\p{L}_][\p{L}\p{Nd}_]*$"))
         {
             throw new ArgumentException($"'{value}' is not a valid name: use letters, digits and underscores, starting with a letter or underscore.", nameof(text));

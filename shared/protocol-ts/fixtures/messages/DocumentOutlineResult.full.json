@@ -34,16 +34,18 @@
       "templateOf": "templateOf-28",
       "isHidden": true,
       "isLocked": false,
+      "isInherited": true,
+      "isReadOnly": false,
       "gridCell": {
-        "row": 32,
-        "column": 33,
-        "rowSpan": 34,
-        "columnSpan": 35
+        "row": 34,
+        "column": 35,
+        "rowSpan": 36,
+        "columnSpan": 37
       },
       "additionalTemplates": [
-        "additionalTemplates-37"
+        "additionalTemplates-39"
       ],
-      "defaultEvent": "defaultEvent-38"
+      "defaultEvent": "defaultEvent-40"
     }
   ]
 }

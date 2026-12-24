@@ -43,6 +43,7 @@ internal sealed partial class HostDesign
             return !features.IsDisabled(type);
         };
         Model = new XamlModelService(document, Context, ViewOf, localAssembly: MauiXamlLoader.LocalAssembly);
+        Model.InheritedParents = InheritedParent;
         Model.CallbackFailed = (type, e) =>
         {
             features.ReportFailure(type, e);
@@ -137,6 +138,11 @@ internal sealed partial class HostDesign
     public HostResponse Run(long id, HostEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
+        if (InheritedRefusal(edit) is { } refusal)
+        {
+            return new HostResponse { Id = id, Ok = true, Error = refusal };
+        }
+
         Model.RememberIndentUnit(edit.IndentUnit);
         var failures = new List<FeatureFailure>();
         Features.Failed += failures.Add;
@@ -223,13 +229,14 @@ internal sealed partial class HostDesign
                 HostEditKind.MenuCommand => RunMenuItem(edit.Indexes, edit.ActionId ?? string.Empty),
                 _ => throw new NotSupportedException($"The {edit.Kind} edit is not known to the MAUI NT designer."),
             };
+            (string? text, int[] selection) = Saved(result.Commit?.After, [.. result.Selection]);
             return new HostResponse
             {
                 Id = id,
                 Ok = true,
-                Text = result.Commit?.After,
+                Text = text,
                 Description = result.Commit?.Description,
-                Selection = result.Selection,
+                Selection = selection,
                 ResourceKey = edit.Kind is HostEditKind.Resource or HostEditKind.ApplyResource ? lastResourceKey : null,
                 ResourceMarkup = edit.Kind == HostEditKind.Resource ? lastResourceMarkup : null,
                 Failures = Failures(failures),

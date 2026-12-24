@@ -18,6 +18,12 @@ internal sealed record LoadedDocument
 {
     public required XamlDocument? Document { get; init; }
 
+    /// <summary>
+    /// Gets the document as it is saved, when its root inherits elements (visual inheritance): <see cref="Document"/>
+    /// then has an element for each of them that the saved one does not mention.
+    /// </summary>
+    public XamlDocument? Saved { get; init; }
+
     /// <summary>Gets the object of the root element (a page, a view, or something that is not shown).</summary>
     public required object? Root { get; init; }
 
@@ -76,7 +82,7 @@ internal sealed class LateLoadProblems(IReadOnlyList<Exception> errors, Func<Exc
 /// is loaded into it with the design-time (<c>d:</c>) properties applied, and every object is matched to its element
 /// by position. Call on the UI thread.
 /// </summary>
-internal static class MauiXamlLoader
+internal static partial class MauiXamlLoader
 {
     /// <summary>The MAUI XAML namespace.</summary>
     public const string MauiNamespace = "http://schemas.microsoft.com/dotnet/2021/maui";
@@ -159,6 +165,16 @@ internal static class MauiXamlLoader
             return Failed(document, Problem(document, rootElement, $"{rootType.Name} could not be created: {message}", "document-load") with { Exception = ExceptionOf(e) });
         }
 
+        // The elements the root has from the XAML of its class (visual inheritance) are elements of the document too.
+        XamlDocument? saved = null;
+        if (WithInheritedElements(document, root) is var extended && extended != document)
+        {
+            saved = document.WithInherited(extended.Inherited);
+            document = extended;
+            rootElement = document.Root;
+            refused = MarkupPolicy.Refused(document);
+        }
+
         // Event handlers name methods of the x:Class, which the base type the designer creates does not have, and MAUI
         // would try to set the designer's own d: attributes (d:DesignWidth) as properties: those attributes are blanked
         // in the text MAUI reads (same length, so every position stays).
@@ -166,7 +182,11 @@ internal static class MauiXamlLoader
         Assembly rootAssembly = LocalAssembly ?? rootType.Assembly;
         (DesignXamlLoadResult result, IReadOnlyDictionary<string, string> resourceFiles) = LoadInto(root, loaded, rootAssembly);
         Dictionary<int, object> objects = Objects(document, document, result, null);
-        HostDiagnostic[] problems = [.. result.Errors.Select(e => ToDiagnostic(e, path))];
+
+        // What MAUI says about an inherited element that the document does not mention is not the user's to solve.
+        XamlElement[] unmentioned = saved is null ? [] : [.. InheritedElements.Added(saved, document)];
+        bool IsReported(Exception e) => !unmentioned.Any(element => At(document, element, e));
+        HostDiagnostic[] problems = [.. result.Errors.Where(IsReported).Select(e => ToDiagnostic(e, path))];
 
         // Elements that could not be created (an unknown type, a constructor that threw, the project's code disabled)
         // are shown as placeholders with their name, selectable on the surface: the document is loaded again with a
@@ -231,7 +251,7 @@ internal static class MauiXamlLoader
                     ComponentId = MauiNT.Designer.Core.Editing.ComponentIds.Of(f.Key.Index),
                     Exception = result.Errors.Where(e => At(document, f.Key, e)).Select(ExceptionOf).FirstOrDefault(x => x is not null),
                 }),
-                .. second.Errors.Select(e => MapBack(document, ToDiagnostic(e, path), text, edits)),
+                .. second.Errors.Where(IsReported).Select(e => MapBack(document, ToDiagnostic(e, path), text, edits)),
             ];
             break;
         }
@@ -258,6 +278,7 @@ internal static class MauiXamlLoader
         return new LoadedDocument
         {
             Document = document,
+            Saved = saved,
             Root = root,
             Page = page,
             Objects = objects,
@@ -395,7 +416,8 @@ internal static class MauiXamlLoader
         var failed = new Dictionary<XamlElement, string>();
         foreach (XamlElement element in document.Elements)
         {
-            if (element.Parent is null || element.IsPropertyElement || objects.ContainsKey(element.Index))
+            // An inherited element is never missing: the base class made it, and nothing can take its place.
+            if (element.Parent is null || element.IsPropertyElement || objects.ContainsKey(element.Index) || document.InheritedBy(element) is not null)
             {
                 continue;
             }

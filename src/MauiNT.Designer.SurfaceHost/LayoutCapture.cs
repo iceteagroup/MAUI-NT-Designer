@@ -75,6 +75,21 @@ internal static class LayoutCapture
             chrome.Remove(onSurface);
         }
 
+        // Inherited elements (visual inheritance): where they are in the live tree, not in the document, is their place.
+        Dictionary<object, int>? liveIndexes = null;
+        Dictionary<int, int>? order = null;
+        if (document.Inherited.Count > 0 && load.Root is Element liveRoot)
+        {
+            liveIndexes = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
+            foreach ((int index, (VisualElement element, _)) in byIndex)
+            {
+                liveIndexes[element] = index;
+            }
+
+            order = DrawingOrder(liveRoot, liveIndexes);
+        }
+
+        bool IsInherited(int index) => liveIndexes is not null && document.InheritedBy(document.Elements[index]) is not null;
         var result = new List<HostElementLayout>(byIndex.Count + chrome.Count);
         int LaidOutParentOf(int index)
         {
@@ -124,6 +139,10 @@ internal static class LayoutCapture
             {
                 parent = 0;
             }
+            else if (IsInherited(index))
+            {
+                parent = LiveParent(element, liveIndexes!) ?? 0;
+            }
             else
             {
                 parent = LaidOutParentOf(index);
@@ -141,6 +160,7 @@ internal static class LayoutCapture
             {
                 Index = index,
                 ParentIndex = parent,
+                Order = order?.GetValueOrDefault(index, index),
                 TypeName = element.GetType().Name,
                 X = bounds.X,
                 Y = bounds.Y,
@@ -150,7 +170,7 @@ internal static class LayoutCapture
                 Container = container,
                 Columns = columns,
                 Rows = rows,
-                Cell = element is View child ? CellOf(child) : null,
+                Cell = element is View child && !IsInherited(index) ? CellOf(child) : null,
                 ContentBox = container == HostContainerKind.None ? null : ContentBoxArray(element, bounds),
                 AcceptsChildren = container is HostContainerKind.Grid or HostContainerKind.Canvas or HostContainerKind.Panel
                     || (container == HostContainerKind.Content && ContentOf(element) is null),
@@ -209,6 +229,40 @@ internal static class LayoutCapture
         }
 
         return [.. result];
+    }
+
+    /// <summary>The index of the nearest element around one that the document has, or null.</summary>
+    internal static int? LiveParent(Element element, IReadOnlyDictionary<object, int> indexes)
+    {
+        for (Element? e = element.Parent; e is not null; e = e.Parent)
+        {
+            if (indexes.TryGetValue(e, out int index))
+            {
+                return index;
+            }
+        }
+
+        return null;
+    }
+
+    private static Dictionary<int, int> DrawingOrder(Element root, Dictionary<object, int> indexes)
+    {
+        var order = new Dictionary<int, int>();
+        void Visit(IVisualTreeElement element)
+        {
+            if (indexes.TryGetValue(element, out int index))
+            {
+                order.TryAdd(index, order.Count);
+            }
+
+            foreach (IVisualTreeElement child in element.GetVisualChildren())
+            {
+                Visit(child);
+            }
+        }
+
+        Visit(root);
+        return order;
     }
 
     /// <summary>A Grid's column and row edges in root coordinates, or nulls before it has been arranged.</summary>

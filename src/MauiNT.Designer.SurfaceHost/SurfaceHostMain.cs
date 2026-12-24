@@ -167,7 +167,7 @@ internal static class SurfaceHostMain
                                 return (LayoutCapture.Capture(measured.Load, measured.Design), measured.Design?.ViewState);
                             });
                             // The design-time view state goes with the layout: the server shows it again on a restarted host.
-                            await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, Elements = elements, ViewState = measuredState }, default);
+                            await channel.WriteAsync(new HostResponse { Id = request.Id, Ok = true, Elements = elements, ViewState = measuredState, Inherited = HostDesign.ToHost(measured.Load.Document?.Inherited) }, default);
                             break;
                         case HostOperation.Reload:
                             if (!documents.TryGetValue(request.DocumentId ?? 0, out HostSurface? previous) || previous.Path is null || request.Text is null)
@@ -732,7 +732,7 @@ internal static class SurfaceHostMain
             Id = id,
             Ok = true,
             OwnerDocumentId = last is null ? null : editor.Owner,
-            Text = last?.After,
+            Text = owner.Design.Saved(last?.After, []).Text,
             Description = first?.Description,
             Failures = HostDesign.Failures(failures),
         };

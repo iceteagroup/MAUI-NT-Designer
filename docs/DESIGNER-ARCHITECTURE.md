@@ -146,6 +146,28 @@ shared with the other NT designers.
   including incremental reload, as done, which the code does not match. Describe the code's behaviour, or check with
   the team first.
 
+### 8.1 Visual inheritance
+
+A document's root can be a class with XAML of its own (`<local:BaseView x:Class="App.DerivedView">`); MAUI NT does the
+same at run time (its `docs/VISUAL-INHERITANCE.md`). The designer lists, marks, selects and edits the named elements of the
+base class like the document's own:
+
+- **Only differences are written.** An edit of an inherited element adds an element with its `x:Name` and the changed
+  properties; resetting the last one takes the element out again. A move in a stack or flow panel writes
+  `x:ChildIndex`.
+- **Loading.** MAUI NT's own loader changes the inherited elements (`SurfaceHost/MauiXamlLoader.Inheritance.cs` finds them), so the
+  project needs a MAUI NT version with visual inheritance; with an older one nothing is listed as inherited.
+- **Indexes.** Elements that the document does not mention have the indexes after its last one, on both sides. The server's
+  document has them without text (`XamlDocument.WithInherited`, `XamlElement.IsUnwritten`); the host works on the text
+  extended with an empty element for each (`InheritedElements.Extend`) and takes the untouched ones out of the result
+  (`InheritedElements.Reduce`).
+- **Refused.** Deleting, cutting, copying, renaming, moving to another parent or changing the type of an inherited
+  element, and any change of one that its class keeps private.
+- **Limits.** Elements without a name are shown but cannot be selected. The rows and columns of an inherited Grid, the
+  alignment pins, order and group commands work only in the base class. Only visual
+  elements are listed, not menu, toolbar or Shell items. The base class is the built one: build the project to see
+  changes of it.
+
 ## 9. Extensibility model
 
 The vendor guide is [EXTENSIBILITY.md](EXTENSIBILITY.md). It is the WPF-NT designer's API on MAUI types: `View`

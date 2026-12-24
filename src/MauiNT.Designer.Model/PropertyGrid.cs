@@ -20,7 +20,7 @@ namespace MauiNT.Designer.Model;
 /// <param name="Type">The value type's name.</param>
 /// <param name="DisplayValue">The value as text (the source text when set, else the effective value), or null when the elements differ.</param>
 /// <param name="IsReadOnly">Whether it cannot be set.</param>
-/// <param name="ValueSource">default, local, style or expression.</param>
+/// <param name="ValueSource">default, local, inherited (from the XAML of a base class), style or expression.</param>
 /// <param name="HasEditor">Whether a property value editor is registered.</param>
 /// <param name="StandardValues">Allowed values (enumerations, booleans, layout options), or null.</param>
 /// <param name="FlagValues">For a [Flags] enumeration, the value of each of <paramref name="StandardValues"/>, in order (M3); else null.</param>
@@ -146,7 +146,7 @@ public static class PropertyGrid
             return ([], []);
         }
 
-        List<PropertyRow>[] perItem = [.. items.Select(i => Rows(i, features).ToList())];
+        List<PropertyRow>[] perItem = [.. items.Select(i => InheritedRows(i, Rows(i, features)).ToList())];
         var shared = new List<PropertyRow>();
         foreach (PropertyRow row in perItem[0])
         {
@@ -182,6 +182,11 @@ public static class PropertyGrid
 
         return ([.. shared.OrderBy(r => CategoryOrder(r.Category)).ThenBy(r => r.Name, StringComparer.Ordinal)], events);
     }
+
+    // An element that the base class keeps private (visual inheritance) cannot be changed.
+    private static IEnumerable<PropertyRow> InheritedRows(XamlModelItem item, IEnumerable<PropertyRow> rows) => item.Inherited is { IsReadOnly: true }
+        ? rows.Select(r => r with { IsReadOnly = true, HasEditor = false, CanCreate = false, IsBindable = false })
+        : rows;
 
     private static IEnumerable<PropertyRow> Rows(XamlModelItem item, FeatureHost features)
     {
@@ -241,7 +246,7 @@ public static class PropertyGrid
         }
 
         var listed = new HashSet<string>(StringComparer.Ordinal);
-        if (item.Parent is { } parent && features.Get<PlacementAdapter>(parent.ItemType) is { Count: > 0 } adapters)
+        if (item.Parent is { } parent && features.Get<PlacementAdapter>(item.ParentType ?? parent.ItemType) is { Count: > 0 } adapters)
         {
             foreach (PropertyIdentifier id in adapters[0].GetAttachedProperties(parent))
             {
@@ -407,6 +412,11 @@ public static class PropertyGrid
             // as the style's. A value MAUI sets itself (IsEnabled, InputTransparent, from the handler) is a default (B18).
             valueSource = "style";
         }
+        else if (item.Inherited is not null && live is BindableObject changed && bp is not null && changed.IsSet(bp) && !item.Properties.Find(id).IsSet && FromBaseClass(changed, bp))
+        {
+            // Not written in this document: an inherited element has it from the XAML or the code of its base class.
+            valueSource = "inherited";
+        }
         else
         {
             valueSource = item.Properties.Find(id).IsSet ? "local" : "default";
@@ -443,6 +453,23 @@ public static class PropertyGrid
     // BindableObject.GetContext(property).Values.GetSpecificity(): who set the value. Internal in MAUI (NT), so read
     // by reflection; when that fails, a set value is taken as a style's, as before.
     private static readonly MethodInfo? GetContextMethod = typeof(BindableObject).GetMethod("GetContext", BindingFlags.NonPublic | BindingFlags.Instance, [typeof(BindableProperty)]);
+
+    // Whether the element's XAML or code set a value: not MAUI itself, which does it for some properties (B18).
+    private static bool FromBaseClass(BindableObject o, BindableProperty bp)
+    {
+        try
+        {
+            object? context = GetContextMethod?.Invoke(o, [bp]);
+            object? values = context?.GetType().GetField("Values")?.GetValue(context);
+            object? specificity = values?.GetType().GetMethod("GetSpecificity", Type.EmptyTypes)?.Invoke(values, null);
+            return specificity?.GetType().GetProperty("IsHandler")?.GetValue(specificity) is not true
+                && !Equals(o.GetValue(bp), bp.DefaultValue);
+        }
+        catch (Exception e) when (e is TargetInvocationException or InvalidOperationException or ArgumentException or MemberAccessException)
+        {
+            return false;
+        }
+    }
 
     private static bool FromStyle(BindableObject o, BindableProperty bp)
     {
