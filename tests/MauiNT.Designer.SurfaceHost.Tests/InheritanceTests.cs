@@ -70,12 +70,12 @@ public sealed class InheritanceTests
         });
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task InheritedElementsAreInTheDocumentAndOnTheSurface()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         (string[] names, string[] written, string text, int problems) = await Load(string.Empty, (d, r) => (
@@ -87,12 +87,12 @@ public sealed class InheritanceTests
         Assert.Equal(0, problems);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task AnElementWithAnInheritedNameChangesTheInheritedOne()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         string seen = await Load("""
@@ -106,12 +106,12 @@ public sealed class InheritanceTests
         Assert.Equal("Derived OK 3 Button,Label,CheckBox True True", seen);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task AnInheritedElementInANewContainerMovesThere()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         string seen = await Load("""<VerticalStackLayout x:Name="panel"><Border><Button x:Name="ok" HeightRequest="30"/></Border></VerticalStackLayout>""", (_, r) =>
@@ -122,7 +122,7 @@ public sealed class InheritanceTests
         Assert.Equal("Border 30 80 2", seen);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("""<Entry x:Name="secret" Text="changed"/>""", "'secret' is a private element of the base class InheritedBaseView", "OK 80 changed")]
     [InlineData("""<CheckBox x:Name="ok" Content="changed"/>""", "The inherited element 'ok' is a Button. A derived class can't change it to CheckBox", "OK 80 hidden")]
     [InlineData("""<Button x:Name="ok" WidthRequest="wide"/>""", "wide", "OK 80 hidden")]
@@ -130,7 +130,7 @@ public sealed class InheritanceTests
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         (string problems, string shown) = await Load(content, (_, r) =>
@@ -142,7 +142,7 @@ public sealed class InheritanceTests
         Assert.Equal(after, shown);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("")]
     [InlineData("  <Button x:Name=\"ok\"/>")]
     [InlineData("  <Button x:Name=\"ok\" WidthRequest=\"90\"/>")]
@@ -151,7 +151,7 @@ public sealed class InheritanceTests
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         string text = View(content);
@@ -159,12 +159,12 @@ public sealed class InheritanceTests
         Assert.Equal(text, reduced);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task ReducingKeepsWhatAnEditSetAndFollowsTheElements()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         (string text, int[] indexes, string[] elements) = await Load("  <Button x:Name=\"ok\" WidthRequest=\"90\"/>", (d, _) =>

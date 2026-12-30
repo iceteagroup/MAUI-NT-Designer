@@ -128,12 +128,12 @@ public sealed class VisualInheritanceTests : IAsyncLifetime
         Assert.Equal(before, await Text());
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task InheritedElementsAreListedSelectedAndEdited()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         // The outline has the inherited elements where the base class has them.
@@ -171,12 +171,12 @@ public sealed class VisualInheritanceTests : IAsyncLifetime
         Assert.Equal(Derived.ReplaceLineEndings("\n"), await Text());
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task InheritedElementsMoveAndResizeWhereTheBaseClassHasThem()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         await Drag("move", "close", 15, 5);
@@ -191,12 +191,12 @@ public sealed class VisualInheritanceTests : IAsyncLifetime
         Assert.True(Array.FindIndex(nodes, n => n.TryGetProperty("name", out JsonElement v) && v.GetString() == "ok") < Array.FindIndex(nodes, n => n.TryGetProperty("name", out JsonElement v) && v.GetString() == "title"));
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task NewElementsGoIntoAnInheritedPanel()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         await designer.Request("component/add", $$$"""{"documentId":{{{documentId}}},"toolboxItemId":"maui:CheckBox","parentId":"{{{await Id("panel")}}}","bounds":{"x":10,"y":60,"width":0,"height":0}}""");
@@ -211,12 +211,12 @@ public sealed class VisualInheritanceTests : IAsyncLifetime
         Assert.DoesNotContain("CheckBox", await Text(), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task WhatOnlyTheBaseClassCanChangeIsRefused()
     {
         if (!Supported)
         {
-            return;
+            throw new SkipException("The MAUI-NT package is older than visual inheritance.");
         }
 
         string ids(string id) => $$$"""{"documentId":{{{documentId}}},"componentIds":["{{{id}}}"]}""";
