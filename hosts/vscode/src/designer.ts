@@ -8,6 +8,9 @@ import type { ServerSnapOptions, SnapMirror, SnapOptions } from './snapping';
 import { pathKey, SourceSync } from './sync';
 import { clientHtml, clientOptions, webSocketOrigin } from './webview';
 
+/** Counts the locations {@link revealSource} opened: an older selection does not move their caret. */
+let locationsOpened = 0;
+
 /** One open designer: a XAML TextDocument shown by the web client in a webview panel. */
 /**
  * Opens a file at a line (Phase 9f): the designer page's links to a problem's XAML or to the line of the user's code
@@ -22,6 +25,7 @@ export async function revealSource(path: string, line?: number, column?: number)
   }
 
   const position = new vscode.Position(Math.max(0, (line ?? 1) - 1), Math.max(0, (column ?? 1) - 1));
+  locationsOpened++;
   // The XAML opens beside the designer (as the toolbar's XAML button does); other files too, so the designer stays.
   return vscode.window.showTextDocument(uri, { viewColumn: vscode.ViewColumn.Beside, preview: false, selection: new vscode.Range(position, position) });
 }
@@ -121,6 +125,7 @@ export class Designer implements vscode.Disposable {
   async revealElement(componentId: string): Promise<void> {
     const editors = vscode.window.visibleTextEditors.filter(e => e.document === this.document);
     if (editors.length === 0 || !this.rpc?.isOpen || this.documentId === undefined) return;
+    const opened = locationsOpened;
     // The outline's offsets are the server's text: while the buffer has typing the server has not taken yet (a slow
     // machine), wait a little for the two to agree rather than drop the selection.
     for (let wait = 0; !this.sync?.inSync && wait < 30; wait++) await new Promise(r => setTimeout(r, 100));
@@ -132,7 +137,8 @@ export class Designer implements vscode.Disposable {
     }
 
     const node = nodes.find(n => n.componentId === componentId);
-    if (node?.sourceStart === undefined || !this.sync?.inSync) return;
+    // A location opened while this waited keeps its caret.
+    if (node?.sourceStart === undefined || !this.sync?.inSync || opened !== locationsOpened) return;
     const start = this.document.positionAt(node.sourceStart);
     const end = this.document.positionAt(node.sourceStart + (node.sourceLength ?? 0));
     const span = new vscode.Range(start, end);
