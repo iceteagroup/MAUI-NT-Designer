@@ -33,6 +33,10 @@ on:
         description: IceTeaGroup.MAUI-NT package version (empty for the newest on nuget.org)
         required: false
         default: ''
+      without-tests:
+        description: Publish without tests (only for an emergency)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -94,9 +98,36 @@ jobs:
             echo "No release v$VERSION yet: building and releasing it." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
+  # Publishes only a tested source: looks for it in the record of eng/test-release.sh and runs no tests itself.
+  tested:
+    name: Tested
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Look for the passing tests of this source
+        env:
+          WITHOUT_TESTS: ${{ inputs.without-tests }}
+        run: |
+          if result="$(eng/test-release.sh --check 2>&1)"; then echo "$result" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [ "$WITHOUT_TESTS" = true ]; then
+            echo "::warning::Published without passing tests, as asked for"
+            echo "**Published without passing tests, as asked for by $GITHUB_ACTOR.** $result" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::error::$result"
+          exit 1
+
   server:
     name: Server and NuGet packages
-    needs: version
+    needs: [version, tested]
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60

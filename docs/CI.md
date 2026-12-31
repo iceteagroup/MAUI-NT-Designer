@@ -94,6 +94,13 @@ the Visual Studio manifest then get `1.0.<run>` (for example `1.0.42`) in place 
 designer's do, so each released extension has its own, higher version and the IDE shows it (an IDE keeps an installed
 extension of the same version). The file names, the .NET, NuGet and Rider versions stay `1.0.0-preview.1`.
 
+## Tests before a release
+
+A release needs passing tests: run `eng/test-release.sh` on Linux with everything committed and merge the record it writes
+(`eng/release-tests.txt`) with the pull request. The job `tested` of `release.yml` and `publish.yml` looks for the record of exactly this source and runs no
+tests itself, so any later change needs a new run. A manual run can go without in an emergency ("Publish without
+tests"); a tag can not. `--no-record` only runs the tests; `eng/release-tests.sh` lists them.
+
 ## Releases (`release.yml`)
 
 A manual run (`workflow_dispatch`, Actions > Release > Run workflow) uses its `version` input, else the `VERSION`
@@ -112,6 +119,7 @@ own, so the release's tag does not run the workflow again.
 | Job | Runner | Output |
 | --- | --- | --- |
 | `version` | ubuntu-24.04 | the version from the tag or the input (else `VERSION`), validated; whether `v<version>` is released already |
+| `tested` | ubuntu-24.04 | whether the tests passed for this source (above) |
 | `server` | ubuntu-24.04 | `eng/publish-server.sh` (framework-dependent, one build for every OS; net10.0, with its surface host and web client), zipped; `dotnet pack` of the Extensibility API; MAUI NT from the package on nuget.org |
 | `vscode` | ubuntu-24.04 | `eng/package-hosts.sh … vscode` with the published server bundled |
 | `rider` | ubuntu-24.04 | `eng/package-hosts.sh … rider` (Java 25) |
