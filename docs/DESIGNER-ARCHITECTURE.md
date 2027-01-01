@@ -131,6 +131,9 @@ shared with the other NT designers.
   `LayoutBounds` (keeping AutoSize and proportional flags), a `Grid` its row and column, stacks and `FlexLayout` the
   order. Sizes are written as `WidthRequest` / `HeightRequest`, alignment as `HorizontalOptions` / `VerticalOptions`
   (alignment pins, `Design/AlignmentPins.cs`). `ParentAdapter`s (`Design/Parenting.cs`) decide what takes children.
+- **Where the web view gives the page no drags back** (Avalonia's on Linux: its window takes the drop), the host adds
+  `drags=pointer` to the page's address (or `drags: 'pointer'` to its configuration), and the pointer does the
+  outline's drags (`pointerdrag.ts`).
 
 ## 8. Editing, source and undo
 
