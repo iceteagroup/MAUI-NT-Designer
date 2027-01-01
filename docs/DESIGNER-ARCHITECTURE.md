@@ -123,6 +123,10 @@ shared with the other NT designers.
 ## 7. Interaction: selection, drag, resize, drop
 
 - **Selection** and hit tests are on the server, from the layout snapshot.
+- **The user's snap lines**: placed and removed on the rulers, dragged there or on the surface (`usersnaplines.ts`;
+  `snapLines/list`, `snapLines/set`, `snapLines/move`) and kept on the root as `d:SnapLines="V120;H48"` (`DocumentSnapLines`), which the
+  built application ignores. Every drag package has them. A moved line takes the elements on it along, or resizes
+  those whose opposite edge is on another line (`Core/Editing/SnapLineMove.cs`); each change is one undo step.
 - **A move**: `drag/begin` returns the drag package (snap lines with WinForms `SnapLine` semantics). The client copies
   the moved views' pictures from the current frame, and the host makes them **transparent** (`Opacity = 0`, not
   `IsVisible`, so layout does not change; `HostDesign.ViewOptions.cs`, `HideForDrag`). The drag and snapping run in
