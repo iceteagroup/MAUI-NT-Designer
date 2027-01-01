@@ -181,6 +181,10 @@ test('the font editor writes the family, size, attributes and decorations in one
   await expect(editor).toBeVisible();
   await expect(editor).toHaveAttribute('role', 'dialog');
   await expect(editor.locator('.font-preview')).toHaveValue('OK');
+  // A text of several lines keeps them, in a higher box.
+  await editor.locator('.font-preview').fill('Made to\nbe read');
+  await expect(editor.locator('.font-preview')).toHaveValue('Made to\nbe read');
+  await expect(editor.locator('.font-preview-box')).toHaveClass(/font-preview-lines/);
   // Bold and Italic are FontAttributes; a Button has no TextDecorations.
   await expect(editor.locator('.font-toggle-bold')).toHaveCount(1);
   await expect(editor.locator('.font-toggle-underline')).toHaveCount(0);
