@@ -12,7 +12,7 @@ every decision; the client draws the surface.
 
 Status: preview. The designer renders and edits MAUI XAML, standalone and in Visual Studio, VS Code and Rider: the
 toolbox, move and resize per layout, delete, copy and paste, undo, the properties and their editors, Grid rails,
-bindings, resources and events, the outline, the MAUI preview (device, platform, idiom, themes), Shell and every page
+bindings, resources and events, snap lines of your own from the rulers, the outline, the MAUI preview (device, platform, idiom, themes), Shell and every page
 root, a project's own custom controls (XAML and code) rendered with its App.xaml resources, design extensions and MCP
 tools for agents. The plan and milestones (M3 to M8 are done): [docs/PLAN.md](docs/PLAN.md). What came from the WPF-NT Designer and how to keep it in step:
 [docs/UPSTREAM.md](docs/UPSTREAM.md).

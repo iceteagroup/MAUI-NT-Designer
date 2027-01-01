@@ -24,6 +24,9 @@ public sealed class CatalogTests
         "preview/options", "preview/set", "preview/changed",
         "xaml/complete",
 
+        // The user's snap lines, from the rulers.
+        "snapLines/list", "snapLines/set", "snapLines/move",
+
         // Phase 16l: in-place text editing (F2).
         "component/textEdit",
 

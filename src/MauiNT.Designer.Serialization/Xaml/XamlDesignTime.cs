@@ -24,7 +24,7 @@ public static class XamlDesignTime
     // d: attributes the designer reads itself: they are not property overrides.
     private static readonly HashSet<string> DesignerAttributes = new(StringComparer.Ordinal)
     {
-        "DesignWidth", "DesignHeight", "DataContext", "BindingContext", "DesignSource", "DesignData", "DesignInstance", "IsHidden", "IsLocked", "DesignStyle",
+        "DesignWidth", "DesignHeight", "DataContext", "BindingContext", "DesignSource", "DesignData", "DesignInstance", "IsHidden", "IsLocked", "SnapLines", "DesignStyle",
     };
 
     /// <summary>
